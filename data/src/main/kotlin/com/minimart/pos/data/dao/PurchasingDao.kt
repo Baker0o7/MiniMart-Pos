@@ -56,4 +56,22 @@ interface PurchasingDao {
 
     @Query("DELETE FROM purchase_order_items WHERE poId = :poId")
     suspend fun deleteItems(poId: Long)
+
+    /** Every delivery with a price: what each supplier charged per product, dated by receipt (or order, or draft) time. */
+    @Query("""
+        SELECT sp.id AS supplierId, sp.name AS supplierName, i.productId AS productId, i.productName AS productName,
+               i.unitCost AS unitCost, i.receivedQty AS quantity,
+               CASE WHEN o.receivedAt > 0 THEN o.receivedAt WHEN o.orderedAt > 0 THEN o.orderedAt ELSE o.createdAt END AS at
+        FROM purchase_order_items i
+        INNER JOIN purchase_orders o ON o.id = i.poId
+        INNER JOIN suppliers sp ON sp.id = o.supplierId
+        WHERE i.receivedQty > 0 AND i.unitCost > 0 AND o.status != 'CANCELLED'
+        ORDER BY at ASC
+    """)
+    suspend fun supplierPriceRows(): List<SupplierPriceRow>
 }
+
+data class SupplierPriceRow(
+    val supplierId: Long, val supplierName: String, val productId: Long, val productName: String,
+    val unitCost: Double, val quantity: Double, val at: Long
+)

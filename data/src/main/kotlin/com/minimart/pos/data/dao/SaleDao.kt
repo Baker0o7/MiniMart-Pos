@@ -143,6 +143,29 @@ interface SaleDao {
     """)
     fun getLastSoldTimes(): Flow<List<LastSold>>
 
+    /** Quantity sold per product in a window, completed sales only. */
+    @Query("""
+        SELECT si.productId AS productId,
+               SUM(CASE WHEN si.weightKg > 0 THEN si.weightKg ELSE si.quantity END) AS qty
+        FROM sale_items si INNER JOIN sales s ON si.saleId = s.id
+        WHERE s.createdAt >= :start AND s.createdAt <= :end AND s.status = 'COMPLETED'
+        GROUP BY si.productId
+    """)
+    suspend fun soldBetween(start: Long, end: Long): List<SoldQty>
+
+    @Query("SELECT si.productId AS productId, MAX(s.createdAt) AS lastSoldAt FROM sale_items si INNER JOIN sales s ON si.saleId = s.id WHERE s.status = 'COMPLETED' GROUP BY si.productId")
+    suspend fun lastSoldNow(): List<LastSold>
+
+    /** Quantity on every sale line since [since], whatever happened to the sale later: each sale took stock when it was made. */
+    @Query("""
+        SELECT si.productId AS productId,
+               SUM(CASE WHEN si.weightKg > 0 THEN si.weightKg ELSE si.quantity END) AS qty
+        FROM sale_items si INNER JOIN sales s ON si.saleId = s.id
+        WHERE s.createdAt >= :since
+        GROUP BY si.productId
+    """)
+    suspend fun soldQtySince(since: Long): List<SoldQty>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertSale(sale: Sale): Long
 
@@ -284,6 +307,8 @@ data class ProductSalesStat(
     val cost: Double,
     val costedRevenue: Double
 )
+
+data class SoldQty(val productId: Long, val qty: Double)
 
 data class LastSold(val productId: Long, val lastSoldAt: Long)
 

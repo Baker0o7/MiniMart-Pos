@@ -39,4 +39,17 @@ interface BatchDao {
     /** Money tied up in batches that still have stock. */
     @Query("SELECT ROUND(COALESCE(SUM(remaining * unitCost), 0.0), 2) FROM stock_batches WHERE remaining > 0.000001")
     fun batchStockValue(): Flow<Double>
+
+    /** Per product: stock already past expiry, and stock expiring before [soonUntil]. Zero expiry means no date. */
+    @Query("""
+        SELECT productId,
+               SUM(CASE WHEN expiryDate < :now THEN remaining ELSE 0.0 END) AS expiredQty,
+               SUM(CASE WHEN expiryDate >= :now AND expiryDate < :soonUntil THEN remaining ELSE 0.0 END) AS soonQty
+        FROM stock_batches
+        WHERE remaining > 0.000001 AND expiryDate > 0 AND expiryDate < :soonUntil
+        GROUP BY productId
+    """)
+    suspend fun expirySummary(now: Long, soonUntil: Long): List<ExpirySummary>
 }
+
+data class ExpirySummary(val productId: Long, val expiredQty: Double, val soonQty: Double)
