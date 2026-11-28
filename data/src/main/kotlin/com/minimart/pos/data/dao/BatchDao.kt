@@ -13,6 +13,10 @@ interface BatchDao {
     @Insert suspend fun insertCosts(costs: List<SaleItemCost>)
 
     /** Batches with stock left, oldest first. */
+    /** Batches that still hold stock but are past their expiry date. */
+    @Query("SELECT * FROM stock_batches WHERE remaining > 0.000001 AND expiryDate > 0 AND expiryDate < :now ORDER BY productId, receivedAt, id")
+    suspend fun expiredBatches(now: Long): List<StockBatch>
+
     @Query("SELECT * FROM stock_batches WHERE productId = :productId AND remaining > 0.000001 ORDER BY receivedAt ASC, id ASC")
     suspend fun openBatches(productId: Long): List<StockBatch>
 

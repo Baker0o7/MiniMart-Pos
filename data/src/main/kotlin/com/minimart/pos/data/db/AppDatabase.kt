@@ -12,8 +12,8 @@ import javax.inject.Inject
 @Database(
     entities = [Product::class, Sale::class, SaleItem::class, User::class, Expense::class, Shift::class, com.minimart.pos.data.entity.Customer::class, com.minimart.pos.data.entity.CreditTransaction::class, com.minimart.pos.data.entity.SyncLog::class, MpesaPayment::class,
         Supplier::class, PurchaseOrder::class, PurchaseOrderItem::class,
-        com.minimart.pos.data.entity.StockBatch::class, com.minimart.pos.data.entity.SaleItemCost::class, LedgerEntry::class, Uom::class, ProductUnit::class, StockMovement::class, StockContext::class],
-    version = 24,
+        com.minimart.pos.data.entity.StockBatch::class, com.minimart.pos.data.entity.SaleItemCost::class, LedgerEntry::class, Uom::class, ProductUnit::class, StockMovement::class, StockContext::class, StockLoss::class, StockCount::class, StockCountLine::class],
+    version = 25,
     exportSchema = false
 )
 @TypeConverters(AppTypeConverters::class)
@@ -30,6 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun batchDao(): BatchDao
     abstract fun uomDao(): UomDao
     abstract fun stockMovementDao(): StockMovementDao
+    abstract fun stockControlDao(): StockControlDao
     companion object { const val DATABASE_NAME = "minimart_pos.db" }
 }
 
@@ -266,6 +267,18 @@ object AppMigrations {
         }
     }
 
+    /** Stock losses and stock counts (counting sessions with owner/manager approval). Safe to run twice. */
+    val MIGRATION_24_25 = object : androidx.room.migration.Migration(24, 25) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `stock_losses` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `productId` INTEGER NOT NULL, `productName` TEXT NOT NULL, `quantity` REAL NOT NULL, `reason` TEXT NOT NULL, `note` TEXT NOT NULL, `unitCost` REAL NOT NULL, `costValue` REAL NOT NULL, `at` INTEGER NOT NULL, `recordedBy` TEXT NOT NULL, `reviewed` INTEGER NOT NULL, `reviewedBy` TEXT NOT NULL, `reviewedAt` INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_losses_productId` ON `stock_losses` (`productId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_losses_at` ON `stock_losses` (`at`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `stock_counts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `status` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `createdBy` TEXT NOT NULL, `submittedAt` INTEGER NOT NULL, `decidedAt` INTEGER NOT NULL, `decidedBy` TEXT NOT NULL, `note` TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `stock_count_lines` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `countId` INTEGER NOT NULL, `productId` INTEGER NOT NULL, `productName` TEXT NOT NULL, `expected` REAL NOT NULL, `counted` REAL NOT NULL, `unitCost` REAL NOT NULL, `weighed` INTEGER NOT NULL, `countedAt` INTEGER NOT NULL)")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_stock_count_lines_countId_productId` ON `stock_count_lines` (`countId`, `productId`)")
+        }
+    }
+
     /** Whole-amount money columns (not per-unit costs). Used by [MIGRATION_16_17] and its test. */
     val MONEY_COLUMNS: List<Pair<String, List<String>>> = listOf(
         "products" to listOf("price", "pricePerKg"),
@@ -280,7 +293,7 @@ object AppMigrations {
             "totalSales", "totalDiscounts", "expectedCash", "cashDiscrepancy")
     )
 
-    val ALL = arrayOf(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24)
+    val ALL = arrayOf(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25)
 }
 
 class AppTypeConverters {

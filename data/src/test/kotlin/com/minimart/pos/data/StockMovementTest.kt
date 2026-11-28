@@ -95,3 +95,157 @@ class Migration23To24Test : DbTestBase() {
         helper.close()
     }
 }
+
+class StockControlTest : DbTestBase() {
+    private val batches get() = com.minimart.pos.data.repository.BatchRepository(db.batchDao(), db.productDao())
+    private val losses get() = com.minimart.pos.data.repository.StockLossRepository(db, batches)
+    private val takes get() = com.minimart.pos.data.repository.StockTakeRepository(db, batches)
+
+    private fun product(stock: Int, cost: Double = 10.0, weighed: Boolean = false, kg: Double = 0.0) = runBlocking {
+        val id = db.productDao().insertProduct(Product(barcode = "p${System.nanoTime()}", name = "Item", price = 20.0, costPrice = cost, stock = stock, isWeighed = weighed, stockKg = kg))
+        if (stock > 0) batches.addBatch(id, stock.toDouble(), cost, "Opening")
+        if (kg > 0) batches.addBatch(id, kg, cost, "Opening")
+        id
+    }
+    private fun stock(id: Long) = runBlocking { db.productDao().getProductById(id)!!.stock }
+    private fun last(id: Long) = runBlocking { db.stockMovementDao().allFor(id).last() }
+
+    @Test fun aLossLowersStockCostsTheOldestBatchAndKeepsItsReason() = runBlocking {
+        val id = product(10, cost = 12.0)
+        val r = losses.record(id, 3.0, com.minimart.pos.util.LossReason.DAMAGED, "", "cashier")
+        assertTrue(r is com.minimart.pos.data.repository.LossResult.Ok)
+        assertEquals(36.0, (r as com.minimart.pos.data.repository.LossResult.Ok).costValue, 1e-9)
+        assertEquals(7, stock(id))
+        assertEquals("LOSS_DAMAGED", last(id).reason)
+        assertEquals(r.id, last(id).ref)
+        assertEquals(7.0, db.batchDao().openBatches(id).sumOf { it.remaining }, 1e-9)
+    }
+
+    @Test fun refusedLossesChangeNothing() = runBlocking {
+        val id = product(5)
+        assertTrue(losses.record(id, 6.0, com.minimart.pos.util.LossReason.WASTAGE, "", "x") is com.minimart.pos.data.repository.LossResult.Refused)
+        assertTrue(losses.record(id, 1.0, com.minimart.pos.util.LossReason.THEFT, "", "x") is com.minimart.pos.data.repository.LossResult.Refused)
+        assertTrue(losses.record(999L, 1.0, com.minimart.pos.util.LossReason.WASTAGE, "", "x") is com.minimart.pos.data.repository.LossResult.NotFound)
+        assertEquals(5, stock(id))
+    }
+
+    @Test fun expiredBatchesAreFoundAndWrittenOff() = runBlocking {
+        val id = product(0)
+        batches.addBatch(id, 6.0, 5.0, "PO", expiryDate = 1_000L)       // long expired
+        batches.addBatch(id, 4.0, 7.0, "PO", expiryDate = 0L)           // no expiry
+        db.productDao().incrementStock(id, 10)
+        val found = losses.expiredStock(now = 5_000L)
+        assertEquals(1, found.size); assertEquals(6.0, found[0].quantity, 0.0); assertEquals(30.0, found[0].value, 1e-9)
+        assertEquals(1, losses.writeOffExpired("owner", now = 5_000L))
+        assertEquals(4, stock(id))
+        assertEquals("LOSS_EXPIRED", last(id).reason)
+        assertEquals(0, losses.writeOffExpired("owner", now = 5_000L))   // nothing left to write off
+    }
+
+    @Test fun reviewingALossIsOneWay() = runBlocking {
+        val id = product(5)
+        losses.record(id, 1.0, com.minimart.pos.util.LossReason.WASTAGE, "", "x")
+        val lossId = last(id).ref
+        assertTrue(losses.review(lossId, "owner"))
+        assertFalse(losses.review(lossId, "owner"))
+    }
+
+    @Test fun aCountChangesNothingUntilItIsApproved() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("Aisle 1", "cashier") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 7.0)
+        assertEquals(10, stock(id))
+        takes.submit(c, "cashier")
+        assertEquals(10, stock(id))
+        assertEquals(1, takes.approve(c, "owner"))
+        assertEquals(7, stock(id))
+        assertEquals("COUNT", last(id).reason); assertEquals(c, last(id).ref)
+        assertEquals(7.0, db.batchDao().openBatches(id).sumOf { it.remaining }, 1e-9)
+    }
+
+    @Test fun salesMadeWhileCountingAreKept() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("Aisle 1", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 8.0)                  // books said 10, shelf had 8 (2 missing)
+        db.productDao().decrementStock(id, 3)           // 3 sold afterwards: stock now 7
+        takes.submit(c, "a"); takes.approve(c, "owner")
+        assertEquals(5, stock(id))                       // 7 - 2, not "8"
+    }
+
+    @Test fun anApprovedCountCanAddStockAndNeverGoesBelowZero() = runBlocking {
+        val up = product(2); val down = product(5)
+        val c = (takes.start("All", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, up, 6.0); takes.countProduct(c, down, 0.0)
+        db.productDao().decrementStock(down, 4)         // only 1 left by approval time
+        takes.submit(c, "a"); assertEquals(2, takes.approve(c, "owner"))
+        assertEquals(6, stock(up)); assertEquals(0, stock(down))
+        assertEquals(6.0, db.batchDao().openBatches(up).sumOf { it.remaining }, 1e-9)   // opening 2 + counted-in 4
+    }
+
+    @Test fun approvalHappensOnceAndOnlyAfterSubmitting() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("x", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 5.0)
+        assertEquals(-1, takes.approve(c, "owner"))          // still open
+        takes.submit(c, "a")
+        assertEquals(1, takes.approve(c, "owner"))
+        assertEquals(-1, takes.approve(c, "owner"))          // second tap does nothing
+        assertEquals(5, stock(id))
+    }
+
+    @Test fun aRejectedCountLeavesStockAlone() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("x", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 1.0); takes.submit(c, "a")
+        assertTrue(takes.reject(c, "owner", "recount please") is com.minimart.pos.data.repository.CountResult.Ok)
+        assertEquals(-1, takes.approve(c, "owner"))
+        assertEquals(10, stock(id))
+    }
+
+    @Test fun badCountsAndClosedSessionsAreRefused() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("x", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        assertTrue(takes.countProduct(c, id, -1.0) is com.minimart.pos.data.repository.CountResult.Refused)
+        assertTrue(takes.countProduct(c, id, 2.5) is com.minimart.pos.data.repository.CountResult.Refused)
+        assertTrue(takes.submit(c, "a") is com.minimart.pos.data.repository.CountResult.Refused)   // no lines yet
+        assertTrue(takes.start("  ", "a") is com.minimart.pos.data.repository.CountResult.Refused)
+        takes.countProduct(c, id, 4.0); takes.submit(c, "a")
+        assertTrue(takes.countProduct(c, id, 3.0) is com.minimart.pos.data.repository.CountResult.Refused)
+    }
+
+    @Test fun recountingReplacesTheEarlierCountAndReopenAllowsIt() = runBlocking {
+        val id = product(10)
+        val c = (takes.start("x", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 5.0); takes.countProduct(c, id, 9.0)
+        assertEquals(1, db.stockControlDao().linesOnce(c).size)
+        takes.submit(c, "a"); takes.reopen(c, "owner", "check again")
+        assertTrue(takes.countProduct(c, id, 8.0) is com.minimart.pos.data.repository.CountResult.Ok)
+        assertEquals(8.0, db.stockControlDao().linesOnce(c).single().counted, 0.0)
+    }
+
+    @Test fun weighedProductsAreCountedInKilograms() = runBlocking {
+        val id = product(0, weighed = true, kg = 10.0)
+        val c = (takes.start("x", "a") as com.minimart.pos.data.repository.CountResult.Ok).id
+        takes.countProduct(c, id, 8.5); takes.submit(c, "a"); takes.approve(c, "owner")
+        assertEquals(8.5, db.productDao().getProductById(id)!!.stockKg, 1e-9)
+    }
+}
+
+class Migration24To25Test : DbTestBase() {
+    @Test fun addsTheTablesAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(24) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {}
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_24_25.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_24_25.migrate(sdb)
+        listOf("stock_losses", "stock_counts", "stock_count_lines").forEach { t ->
+            sdb.query("SELECT COUNT(*) FROM `$t`").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+        }
+        helper.close()
+    }
+}
