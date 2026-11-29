@@ -60,6 +60,8 @@ fun CheckoutScreen(
     // RoleManager.canApplyDiscounts(...) explicitly, so flipping this to fail-closed is
     // zero-risk today and only protects against future call sites.
     canApplyDiscounts: Boolean = false,
+    /** A cashier may ask an owner or manager to approve a discount by typing their PIN. */
+    discountNeedsApproval: Boolean = false,
     customerVm: CustomerViewModel = hiltViewModel(),
     darajaVm: DarajaViewModel = hiltViewModel(),
     mpesaCheckVm: com.minimart.pos.ui.viewmodel.MpesaCheckoutViewModel = hiltViewModel()
@@ -74,6 +76,8 @@ fun CheckoutScreen(
     var mpesaRef                by remember { mutableStateOf("") }
     var globalDiscount          by remember { mutableStateOf(if (state.discount > 0) plainNumber(state.discount) else "") }
     var showDiscountDialog      by remember { mutableStateOf(false) }
+    var askDiscountApproval     by remember { mutableStateOf(false) }
+    var discountApproved        by remember { mutableStateOf(false) }
     var selectedCustomer        by remember { mutableStateOf<Customer?>(null) }
     var showCustomerSearch      by remember { mutableStateOf(false) }
     var customerQuery           by remember { mutableStateOf("") }
@@ -151,6 +155,15 @@ fun CheckoutScreen(
 
     // Customer search side effect
     LaunchedEffect(customerQuery) { customerVm.setQuery(customerQuery) }
+
+    if (askDiscountApproval) {
+        SupervisorApprovalDialog(
+            action = com.minimart.pos.util.SensitiveAction.DISCOUNT,
+            detail = "Discount at checkout",
+            onApproved = { askDiscountApproval = false; discountApproved = true; showDiscountDialog = true },
+            onDismiss = { askDiscountApproval = false }
+        )
+    }
 
     if (showDiscountDialog) {
         AlertDialog(
@@ -292,11 +305,13 @@ fun CheckoutScreen(
                     selectedMethod = it; if (it != PaymentMethod.CASH) cashInput = ""
                 }
                 PaymentCard(Modifier.weight(1f), "M-Pesa", Icons.Default.PhoneAndroid, PaymentMethod.MPESA, selectedMethod) { selectedMethod = it }
-                if (canApplyDiscounts) {
+                if (canApplyDiscounts || discountNeedsApproval) {
                     val disc = state.discount
                     val has = disc > 0
                     PayTile(Modifier.weight(1f), if (has) "-${plainNumber(disc)}" else Lang.t("Discount", "الخصم"), Icons.Default.Discount,
-                        active = false, accent = if (has) DT.Amber else null) { showDiscountDialog = true }
+                        active = false, accent = if (has) DT.Amber else null) {
+                        if (canApplyDiscounts || discountApproved) showDiscountDialog = true else askDiscountApproval = true
+                    }
                 }
                 // Customer (optional) — picks / changes the customer; clear it from the strip below.
                 run {

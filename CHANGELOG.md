@@ -5,6 +5,11 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Supervisor approval.** A cashier now sees the Discount button at checkout and the Refund and Void buttons on a receipt. Using one asks an owner or manager to type their own PIN on the till. Three wrong PINs lock the keypad for 30 seconds, longer if it keeps happening. Every approval and every failed try is written to the activity log. Owners and managers still act without asking.
+- **Cashier report** (Reports, badge icon, owner and manager). For today, yesterday, 7 or 30 days: each cashier's sales, average sale, discounts, refunds, voids, drawer opens without a sale, and cash over or short from closed shifts. A cashier is flagged for cash 50 or more short or over, discounts above 10%, many refunds or voids, or drawer opened 3 or more times without a sale. Flags are prompts to look, not proof.
+
 ## [1.35.0] - 2026-11-29
 
 - **Stock control** (Inventory, top bar). One screen with five tabs. **Overview** shows stock value, dead stock, turnover, days of stock, what to reorder and what it will cost, and products that are out of stock while still selling. **Stock take**: anyone can count shelves (blind, without seeing the book figure), then an owner or manager approves, asks for a recount or rejects; stock only changes on approval, and sales made during the count are kept. **Losses**: anyone can record expired, damaged, theft or wastage (theft needs a note); expired stock can be written off in one tap; an owner or manager reviews each loss. **Reconcile** lists products whose stock changed with no explanation, or whose sales did not lower stock. **Supplier prices** compares what each supplier charged on received purchase orders, flags price rises and drops, and shows what the last delivery cost over the cheapest supplier.

@@ -56,6 +56,7 @@ object Routes {
     const val INVENTORY = "inventory"
     const val REPORTS   = "reports"
     const val PROFIT_LOSS = "profit_loss"
+    const val CASHIER_REPORT = "cashier_report"
     const val EXPENSES  = "expenses"
     const val SALES_HISTORY = "sales_history"
     const val LOW_STOCK     = "low_stock"
@@ -284,7 +285,8 @@ fun MiniMartNavGraph(
                         },
                         onBack = { navController.popBackStack() },
                         vm = cartVm,
-                        canApplyDiscounts = RoleManager.canApplyDiscounts(authState.currentUser?.role)
+                        canApplyDiscounts = RoleManager.canApplyDiscounts(authState.currentUser?.role),
+                        discountNeedsApproval = !RoleManager.canApplyDiscounts(authState.currentUser?.role)
                     )
                 }
 
@@ -299,7 +301,8 @@ fun MiniMartNavGraph(
                         currency      = currency,
                         footerMessage = footer,
                         cashierName   = authState.currentUser?.displayName ?: "Cashier",
-                        canManageSales = RoleManager.canVoidSales(authState.currentUser?.role)
+                        canManageSales = RoleManager.canVoidSales(authState.currentUser?.role),
+                        salesNeedApproval = !RoleManager.canVoidSales(authState.currentUser?.role)
                     )
                 }
 
@@ -421,7 +424,14 @@ fun MiniMartNavGraph(
                         hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role),
                         onBack = guardBack
                     ) { ReportsScreen(onBack = { navController.popBackStack() },
-                        onProfitLoss = { navController.navigate(Routes.PROFIT_LOSS) { launchSingleTop = true } }) }
+                        onProfitLoss = { navController.navigate(Routes.PROFIT_LOSS) { launchSingleTop = true } },
+                        onCashiers = { navController.navigate(Routes.CASHIER_REPORT) { launchSingleTop = true } }) }
+                }
+                composable(Routes.CASHIER_REPORT) {
+                    AccessGuard(
+                        hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role),
+                        onBack = guardBack
+                    ) { CashierReportScreen(onBack = { navController.popBackStack() }) }
                 }
                 composable(Routes.PROFIT_LOSS) {
                     AccessGuard(

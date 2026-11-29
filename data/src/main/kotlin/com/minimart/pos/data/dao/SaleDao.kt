@@ -143,6 +143,21 @@ interface SaleDao {
     """)
     fun getLastSoldTimes(): Flow<List<LastSold>>
 
+    /** Per-cashier counts and totals for the cashier report; discounts count only on completed sales. */
+    @Query("""
+        SELECT cashierId,
+          SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS sales,
+          SUM(CASE WHEN status = 'COMPLETED' THEN CAST(ROUND(totalAmount * 100) AS INTEGER) ELSE 0 END) AS salesCents,
+          SUM(CASE WHEN status = 'COMPLETED' THEN CAST(ROUND(discountAmount * 100) AS INTEGER) ELSE 0 END) AS discountCents,
+          SUM(CASE WHEN status = 'REFUNDED' THEN 1 ELSE 0 END) AS refunds,
+          SUM(CASE WHEN status = 'REFUNDED' THEN CAST(ROUND(totalAmount * 100) AS INTEGER) ELSE 0 END) AS refundCents,
+          SUM(CASE WHEN status = 'VOIDED' THEN 1 ELSE 0 END) AS voids,
+          SUM(CASE WHEN status = 'VOIDED' THEN CAST(ROUND(totalAmount * 100) AS INTEGER) ELSE 0 END) AS voidCents
+        FROM sales WHERE createdAt >= :start AND createdAt < :end
+        GROUP BY cashierId
+    """)
+    suspend fun cashierSales(start: Long, end: Long): List<CashierSalesRow>
+
     /** Quantity sold per product in a window, completed sales only. */
     @Query("""
         SELECT si.productId AS productId,
@@ -306,6 +321,12 @@ data class ProductSalesStat(
     val revenue: Double,
     val cost: Double,
     val costedRevenue: Double
+)
+
+/** One cashier's sales over a period, in whole cents so nothing is added as a Double. */
+data class CashierSalesRow(
+    val cashierId: Long, val sales: Int, val salesCents: Long, val discountCents: Long,
+    val refunds: Int, val refundCents: Long, val voids: Int, val voidCents: Long
 )
 
 data class SoldQty(val productId: Long, val qty: Double)

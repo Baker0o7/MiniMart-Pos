@@ -56,6 +56,8 @@ fun ReceiptScreen(
     footerMessage: String,
     cashierName: String,
     canManageSales: Boolean = false,
+    /** A cashier may ask an owner or manager to approve a refund or void by typing their PIN. */
+    salesNeedApproval: Boolean = false,
     vm: ReceiptViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -65,6 +67,7 @@ fun ReceiptScreen(
     var isGeneratingPdf by remember { mutableStateOf(false) }
     var showRefundDialog by remember { mutableStateOf(false) }
     var showVoidDialog   by remember { mutableStateOf(false) }
+    var askApproval by remember { mutableStateOf<com.minimart.pos.util.SensitiveAction?>(null) }
 
     LaunchedEffect(saleId) { vm.loadSale(saleId) }
 
@@ -253,10 +256,10 @@ fun ReceiptScreen(
                 }
 
                 // ── Refund / Void (only for completed sales) ──────────────────
-                if (canManageSales && sale?.status == SaleStatus.COMPLETED) {
+                if ((canManageSales || salesNeedApproval) && sale?.status == SaleStatus.COMPLETED) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
-                            onClick = { showRefundDialog = true },
+                            onClick = { if (canManageSales) showRefundDialog = true else askApproval = com.minimart.pos.util.SensitiveAction.REFUND },
                             modifier = Modifier.weight(1f).height(42.dp),
                             shape = RoundedCornerShape(12.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, DT.Amber.copy(0.7f)),
@@ -267,7 +270,7 @@ fun ReceiptScreen(
                             Text(tr(com.minimart.pos.R.string.refund), color = DT.Amber, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
                         OutlinedButton(
-                            onClick = { showVoidDialog = true },
+                            onClick = { if (canManageSales) showVoidDialog = true else askApproval = com.minimart.pos.util.SensitiveAction.VOID },
                             modifier = Modifier.weight(1f).height(42.dp),
                             shape = RoundedCornerShape(12.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, DT.Red.copy(0.7f)),
@@ -311,6 +314,14 @@ fun ReceiptScreen(
     }
 
     // Refund dialog
+    askApproval?.let { kind ->
+        SupervisorApprovalDialog(
+            action = kind, detail = "Receipt ${sale?.receiptNumber ?: ""}",
+            onApproved = { askApproval = null; if (kind == com.minimart.pos.util.SensitiveAction.REFUND) showRefundDialog = true else showVoidDialog = true },
+            onDismiss = { askApproval = null }
+        )
+    }
+
     if (showRefundDialog) {
         ReasonDialog(Lang.t("Refund Sale", "استرجاع عملية البيع"), Lang.t("Stock will be restored.", "سيُعاد المخزون."), DT.Amber,
             onDismiss = { showRefundDialog = false },
