@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.36.0] - 2026-11-30
 
 - **Supervisor approval.** A cashier now sees the Discount button at checkout and the Refund and Void buttons on a receipt. Using one asks an owner or manager to type their own PIN on the till. Three wrong PINs lock the keypad for 30 seconds, longer if it keeps happening. Every approval and every failed try is written to the activity log. Owners and managers still act without asking.
 - **Cashier report** (Reports, top-right menu, owner and manager). For today, yesterday, 7 or 30 days: each cashier's sales, average sale, discounts, refunds, voids, drawer opens without a sale, and cash over or short from closed shifts. A cashier is flagged for cash 50 or more short or over, discounts above 10%, many refunds or voids, or drawer opened 3 or more times without a sale. Flags are prompts to look, not proof.
