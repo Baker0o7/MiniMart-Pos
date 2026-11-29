@@ -65,4 +65,12 @@ interface CustomerDao {
     // left correct so it can't silently reintroduce the bug if wired up later.)
     @Query("SELECT ROUND(-SUM(creditBalance), 2) FROM customers WHERE creditBalance < 0")
     fun getTotalCreditOutstanding(): Flow<Double?>
+
+    /** Money customers paid in against their account during a period, in whole cents. */
+    @Query("SELECT COALESCE(SUM(CAST(ROUND(amount * 100) AS INTEGER)), 0) FROM credit_transactions WHERE type = 'CREDIT_ADDED' AND createdAt >= :start AND createdAt < :end")
+    suspend fun paymentsReceivedCents(start: Long, end: Long): Long
+
+    /** What customers owe on account right now, in whole cents. */
+    @Query("SELECT COALESCE(SUM(CAST(ROUND(-creditBalance * 100) AS INTEGER)), 0) FROM customers WHERE creditBalance < 0")
+    suspend fun owedByCustomersCents(): Long
 }

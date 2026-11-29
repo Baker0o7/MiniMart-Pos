@@ -57,6 +57,8 @@ object Routes {
     const val REPORTS   = "reports"
     const val PROFIT_LOSS = "profit_loss"
     const val CASHIER_REPORT = "cashier_report"
+    const val CASH_FLOW = "cash_flow"
+    const val SUPPLIER_LEDGER = "supplier_ledger"
     const val EXPENSES  = "expenses"
     const val SALES_HISTORY = "sales_history"
     const val LOW_STOCK     = "low_stock"
@@ -425,7 +427,15 @@ fun MiniMartNavGraph(
                         onBack = guardBack
                     ) { ReportsScreen(onBack = { navController.popBackStack() },
                         onProfitLoss = { navController.navigate(Routes.PROFIT_LOSS) { launchSingleTop = true } },
-                        onCashiers = { navController.navigate(Routes.CASHIER_REPORT) { launchSingleTop = true } }) }
+                        onCashiers = { navController.navigate(Routes.CASHIER_REPORT) { launchSingleTop = true } },
+                        onCashFlow = { navController.navigate(Routes.CASH_FLOW) { launchSingleTop = true } },
+                        onSupplierBalances = { navController.navigate(Routes.SUPPLIER_LEDGER) { launchSingleTop = true } }) }
+                }
+                composable(Routes.CASH_FLOW) {
+                    AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { CashFlowScreen(onBack = { navController.popBackStack() }) }
+                }
+                composable(Routes.SUPPLIER_LEDGER) {
+                    AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { SupplierLedgerScreen(onBack = { navController.popBackStack() }) }
                 }
                 composable(Routes.CASHIER_REPORT) {
                     AccessGuard(

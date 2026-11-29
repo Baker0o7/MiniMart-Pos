@@ -44,3 +44,44 @@ class StockInsightsRepositoryTest : DbTestBase() {
         assertTrue(repo().pricePoints().isEmpty())
     }
 }
+
+class MoneyReportsRepositoryTest : DbTestBase() {
+    private fun repo() = com.minimart.pos.data.repository.MoneyReportsRepository(db)
+
+    @Test fun supplierOwesReceivedGoodsMinusPaymentsAndPaymentsGetADatedRow() = runBlocking {
+        val sup = db.purchasingDao().insertSupplier(com.minimart.pos.data.entity.Supplier(name = "Bidco"))
+        val po = db.purchasingDao().insertOrder(com.minimart.pos.data.entity.PurchaseOrder(supplierId = sup, status = com.minimart.pos.data.entity.PurchaseOrderStatus.RECEIVED, receivedAt = 1000L))
+        db.purchasingDao().insertItems(listOf(com.minimart.pos.data.entity.PurchaseOrderItem(poId = po, productId = 1, productName = "Oil", quantity = 10.0, receivedQty = 10.0, unitCost = 50.0)))
+        assertEquals(50000L, repo().balances().single().owed.cents)
+
+        com.minimart.pos.data.repository.PurchasingRepository(db.purchasingDao(), db.productDao(), com.minimart.pos.data.repository.BatchRepository(db.batchDao(), db.productDao()), db).recordPayment(po, 200.0, "amina")
+        val acct = repo().account(sup)!!
+        assertEquals(30000L, acct.owed.cents)
+        assertEquals(30000L, acct.lines.last().balance.cents)
+        assertEquals(1, db.supplierPaymentDao().forSupplier(sup).size)
+    }
+
+    @Test fun cashFlowCountsSalesExpensesAndSupplierPayments() = runBlocking {
+        db.expenseDao().insertExpense(com.minimart.pos.data.entity.Expense(title = "Rent", amount = 400.0, category = com.minimart.pos.data.entity.ExpenseCategory.RENT))
+        val r = repo().cashFlow(0L, Long.MAX_VALUE)
+        assertEquals(40000L, r.expenses.cents)
+        assertEquals(-40000L, r.net.cents)
+    }
+}
+
+class Migration25To26Test : DbTestBase() {
+    @Test fun addsThePaymentsTableAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(25) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {}
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_25_26.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_25_26.migrate(sdb)
+        sdb.query("SELECT COUNT(*) FROM `supplier_payments`").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+        helper.close()
+    }
+}

@@ -158,6 +158,15 @@ interface SaleDao {
     """)
     suspend fun cashierSales(start: Long, end: Long): List<CashierSalesRow>
 
+    /** Takings by payment method from the sales ledger: what was sold and what was reversed later, in whole cents. */
+    @Query("""
+        SELECT method,
+               SUM(CASE WHEN kind = 'SALE' THEN cents ELSE 0 END) AS soldCents,
+               SUM(CASE WHEN kind = 'REVERSAL' THEN -cents ELSE 0 END) AS reversedCents
+        FROM ledger_entries WHERE at >= :start AND at < :end GROUP BY method
+    """)
+    suspend fun ledgerByMethod(start: Long, end: Long): List<MethodLedgerRow>
+
     /** Quantity sold per product in a window, completed sales only. */
     @Query("""
         SELECT si.productId AS productId,
@@ -328,6 +337,8 @@ data class CashierSalesRow(
     val cashierId: Long, val sales: Int, val salesCents: Long, val discountCents: Long,
     val refunds: Int, val refundCents: Long, val voids: Int, val voidCents: Long
 )
+
+data class MethodLedgerRow(val method: String, val soldCents: Long, val reversedCents: Long)
 
 data class SoldQty(val productId: Long, val qty: Double)
 

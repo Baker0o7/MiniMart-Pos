@@ -35,4 +35,10 @@ interface ExpenseDao {
 
     @Delete
     suspend fun deleteExpense(expense: Expense)
+
+    /** Expenses per category in whole cents. */
+    @Query("SELECT category AS category, SUM(CAST(ROUND(amount * 100) AS INTEGER)) AS cents FROM expenses WHERE createdAt >= :start AND createdAt < :end GROUP BY category")
+    suspend fun centsByCategory(start: Long, end: Long): List<CategoryCents>
 }
+
+data class CategoryCents(val category: String, val cents: Long)

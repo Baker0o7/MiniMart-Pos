@@ -41,7 +41,7 @@ import com.minimart.pos.ui.viewmodel.ReportsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers: () -> Unit = {}, vm: ReportsViewModel = hiltViewModel()) {
+fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers: () -> Unit = {}, onCashFlow: () -> Unit = {}, onSupplierBalances: () -> Unit = {}, vm: ReportsViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val period by vm.period.collectAsStateWithLifecycle()
     val customRange by vm.customRange.collectAsStateWithLifecycle()
@@ -105,8 +105,16 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
             // ── Header ──
             item {
                 GradientHeader(title = tr(com.minimart.pos.R.string.reports), subtitle = tr(com.minimart.pos.R.string.analytics_overview), onBack = onBack, actions = {
-                    IconButton(onClick = onCashiers) {
-                        Icon(Icons.Default.Badge, Lang.t("Cashier report", "تقرير الكاشير"), tint = Color.White, modifier = Modifier.size(24.dp))
+                    var moreOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { moreOpen = true }) {
+                            Icon(Icons.Default.MoreVert, Lang.t("More reports", "تقارير أخرى"), tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        androidx.compose.material3.DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Cashier report", "تقرير الكاشير")) }, onClick = { moreOpen = false; onCashiers() })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Cash flow", "التدفق النقدي")) }, onClick = { moreOpen = false; onCashFlow() })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Supplier balances", "أرصدة الموردين")) }, onClick = { moreOpen = false; onSupplierBalances() })
+                        }
                     }
                     IconButton(onClick = onProfitLoss) {
                         Icon(Icons.Default.Assessment, Lang.t("Profit and loss", "الأرباح والخسائر"), tint = Color.White, modifier = Modifier.size(24.dp))

@@ -131,7 +131,7 @@ class PurchasingRepository @Inject constructor(
     }
 
     /** Records money paid to the supplier. Never more than the order is worth. */
-    suspend fun recordPayment(poId: Long, amount: Double) = db.withTransaction {
+    suspend fun recordPayment(poId: Long, amount: Double, recordedBy: String = "") = db.withTransaction {
         if (!amount.isFinite() || amount <= 0.0) throw IllegalArgumentException("Enter an amount")
         val po = dao.getOrder(poId) ?: throw IllegalStateException("Order not found")
         if (po.status == PurchaseOrderStatus.DRAFT || po.status == PurchaseOrderStatus.CANCELLED)
@@ -140,5 +140,10 @@ class PurchasingRepository @Inject constructor(
         val total = Money.fromDouble(dao.getItems(poId).sumOfMoney { it.lineTotal })
         val paid = (Money.fromDouble(po.amountPaid) + Money.fromDouble(amount)).coerceAtMost(total)
         dao.updateOrder(po.copy(amountPaid = paid.toDouble()))
+        // A dated line for the supplier statement: the amount that really counted, not what was typed past the order's value.
+        val counted = paid - Money.fromDouble(po.amountPaid)
+        if (counted.isPositive()) db.supplierPaymentDao().insert(
+            com.minimart.pos.data.entity.SupplierPaymentRow(supplierId = po.supplierId, poId = poId, cents = counted.cents, at = System.currentTimeMillis(), note = "", recordedBy = recordedBy)
+        )
     }
 }

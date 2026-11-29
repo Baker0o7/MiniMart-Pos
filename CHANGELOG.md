@@ -8,7 +8,9 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 ## [Unreleased]
 
 - **Supervisor approval.** A cashier now sees the Discount button at checkout and the Refund and Void buttons on a receipt. Using one asks an owner or manager to type their own PIN on the till. Three wrong PINs lock the keypad for 30 seconds, longer if it keeps happening. Every approval and every failed try is written to the activity log. Owners and managers still act without asking.
-- **Cashier report** (Reports, badge icon, owner and manager). For today, yesterday, 7 or 30 days: each cashier's sales, average sale, discounts, refunds, voids, drawer opens without a sale, and cash over or short from closed shifts. A cashier is flagged for cash 50 or more short or over, discounts above 10%, many refunds or voids, or drawer opened 3 or more times without a sale. Flags are prompts to look, not proof.
+- **Cashier report** (Reports, top-right menu, owner and manager). For today, yesterday, 7 or 30 days: each cashier's sales, average sale, discounts, refunds, voids, drawer opens without a sale, and cash over or short from closed shifts. A cashier is flagged for cash 50 or more short or over, discounts above 10%, many refunds or voids, or drawer opened 3 or more times without a sale. Flags are prompts to look, not proof.
+- **Supplier balances** (Reports, top-right menu). See what you owe each supplier, with a statement of bills and payments with a running balance, how old the unpaid money is (up to 30, 31 to 60, 61 to 90 and over 90 days), and a Share button that sends the statement as CSV text. Payments you record on a purchase order from now on are dated; older payments show as "earlier payments".
+- **Cash flow report** (Reports, top-right menu). For today, yesterday, 7 or 30 days: money in by payment method and customer account payments, money out for expenses and supplier payments, the net, and what customers owe you against what you owe suppliers. Sales on account are not counted as money in until the customer pays.
 
 ## [1.35.0] - 2026-11-29
 
