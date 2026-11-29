@@ -7,7 +7,6 @@ import com.minimart.pos.data.entity.User
 import com.minimart.pos.data.entity.UserRole
 import com.minimart.pos.data.repository.ApprovalRepository
 import com.minimart.pos.data.repository.ApprovalResult
-import com.minimart.pos.util.PinHasher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -19,14 +18,14 @@ class ApprovalAndCashierReportTest : DbTestBase() {
 
     @Test fun aManagerPinApprovesAndACashierPinDoesNot() = runBlocking {
         user("boss", UserRole.MANAGER, "4321"); user("till", UserRole.CASHIER, "1111")
-        val repo = ApprovalRepository(db, PinHasher())
+        val repo = ApprovalRepository(db) { pin, hash -> sha(pin) == hash }
         assertTrue(repo.approve("4321") is ApprovalResult.Approved)
         assertTrue(repo.approve("1111") is ApprovalResult.Wrong)
     }
 
     @Test fun threeWrongPinsLockEvenTheRightOne() = runBlocking {
         user("boss", UserRole.OWNER, "4321")
-        val repo = ApprovalRepository(db, PinHasher())
+        val repo = ApprovalRepository(db) { pin, hash -> sha(pin) == hash }
         repeat(2) { assertTrue(repo.approve("0000", 1000L) is ApprovalResult.Wrong) }
         assertTrue(repo.approve("0000", 1000L) is ApprovalResult.Locked)
         assertTrue(repo.approve("4321", 2000L) is ApprovalResult.Locked)

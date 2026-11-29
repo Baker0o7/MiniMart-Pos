@@ -25,14 +25,16 @@ sealed class ApprovalResult {
  * memory on purpose: restarting the app is not a way to reset it for long, because every attempt is also slow to verify.
  */
 @Singleton
-class ApprovalRepository @Inject constructor(private val db: AppDatabase, private val hasher: PinHasher) {
+class ApprovalRepository(private val db: AppDatabase, private val verifyPin: (pin: String, storedHash: String) -> Boolean) {
+    @Inject constructor(db: AppDatabase, hasher: PinHasher) : this(db, { pin, hash -> hasher.verify(pin, hash) })
+
     private var throttle = ApprovalThrottle()
     private val lock = Any()
 
     suspend fun approve(pin: String, now: Long = System.currentTimeMillis()): ApprovalResult {
         synchronized(lock) { if (throttle.isLocked(now)) return ApprovalResult.Locked(throttle.secondsLeft(now)) }
         val supervisors = db.userDao().getAllUsers().first().filter { it.isActive && (it.role == UserRole.OWNER || it.role == UserRole.MANAGER) }
-        val match = if (pin.isBlank()) null else supervisors.firstOrNull { hasher.verify(pin, it.pinHash) }
+        val match = if (pin.isBlank()) null else supervisors.firstOrNull { verifyPin(pin, it.pinHash) }
         synchronized(lock) {
             if (match != null) { throttle = ApprovalThrottle(); return ApprovalResult.Approved(match) }
             throttle = throttle.failed(now)
