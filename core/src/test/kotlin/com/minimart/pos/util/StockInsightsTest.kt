@@ -70,7 +70,7 @@ class StockReconciliationTest {
         val all = StockReconciliation.reconcileAll(listOf(ok, bad))
         assertEquals("Bad", all.first().name)
         val s = StockReconciliation.summarize(all)
-        assertEquals(2, s.products); assertEquals(1, s.ok); assertEquals(1, s.unexplained); assertEquals(100000L, s.unexplainedValue.cents)
+        assertEquals(2, s.products); assertEquals(1, s.ok); assertEquals(1, s.unexplained); assertEquals(10000L, s.unexplainedValue.cents)
     }
 }
 

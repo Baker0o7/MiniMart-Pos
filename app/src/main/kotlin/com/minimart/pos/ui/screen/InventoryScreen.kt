@@ -43,6 +43,7 @@ fun InventoryScreen(
     canEditPrices: Boolean = true,
     currency: String = "KES",
     onInsights: (() -> Unit)? = null,
+    onStockControl: (() -> Unit)? = null,
     onUnits: (() -> Unit)? = null,
     vm: ProductViewModel = hiltViewModel()
 ) {
@@ -85,6 +86,10 @@ fun InventoryScreen(
                 actions = {
                     if (canEditPrices && onUnits != null) {
                         HeaderPillButton(Lang.t("Units", "الوحدات"), Icons.Default.Straighten, onUnits)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    if (onStockControl != null) {
+                        HeaderPillButton(Lang.t("Stock control", "التحكم بالمخزون"), Icons.Default.FactCheck, onStockControl)
                         Spacer(Modifier.width(8.dp))
                     }
                     if (canEditPrices && onInsights != null) {

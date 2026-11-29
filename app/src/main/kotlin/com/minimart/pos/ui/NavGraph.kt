@@ -67,6 +67,7 @@ object Routes {
     const val MPESA     = "mpesa_payments"
     const val ANALYTICS = "analytics"
     const val STOCK_INSIGHTS = "stock_insights"
+    const val STOCK_CONTROL = "stock_control"
     const val PURCHASING = "purchasing"
     const val LABELS = "labels"
     const val CUSTOMER_DISPLAY = "customer_display"
@@ -305,6 +306,7 @@ fun MiniMartNavGraph(
                 composable(Routes.PRODUCTS)  { ProductListScreen(onBack = { navController.popBackStack() }, canEditPrices = RoleManager.canEditPrices(authState.currentUser?.role), currency = currency) }
                 composable(Routes.INVENTORY) { InventoryScreen(onBack = { navController.popBackStack() }, canEditPrices = RoleManager.canEditPrices(authState.currentUser?.role), currency = currency,
                     onInsights = { navController.navigate(Routes.STOCK_INSIGHTS) { launchSingleTop = true } },
+                    onStockControl = { navController.navigate(Routes.STOCK_CONTROL) { launchSingleTop = true } },
                     onUnits = { navController.navigate(Routes.UNITS) { launchSingleTop = true } }) }
                 composable(Routes.UNITS) {
                     AccessGuard(
@@ -394,6 +396,14 @@ fun MiniMartNavGraph(
                         hasAccess = RoleManager.canEditPrices(authState.currentUser?.role),
                         onBack = guardBack
                     ) { PurchaseOrderEditorScreen(onBack = { navController.popBackStack() }, currency = currency) }
+                }
+                composable(Routes.STOCK_CONTROL) {
+                    // Counting and recording losses are open to all staff; approving and reviewing are checked by role inside.
+                    StockControlScreen(
+                        onBack = { navController.popBackStack() },
+                        userName = authState.currentUser?.displayName ?: authState.currentUser?.username ?: "",
+                        canReview = RoleManager.canAdjustStock(authState.currentUser?.role)
+                    )
                 }
                 composable(Routes.STOCK_INSIGHTS) {
                     AccessGuard(

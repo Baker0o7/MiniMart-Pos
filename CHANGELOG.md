@@ -5,6 +5,11 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Stock control** (Inventory, top bar). One screen with five tabs. **Overview** shows stock value, dead stock, turnover, days of stock, what to reorder and what it will cost, and products that are out of stock while still selling. **Stock take**: anyone can count shelves (blind, without seeing the book figure), then an owner or manager approves, asks for a recount or rejects; stock only changes on approval, and sales made during the count are kept. **Losses**: anyone can record expired, damaged, theft or wastage (theft needs a note); expired stock can be written off in one tap; an owner or manager reviews each loss. **Reconcile** lists products whose stock changed with no explanation, or whose sales did not lower stock. **Supplier prices** compares what each supplier charged on received purchase orders, flags price rises and drops, and shows what the last delivery cost over the cheapest supplier.
+- Every stock change now leaves a history line saying why (sale, refund, received, count, loss). History starts from this update, with today's stock as the opening balance; changes made in the product screen show as "no reason".
+
 ## [1.34.0] - 2026-11-27
 
 - **Profit & Loss screen** (Reports, top bar). See today, this week or this month as a full statement: sales, VAT, cost of goods, gross profit, expenses and net profit, with gross margin. It is compared with the period just before it, shows which products and categories earn the most, and lists items sold below cost or with no cost price recorded. Export gives the accountant a statement and a profit-by-product spreadsheet.
