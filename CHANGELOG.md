@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.37.0] - 2026-12-01
 
 - Removed the + button from the top of the Inventory screen, which was crowding the other buttons. Products are still added from the Products screen, and from Inventory when the list is empty.
 - **Receipt details.** Settings, Store Information now has Address, Phone, KRA PIN and an extra line. They print under your shop name on the paper receipt, the PDF and the receipt screen, and empty ones are left out. A preview shows how the top will look. The tax line now shows your real VAT rate (for example VAT 16% or VAT 7.5%); before, receipts always said 16%. A logo is not included yet.
