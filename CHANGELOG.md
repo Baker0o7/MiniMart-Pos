@@ -7,6 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Receipt details.** Settings, Store Information now has Address, Phone, KRA PIN and an extra line. They print under your shop name on the paper receipt, the PDF and the receipt screen, and empty ones are left out. A preview shows how the top will look. The tax line now shows your real VAT rate (for example VAT 16% or VAT 7.5%); before, receipts always said 16%. A logo is not included yet.
 - **Import and export products** (Settings, Account section, owner and manager). Download a template, fill it in a spreadsheet, save as CSV and load it. You see a check first: how many products are new, how many existing ones will be updated, and every bad row with its line number (bad price, stock that is not a whole number, a barcode used twice, a wrong date). Bad rows are skipped and good rows still load. Products with the same barcode are updated, and their stock is left alone so stock only changes through sales, receiving and stock takes. New products get their opening stock with a cost layer, so profit stays right. Export sends every product as CSV for editing in a spreadsheet.
 
 ## [1.36.0] - 2026-11-30

@@ -160,7 +160,8 @@ class ThermalPrinter @Inject constructor(
         currency: String,
         footerMessage: String,
         cashierName: String,
-        mpesaPaybill: String = ""
+        mpesaPaybill: String = "",
+        profile: com.minimart.pos.util.ReceiptProfile = com.minimart.pos.util.ReceiptProfile()
     ): PrintResult {
         if (!isConnected) return PrintResult.Error("Printer not connected")
         return try {
@@ -173,6 +174,7 @@ class ThermalPrinter @Inject constructor(
             write(EscPos.ALIGN_CENTER, EscPos.BOLD_ON, EscPos.FONT_LARGE)
             write(EscPos.text(storeName.uppercase()), EscPos.NEWLINE)
             write(EscPos.FONT_NORMAL, EscPos.BOLD_OFF)
+            for (line in com.minimart.pos.util.ReceiptLayout.headerLines(profile)) write(EscPos.text(line), EscPos.NEWLINE)
             write(EscPos.text("SALES RECEIPT"), EscPos.NEWLINE)
             write(EscPos.text(dateStr), EscPos.NEWLINE)
             write(EscPos.text("Receipt: ${sale.receiptNumber}"), EscPos.NEWLINE)
@@ -201,7 +203,7 @@ class ThermalPrinter @Inject constructor(
                 write(EscPos.text(padLR("Discount:", "-${formatMoney(sale.discountAmount, currency)}")), EscPos.NEWLINE)
             }
             if (sale.taxAmount > 0) {
-                write(EscPos.text(padLR("Tax (16% VAT):", formatMoney(sale.taxAmount, currency))), EscPos.NEWLINE)
+                write(EscPos.text(padLR("Tax (${com.minimart.pos.util.ReceiptLayout.vatLabel(profile.vatRatePercent)}):", formatMoney(sale.taxAmount, currency))), EscPos.NEWLINE)
             }
             write(EscPos.BOLD_ON, EscPos.FONT_MEDIUM)
             write(EscPos.text(padLR("TOTAL:", formatMoney(sale.totalAmount, currency))), EscPos.NEWLINE)

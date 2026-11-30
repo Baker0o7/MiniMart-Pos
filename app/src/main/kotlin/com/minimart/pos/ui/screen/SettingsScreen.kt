@@ -72,6 +72,7 @@ fun SettingsScreen(
     val storeName     by settingsRepo.storeName.collectAsStateWithLifecycle("")
     val currency      by settingsRepo.currency.collectAsStateWithLifecycle("KES")
     val receiptFooter by settingsRepo.receiptFooter.collectAsStateWithLifecycle("")
+    val savedProfile  by settingsRepo.receiptProfile.collectAsStateWithLifecycle(com.minimart.pos.util.ReceiptProfile())
     val darkMode      by settingsRepo.darkMode.collectAsStateWithLifecycle(false)
     val expiryAlertMonths by settingsRepo.expiryAlertMonths.collectAsStateWithLifecycle(1)
     val printerName   by settingsRepo.printerName.collectAsStateWithLifecycle(null)
@@ -80,6 +81,10 @@ fun SettingsScreen(
     var storeNameInput by remember { mutableStateOf("") }
     var currencyInput  by remember { mutableStateOf("KES") }
     var footerInput    by remember { mutableStateOf("") }
+    var addressInput   by remember { mutableStateOf("") }
+    var phoneInput     by remember { mutableStateOf("") }
+    var taxPinInput    by remember { mutableStateOf("") }
+    var noteInput      by remember { mutableStateOf("") }
 
     var showPrinterDialog by remember { mutableStateOf(false) }
     var pairedDevices     by remember { mutableStateOf<List<BluetoothDevice>>(emptyList()) }
@@ -93,8 +98,9 @@ fun SettingsScreen(
     }
 
     // Re-sync the editable store fields whenever the saved values change.
-    LaunchedEffect(storeName, currency, receiptFooter) {
+    LaunchedEffect(storeName, currency, receiptFooter, savedProfile) {
         storeNameInput = storeName; currencyInput = currency; footerInput = receiptFooter
+        addressInput = savedProfile.address; phoneInput = savedProfile.phone; taxPinInput = savedProfile.taxPin; noteInput = savedProfile.note
     }
 
     // Role restriction banner
@@ -170,9 +176,27 @@ fun SettingsScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         DField(footerInput, { footerInput = it }, Lang.t("Receipt Footer Message", "رسالة ذيل الإيصال"), isText = true)
+                        Spacer(Modifier.height(8.dp))
+                        DField(addressInput, { addressInput = it.take(com.minimart.pos.util.ReceiptLayout.MAX_FIELD) }, Lang.t("Address on receipt", "العنوان على الإيصال"), isText = true)
+                        Spacer(Modifier.height(8.dp))
+                        DField(phoneInput, { phoneInput = it.take(com.minimart.pos.util.ReceiptLayout.MAX_FIELD) }, Lang.t("Phone on receipt", "الهاتف على الإيصال"), isText = true)
+                        Spacer(Modifier.height(8.dp))
+                        DField(taxPinInput, { taxPinInput = it.take(com.minimart.pos.util.ReceiptLayout.MAX_FIELD) }, Lang.t("KRA PIN / tax number", "الرقم الضريبي"), isText = true)
+                        Spacer(Modifier.height(8.dp))
+                        DField(noteInput, { noteInput = it.take(com.minimart.pos.util.ReceiptLayout.MAX_FIELD) }, Lang.t("Extra line under the header (optional)", "سطر إضافي تحت العنوان (اختياري)"), isText = true)
+                        // Live preview of how the top of the receipt will look.
+                        val previewLines = com.minimart.pos.util.ReceiptLayout.headerLines(
+                            com.minimart.pos.util.ReceiptProfile(addressInput, phoneInput, taxPinInput, noteInput))
+                        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(DT.Surface2).padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(storeNameInput.ifBlank { "MiniMart POS" }.uppercase(), color = DT.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            previewLines.forEach { Text(it, color = DT.SubText, fontSize = 11.sp) }
+                        }
                         Spacer(Modifier.height(12.dp))
                         val cleanCurrency = currencyInput.trim().uppercase().take(5)
-                        val storeDirty = storeNameInput.trim() != storeName || cleanCurrency != currency || footerInput.trim() != receiptFooter
+                        val storeDirty = storeNameInput.trim() != storeName || cleanCurrency != currency || footerInput.trim() != receiptFooter ||
+                            com.minimart.pos.util.ReceiptLayout.clean(addressInput) != savedProfile.address || com.minimart.pos.util.ReceiptLayout.clean(phoneInput) != savedProfile.phone ||
+                            com.minimart.pos.util.ReceiptLayout.clean(taxPinInput) != savedProfile.taxPin || com.minimart.pos.util.ReceiptLayout.clean(noteInput) != savedProfile.note
                         val storeValid = storeNameInput.isNotBlank() && cleanCurrency.isNotEmpty()
                         if (!storeValid) Text(tr(com.minimart.pos.R.string.store_empty), color = DT.Red,
                             style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 6.dp))
@@ -181,6 +205,7 @@ fun SettingsScreen(
                                 settingsRepo.setStoreName(storeNameInput.trim())
                                 settingsRepo.setCurrency(cleanCurrency); currencyInput = cleanCurrency
                                 settingsRepo.setReceiptFooter(footerInput.trim())
+                                settingsRepo.setReceiptHeader(addressInput, phoneInput, taxPinInput, noteInput)
                             }
                         }
                     }

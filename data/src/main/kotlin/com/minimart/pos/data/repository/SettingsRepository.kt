@@ -50,6 +50,10 @@ class SettingsRepository @Inject constructor(
         val KEY_PRINTER_NAME     = stringPreferencesKey("printer_name")
         val KEY_PAPER_WIDTH_MM   = intPreferencesKey("paper_width_mm")
         val KEY_RECEIPT_FOOTER   = stringPreferencesKey("receipt_footer")
+        val KEY_STORE_ADDRESS    = stringPreferencesKey("store_address")
+        val KEY_STORE_PHONE      = stringPreferencesKey("store_phone")
+        val KEY_STORE_TAX_PIN    = stringPreferencesKey("store_tax_pin")
+        val KEY_RECEIPT_NOTE     = stringPreferencesKey("receipt_note")
         val KEY_DARK_MODE        = booleanPreferencesKey("dark_mode")
         val KEY_LOGGED_IN_USER   = longPreferencesKey("logged_in_user_id")
         val KEY_REQUIRE_PIN      = booleanPreferencesKey("require_pin_on_open")
@@ -113,6 +117,10 @@ class SettingsRepository @Inject constructor(
     val mpesaTill: Flow<String>         = context.dataStore.data.map { it[KEY_MPESA_TILL] ?: "" }
     val mpesaWithdraw: Flow<String>     = context.dataStore.data.map { it[KEY_MPESA_WITHDRAW] ?: "" }
     val mpesaAccountName: Flow<String>  = context.dataStore.data.map { it[KEY_MPESA_NAME] ?: "" }
+    val storeAddress: Flow<String> = context.dataStore.data.map { it[KEY_STORE_ADDRESS] ?: "" }
+    val storePhone: Flow<String>   = context.dataStore.data.map { it[KEY_STORE_PHONE] ?: "" }
+    val storeTaxPin: Flow<String>  = context.dataStore.data.map { it[KEY_STORE_TAX_PIN] ?: "" }
+    val receiptNote: Flow<String>  = context.dataStore.data.map { it[KEY_RECEIPT_NOTE] ?: "" }
     val receiptCounter: Flow<Int>       = context.dataStore.data.map { it[KEY_RECEIPT_COUNTER] ?: 0 }
 
     suspend fun setStoreName(name: String) = context.dataStore.edit { it[KEY_STORE_NAME] = name }
@@ -196,6 +204,19 @@ class SettingsRepository @Inject constructor(
         context.dataStore.edit { it[key] = (it[key] ?: 0) + 1 }
     }
     suspend fun setReceiptFooter(f: String) = context.dataStore.edit { it[KEY_RECEIPT_FOOTER] = f }
+
+    /** The shop details printed at the top of receipts. Each is cleaned and length-limited here, whatever the screen sent. */
+    suspend fun setReceiptHeader(address: String, phone: String, taxPin: String, note: String) = context.dataStore.edit {
+        it[KEY_STORE_ADDRESS] = com.minimart.pos.util.ReceiptLayout.clean(address)
+        it[KEY_STORE_PHONE] = com.minimart.pos.util.ReceiptLayout.clean(phone)
+        it[KEY_STORE_TAX_PIN] = com.minimart.pos.util.ReceiptLayout.clean(taxPin)
+        it[KEY_RECEIPT_NOTE] = com.minimart.pos.util.ReceiptLayout.clean(note)
+    }
+
+    /** Everything the receipt header and tax line need, as one value. */
+    val receiptProfile: Flow<com.minimart.pos.util.ReceiptProfile> = kotlinx.coroutines.flow.combine(storeAddress, storePhone, storeTaxPin, receiptNote, taxRate) { a, p, t, n, r ->
+        com.minimart.pos.util.ReceiptProfile(a, p, t, n, r * 100.0)
+    }
     suspend fun setDarkMode(dark: Boolean) = context.dataStore.edit { it[KEY_DARK_MODE] = dark }
     suspend fun setLoggedInUser(userId: Long?) = context.dataStore.edit {
         if (userId == null) it.remove(KEY_LOGGED_IN_USER) else it[KEY_LOGGED_IN_USER] = userId

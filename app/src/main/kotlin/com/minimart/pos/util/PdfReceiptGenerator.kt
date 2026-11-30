@@ -22,7 +22,8 @@ data class ReceiptData(
     val storeName: String,
     val currency: String,
     val cashierName: String,
-    val footerMessage: String
+    val footerMessage: String,
+    val profile: ReceiptProfile = ReceiptProfile()
 )
 
 object PdfReceiptGenerator {
@@ -41,7 +42,7 @@ object PdfReceiptGenerator {
         var y     = MARGIN + 10f
 
         // Measure total height needed
-        val lineCount = 8 + data.items.size * 2 + 6
+        val lineCount = 8 + data.items.size * 2 + 6 + ReceiptLayout.headerLines(data.profile, 44).size
         val pageHeight = (lineCount * lineH + 160).toInt().coerceAtLeast(600)
 
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, pageHeight, 1).create()
@@ -63,6 +64,12 @@ object PdfReceiptGenerator {
         // ── Store name ──────────────────────────────────────────────────────
         canvas.drawText(data.storeName.uppercase(), cx, y + 18f, boldPaint.apply { textSize = 18f })
         y += 28f
+        // Shop details (address, phone, tax PIN, note) under the name; blank ones are skipped.
+        for (line in ReceiptLayout.headerLines(data.profile, 44)) {
+            canvas.drawText(line, cx, y, smallPaint.apply { textAlign = Paint.Align.CENTER })
+            smallPaint.textAlign = Paint.Align.LEFT
+            y += 15f
+        }
         canvas.drawText(Lang.t("RECEIPT", "إيصال"), cx, y, tealPaint)
         y += 20f
         canvas.drawLine(MARGIN, y, rw, y, linePaint)
@@ -116,7 +123,7 @@ object PdfReceiptGenerator {
             y += lineH
         }
         if (data.sale.taxAmount > 0) {
-            canvas.drawText(Lang.t("Tax (16% VAT):", "الضريبة (ضريبة القيمة المضافة 16%):"), MARGIN, y, normPaint)
+            canvas.drawText(Lang.t("Tax (${ReceiptLayout.vatLabel(data.profile.vatRatePercent)}):", "الضريبة (${ReceiptLayout.vatLabel(data.profile.vatRatePercent)}):"), MARGIN, y, normPaint)
             canvas.drawText("${data.currency} ${String.format(java.util.Locale.US, "%,.2f", data.sale.taxAmount)}", rw, y, rightPaint)
             y += lineH
         }

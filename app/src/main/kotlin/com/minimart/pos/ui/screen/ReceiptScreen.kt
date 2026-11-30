@@ -55,6 +55,7 @@ fun ReceiptScreen(
     currency: String,
     footerMessage: String,
     cashierName: String,
+    profile: com.minimart.pos.util.ReceiptProfile = com.minimart.pos.util.ReceiptProfile(),
     canManageSales: Boolean = false,
     /** A cashier may ask an owner or manager to approve a refund or void by typing their PIN. */
     salesNeedApproval: Boolean = false,
@@ -100,7 +101,7 @@ fun ReceiptScreen(
             sale = sl, items = items,
             productNames = items.associate { it.productId to it.productName },
             storeName = storeName, currency = currency,
-            cashierName = state.cashierName ?: cashierName, footerMessage = footerMessage
+            cashierName = state.cashierName ?: cashierName, footerMessage = footerMessage, profile = profile
         )
     }
     val money = { v: Double -> "$currency ${String.format(Locale.US, "%,.2f", v)}" }
@@ -153,6 +154,9 @@ fun ReceiptScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(storeName, color = DT.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
                                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                val headerText = com.minimart.pos.util.ReceiptLayout.headerLines(profile, 60).joinToString(" · ")
+                                if (headerText.isNotBlank()) Text(headerText, color = DT.SubText, fontSize = 11.sp, maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 Text(
                                     "${(state.cashierName ?: cashierName).ifBlank { Lang.t("Admin", "المدير") }} · " +
                                         (sale?.createdAt?.let { SimpleDateFormat("dd/MM/yy HH:mm", Locale.getDefault()).format(Date(it)) } ?: ""),
@@ -196,7 +200,7 @@ fun ReceiptScreen(
                         }
                         sale?.taxAmount?.takeIf { it > 0 }?.let { t ->
                             Row(Modifier.fillMaxWidth()) {
-                                Text(tr(com.minimart.pos.R.string.vat_incl), color = DT.SubText, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                Text(com.minimart.pos.util.ReceiptLayout.vatLabel(profile.vatRatePercent).let { Lang.t("$it (incl.)", "$it (شاملة)") }, color = DT.SubText, modifier = Modifier.weight(1f), fontSize = 11.sp)
                                 Text(money(t), color = DT.SubText, fontSize = 11.sp)
                             }
                             Spacer(Modifier.height(4.dp))

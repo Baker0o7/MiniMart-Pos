@@ -171,6 +171,7 @@ fun MiniMartNavGraph(
     val storeName by settingsRepo.storeName.collectAsStateWithLifecycle("My MiniMart")
     val currency   by settingsRepo.currency.collectAsStateWithLifecycle("KES")
     val footer     by settingsRepo.receiptFooter.collectAsStateWithLifecycle("Thank you!")
+    val receiptProfile by settingsRepo.receiptProfile.collectAsStateWithLifecycle(com.minimart.pos.util.ReceiptProfile())
 
     val navBackStack by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStack?.destination?.route
@@ -303,6 +304,7 @@ fun MiniMartNavGraph(
                         storeName     = storeName,
                         currency      = currency,
                         footerMessage = footer,
+                        profile       = receiptProfile,
                         cashierName   = authState.currentUser?.displayName ?: "Cashier",
                         canManageSales = RoleManager.canVoidSales(authState.currentUser?.role),
                         salesNeedApproval = !RoleManager.canVoidSales(authState.currentUser?.role)
