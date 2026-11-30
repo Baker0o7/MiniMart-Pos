@@ -96,7 +96,6 @@ fun InventoryScreen(
                         HeaderPillButton(Lang.t("Insights", "تحليلات"), Icons.Default.Insights, onInsights)
                         Spacer(Modifier.width(8.dp))
                     }
-                    if (canEditPrices) HeaderPillButton("Add", Icons.Default.Add) { editProduct = null; showAddDialog = true }
                 }
             )
 
