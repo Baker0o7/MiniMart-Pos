@@ -58,6 +58,7 @@ object Routes {
     const val PROFIT_LOSS = "profit_loss"
     const val CASHIER_REPORT = "cashier_report"
     const val CASH_FLOW = "cash_flow"
+    const val PRODUCT_IMPORT = "product_import"
     const val SUPPLIER_LEDGER = "supplier_ledger"
     const val EXPENSES  = "expenses"
     const val SALES_HISTORY = "sales_history"
@@ -431,6 +432,9 @@ fun MiniMartNavGraph(
                         onCashFlow = { navController.navigate(Routes.CASH_FLOW) { launchSingleTop = true } },
                         onSupplierBalances = { navController.navigate(Routes.SUPPLIER_LEDGER) { launchSingleTop = true } }) }
                 }
+                composable(Routes.PRODUCT_IMPORT) {
+                    AccessGuard(hasAccess = RoleManager.canAddProducts(authState.currentUser?.role), onBack = guardBack) { ProductImportScreen(onBack = { navController.popBackStack() }, userName = authState.currentUser?.displayName ?: "") }
+                }
                 composable(Routes.CASH_FLOW) {
                     AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { CashFlowScreen(onBack = { navController.popBackStack() }) }
                 }
@@ -500,6 +504,7 @@ fun MiniMartNavGraph(
                         SettingsScreen(
                             onBack       = { navController.popBackStack() },
                             onShifts     = { navController.navigate(Routes.SHIFTS) { launchSingleTop = true } },
+                            onProductImport = { navController.navigate(Routes.PRODUCT_IMPORT) { launchSingleTop = true } },
                             onUsers      = { navController.navigate(Routes.USERS) { launchSingleTop = true } },
                             onLogout     = {
                                 authVm.logout()

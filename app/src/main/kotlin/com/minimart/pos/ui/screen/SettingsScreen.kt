@@ -56,6 +56,7 @@ fun SettingsScreen(
     ownerGate: com.minimart.pos.ui.viewmodel.OwnerGateViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     onBack: () -> Unit,
     onShifts: () -> Unit,
+    onProductImport: () -> Unit = {},
     onUsers: () -> Unit,
     onLogout: () -> Unit,
     settingsRepo: SettingsRepository,
@@ -836,6 +837,10 @@ fun SettingsScreen(
                 DSection(tr(com.minimart.pos.R.string.set_account), Icons.Default.ManageAccounts) {
                     if (rm.canManageUsers(currentRole)) {
                         DMenuRow(Lang.t("User Management", "إدارة المستخدمين"), Icons.Default.Group, DT.OnSurface) { onUsers() }
+                        HDivider()
+                    }
+                    if (rm.canAddProducts(currentRole)) {
+                        DMenuRow(Lang.t("Import and export products", "استيراد وتصدير المنتجات"), Icons.Default.UploadFile, DT.OnSurface) { onProductImport() }
                         HDivider()
                     }
                     if (rm.canManageShifts(currentRole)) {

@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Import and export products** (Settings, Account section, owner and manager). Download a template, fill it in a spreadsheet, save as CSV and load it. You see a check first: how many products are new, how many existing ones will be updated, and every bad row with its line number (bad price, stock that is not a whole number, a barcode used twice, a wrong date). Bad rows are skipped and good rows still load. Products with the same barcode are updated, and their stock is left alone so stock only changes through sales, receiving and stock takes. New products get their opening stock with a cost layer, so profit stays right. Export sends every product as CSV for editing in a spreadsheet.
+
 ## [1.36.0] - 2026-11-30
 
 - **Supervisor approval.** A cashier now sees the Discount button at checkout and the Refund and Void buttons on a receipt. Using one asks an owner or manager to type their own PIN on the till. Three wrong PINs lock the keypad for 30 seconds, longer if it keeps happening. Every approval and every failed try is written to the activity log. Owners and managers still act without asking.
