@@ -130,13 +130,15 @@ private val ENUM_AR = mapOf(
 
 /**
  * Rounded-bottom gradient header used by the main screens: back button, title, optional subtitle
- * and any number of trailing actions.
+ * and any number of trailing actions. With [actionsOnOwnRow] the actions sit in a row under the title instead of beside
+ * it, so a screen with three or more buttons keeps its full title and subtitle readable.
  */
 @Composable
 internal fun GradientHeader(
     title: String,
     subtitle: String? = null,
     onBack: () -> Unit,
+    actionsOnOwnRow: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Box(
@@ -145,6 +147,7 @@ internal fun GradientHeader(
             .background(Brush.verticalGradient(listOf(DT.Teal, DT.HeaderMid, DT.HeaderEnd)))
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
     ) {
+        Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier.size(48.dp).clip(CircleShape)
@@ -164,7 +167,12 @@ internal fun GradientHeader(
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            actions()
+            if (!actionsOnOwnRow) actions()
+        }
+        if (actionsOnOwnRow) Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically
+        ) { actions() }
         }
     }
 }

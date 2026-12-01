@@ -83,18 +83,16 @@ fun InventoryScreen(
                 title = tr(com.minimart.pos.R.string.inventory),
                 subtitle = Lang.t("${products.size} products • ${lowStock.size} low stock", "${products.size} منتجًا • ${lowStock.size} منخفض المخزون"),
                 onBack = onBack,
+                actionsOnOwnRow = true,
                 actions = {
                     if (canEditPrices && onUnits != null) {
                         HeaderPillButton(Lang.t("Units", "الوحدات"), Icons.Default.Straighten, onUnits)
-                        Spacer(Modifier.width(8.dp))
                     }
                     if (onStockControl != null) {
                         HeaderPillButton(Lang.t("Stock control", "التحكم بالمخزون"), Icons.Default.FactCheck, onStockControl)
-                        Spacer(Modifier.width(8.dp))
                     }
                     if (canEditPrices && onInsights != null) {
                         HeaderPillButton(Lang.t("Insights", "تحليلات"), Icons.Default.Insights, onInsights)
-                        Spacer(Modifier.width(8.dp))
                     }
                 }
             )
