@@ -104,14 +104,18 @@ object ProfitBreakdown {
 
     /** The table as CSV for an accountant, with the same formula-safe cells as the other exports. */
     fun csv(buckets: List<ProfitBucket>, title: String, storeName: String, period: String, currency: String): String = buildString {
+        // Text cells are defused against spreadsheet formulas; numbers are written as they are, because a leading minus is a real sign.
         fun row(vararg c: String) = append(c.joinToString(",") { AccountingExport.cell(it) }).append("\r\n")
         fun a(m: Money) = AccountingExport.amount(m)
         row(storeName); row(title, period); row("All amounts in $currency"); row("")
         row("Period", "Sales", "Sales at list price", "Discounts", "Returns", "Takings", "VAT", "Revenue", "Cost of goods", "Gross profit", "Margin %", "Expenses", "Net profit", "Note")
-        for (b in buckets + totals(buckets)) row(
-            b.label, b.sales.toString(), a(b.listPrice), a(-b.discounts), a(-b.returns), a(b.takings), a(-b.vat), a(b.revenue),
-            a(-b.cost), a(b.grossProfit), ProfitReport.percentText(b.marginPercent), a(-b.expenses), a(b.netProfit),
-            if (!b.costKnown && b.sales > 0) "No cost recorded" else ""
-        )
+        for (b in buckets + totals(buckets)) {
+            val note = if (!b.costKnown && b.sales > 0) "No cost recorded" else ""
+            val numbers = listOf(
+                b.sales.toString(), a(b.listPrice), a(-b.discounts), a(-b.returns), a(b.takings), a(-b.vat), a(b.revenue),
+                a(-b.cost), a(b.grossProfit), ProfitReport.percentText(b.marginPercent), a(-b.expenses), a(b.netProfit)
+            ).joinToString(",")
+            append(AccountingExport.cell(b.label)).append(',').append(numbers).append(',').append(AccountingExport.cell(note)).append("\r\n")
+        }
     }
 }
