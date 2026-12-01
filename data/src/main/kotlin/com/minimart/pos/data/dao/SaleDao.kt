@@ -143,6 +143,22 @@ interface SaleDao {
     """)
     fun getLastSoldTimes(): Flow<List<LastSold>>
 
+    /**
+     * Every sale made in the window, plus earlier sales refunded or voided inside it, with cost and discount in whole cents.
+     * Feeds the profit by day and by shift tables, which count the return on the day it happened.
+     */
+    @Query("""
+        SELECT s.id AS saleId, s.createdAt AS createdAt, s.cashierId AS cashierId, s.status AS status, s.statusChangedAt AS statusChangedAt,
+               s.totalCents AS totalCents,
+               CAST(ROUND(s.discountAmount * 100) AS INTEGER) AS discountCents,
+               CAST(ROUND(s.taxAmount * 100) AS INTEGER) AS taxCents,
+               CAST(ROUND(COALESCE((SELECT SUM(i.costTotal) FROM sale_items i WHERE i.saleId = s.id), 0.0) * 100) AS INTEGER) AS costCents
+        FROM sales s
+        WHERE (s.createdAt >= :start AND s.createdAt <= :end)
+           OR (s.status IN ('REFUNDED', 'VOIDED') AND s.statusChangedAt >= :start AND s.statusChangedAt <= :end)
+    """)
+    suspend fun profitRows(start: Long, end: Long): List<ProfitSaleRow>
+
     /** Per-cashier counts and totals for the cashier report; discounts count only on completed sales. */
     @Query("""
         SELECT cashierId,
@@ -336,6 +352,11 @@ data class ProductSalesStat(
 data class CashierSalesRow(
     val cashierId: Long, val sales: Int, val salesCents: Long, val discountCents: Long,
     val refunds: Int, val refundCents: Long, val voids: Int, val voidCents: Long
+)
+
+data class ProfitSaleRow(
+    val saleId: Long, val createdAt: Long, val cashierId: Long, val status: String, val statusChangedAt: Long,
+    val totalCents: Long, val discountCents: Long, val taxCents: Long, val costCents: Long
 )
 
 data class MethodLedgerRow(val method: String, val soldCents: Long, val reversedCents: Long)

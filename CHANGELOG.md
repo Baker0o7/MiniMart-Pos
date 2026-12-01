@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Profit by day and by shift** (Reports, Profit & Loss, new By day and By shift tabs). Each day or shift shows sales at the normal price, then discounts given, then returns and voids, then takings, VAT, cost of goods and gross profit. A refund or void is taken off on the day it happened, together with its VAT and cost, so a day with big refunds can show a loss. By day also shows expenses and net profit. By shift groups sales under the shift that cashier had open; expenses are not recorded per shift. Export now also sends profit by day and profit by shift as CSV.
+
 ## [1.37.0] - 2026-12-01
 
 - Removed the + button from the top of the Inventory screen, which was crowding the other buttons. Products are still added from the Products screen, and from Inventory when the list is empty.

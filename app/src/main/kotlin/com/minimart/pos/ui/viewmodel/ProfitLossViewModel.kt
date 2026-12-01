@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.minimart.pos.data.dao.SaleDao
 import com.minimart.pos.data.repository.ExpenseRepository
+import com.minimart.pos.data.repository.ProfitBreakdownRepository
+import com.minimart.pos.util.ProfitBreakdown
+import com.minimart.pos.util.ProfitBucket
 import com.minimart.pos.data.repository.SaleRepository
 import com.minimart.pos.data.repository.SettingsRepository
 import com.minimart.pos.util.AccountingExport
@@ -44,7 +47,10 @@ data class ProfitUiState(
     val pnl: ProfitAndLoss? = null,
     val before: ProfitAndLoss? = null,
     val deltas: List<Delta> = emptyList(),
-    val products: List<ProductMargin> = emptyList()
+    val products: List<ProductMargin> = emptyList(),
+    /** The same period split by day and by shift, with discounts and returns shown as their own lines. */
+    val days: List<ProfitBucket> = emptyList(),
+    val shifts: List<ProfitBucket> = emptyList()
 )
 
 /**
@@ -58,7 +64,8 @@ class ProfitLossViewModel @Inject constructor(
     private val saleRepo: SaleRepository,
     private val expenseRepo: ExpenseRepository,
     private val settingsRepo: SettingsRepository,
-    private val saleDao: SaleDao
+    private val saleDao: SaleDao,
+    private val breakdown: ProfitBreakdownRepository
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(ReportPeriod.MONTH)
@@ -105,7 +112,8 @@ class ProfitLossViewModel @Inject constructor(
         return ProfitUiState(
             period = p, loading = false, currency = currency, label = label, pnl = current, before = before,
             deltas = if (before != null && before.salesCount + before.totalExpenses.cents > 0) ProfitReport.compare(current, before) else emptyList(),
-            products = products
+            products = products,
+            days = breakdown.byDay(start, end), shifts = breakdown.byShift(start, end)
         )
     }
 
@@ -124,7 +132,13 @@ class ProfitLossViewModel @Inject constructor(
             val b = File(dir, "profit_by_product_$stamp.csv").also {
                 it.writeBytes(bom + ProfitReport.productMarginCsv(s.products, store, s.label, s.currency).toByteArray(Charsets.UTF_8))
             }
-            listOf(a, b)
+            val c = File(dir, "profit_by_day_$stamp.csv").also {
+                it.writeBytes(bom + ProfitBreakdown.csv(s.days, "Profit by day", store, s.label, s.currency).toByteArray(Charsets.UTF_8))
+            }
+            val d = File(dir, "profit_by_shift_$stamp.csv").also {
+                it.writeBytes(bom + ProfitBreakdown.csv(s.shifts, "Profit by shift", store, s.label, s.currency).toByteArray(Charsets.UTF_8))
+            }
+            listOf(a, b, c, d)
         }
     }
 }

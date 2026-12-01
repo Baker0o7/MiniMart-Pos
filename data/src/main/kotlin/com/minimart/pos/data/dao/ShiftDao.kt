@@ -20,6 +20,10 @@ interface ShiftDao {
     @Query("SELECT * FROM shifts WHERE cashierId = :cashierId ORDER BY clockIn DESC")
     fun getShiftsForCashier(cashierId: Long): Flow<List<Shift>>
 
+    /** Shifts that were open at any point between [startMs] and [endMs]. */
+    @Query("SELECT * FROM shifts WHERE clockIn <= :endMs AND (clockOut IS NULL OR clockOut >= :startMs) ORDER BY clockIn DESC")
+    suspend fun shiftsOverlapping(startMs: Long, endMs: Long): List<Shift>
+
     @Query("SELECT * FROM shifts WHERE id = :id LIMIT 1")
     suspend fun getShiftById(id: Long): Shift?
 

@@ -41,12 +41,15 @@ import com.minimart.pos.util.Lang
 import com.minimart.pos.util.Money
 import com.minimart.pos.util.ProductMargin
 import com.minimart.pos.util.ProfitAndLoss
+import com.minimart.pos.util.ProfitBreakdown
+import com.minimart.pos.util.ProfitBucket
 import com.minimart.pos.util.ProfitReport
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class PnlTab(private val en: String, private val ar: String) {
-    STATEMENT("Statement", "القائمة"), COMPARE("Compared", "المقارنة"), PRODUCTS("Products", "المنتجات"),
+    STATEMENT("Statement", "القائمة"), BY_DAY("By day", "حسب اليوم"), BY_SHIFT("By shift", "حسب الوردية"),
+    COMPARE("Compared", "المقارنة"), PRODUCTS("Products", "المنتجات"),
     CATEGORIES("Categories", "الفئات"), ATTENTION("Needs attention", "يحتاج انتباهًا");
     val label: String get() = Lang.t(en, ar)
 }
@@ -110,6 +113,21 @@ fun ProfitLossScreen(onBack: () -> Unit, vm: ProfitLossViewModel = hiltViewModel
             }
             when (tab) {
                 PnlTab.STATEMENT -> item { Statement(pnl, ui.currency) }
+                PnlTab.BY_DAY -> {
+                    if (ui.days.isEmpty()) item { Empty(Lang.t("No sales in this period", "لا مبيعات في هذه الفترة")) }
+                    else {
+                        item { Hint(Lang.t("A refund or void is taken off on the day it happened, with its VAT and cost, so a day can show a loss.", "يُخصم الاسترداد أو الإلغاء في اليوم الذي حدث فيه مع ضريبته وتكلفته، لذلك قد يظهر يوم بخسارة.")) }
+                        items(ui.days, key = { "d" + it.key }) { BucketCard(it, ui.currency, showExpenses = true) }
+                        item { BucketCard(ProfitBreakdown.totals(ui.days).copy(label = Lang.t("Total", "الإجمالي")), ui.currency, showExpenses = true) }
+                    }
+                }
+                PnlTab.BY_SHIFT -> {
+                    if (ui.shifts.isEmpty()) item { Empty(Lang.t("No sales in this period", "لا مبيعات في هذه الفترة")) }
+                    else {
+                        item { Hint(Lang.t("Sales are grouped under the shift that cashier had open. Expenses are not recorded per shift, so they are not shown here.", "تُجمَّع المبيعات تحت وردية الكاشير المفتوحة. لا تُسجَّل المصروفات لكل وردية لذلك لا تظهر هنا.")) }
+                        items(ui.shifts, key = { "s" + it.key }) { BucketCard(it, ui.currency, showExpenses = false) }
+                    }
+                }
                 PnlTab.COMPARE -> {
                     if (ui.deltas.isEmpty()) item { Empty(Lang.t("Nothing earlier to compare with yet", "لا توجد فترة سابقة للمقارنة بعد")) }
                     else {
@@ -252,6 +270,28 @@ private fun CategoryRow(c: CategoryMargin, currency: String) = RowCard {
     Column(horizontalAlignment = Alignment.End) {
         Text("$currency ${fmt(c.profit)}", color = if (c.profit.isNegative()) DT.Red else DT.Green, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Text(ProfitReport.percentText(c.marginPercent), color = DT.SubText, fontSize = 11.sp)
+    }
+}
+
+/** One day or shift: list price down to gross profit, with discounts and returns on their own lines. */
+@Composable
+private fun BucketCard(b: ProfitBucket, currency: String, showExpenses: Boolean) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(b.label, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Line(Lang.t("Sales (${b.sales}) at list price", "المبيعات (${b.sales}) بالسعر الأصلي"), b.listPrice, currency)
+        if (b.discounts.isPositive()) Line(Lang.t("Discounts given", "الخصومات الممنوحة"), -b.discounts, currency)
+        if (b.returnsCount > 0) Line(Lang.t("Returns and voids (${b.returnsCount})", "المرتجعات والإلغاءات (${b.returnsCount})"), -b.returns, currency)
+        Line(Lang.t("Takings", "المقبوضات"), b.takings, currency)
+        Line(Lang.t("less VAT", "ناقصًا الضريبة"), -b.vat, currency)
+        Line(Lang.t("Cost of goods", "تكلفة البضاعة"), -b.cost, currency)
+        Line(Lang.t("Gross profit", "إجمالي الربح"), b.grossProfit, currency, bold = true)
+        if (showExpenses && b.expenses.isPositive()) {
+            Line(Lang.t("Expenses", "المصروفات"), -b.expenses, currency)
+            Line(Lang.t("Net profit", "صافي الربح"), b.netProfit, currency, bold = true)
+        }
+        b.marginPercent?.let { Text(Lang.t("Margin ${ProfitReport.percentText(it)}", "الهامش ${ProfitReport.percentText(it)}"), color = DT.SubText, fontSize = 11.sp) }
+        if (!b.costKnown && b.sales > 0) Text(Lang.t("No cost recorded, so profit is overstated", "لا توجد تكلفة مسجلة لذلك الربح مبالغ فيه"), color = DT.Amber, fontSize = 11.sp)
     }
 }
 
