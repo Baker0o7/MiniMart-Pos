@@ -23,6 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,17 +172,40 @@ internal fun GradientHeader(
             }
             if (!actionsOnOwnRow) actions()
         }
-        if (actionsOnOwnRow) Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically
-        ) { actions() }
+        if (actionsOnOwnRow) CompositionLocalProvider(LocalHeaderLabels provides true) {
+            // Scrolls sideways instead of clipping when the labels are long (Arabic, large text sizes).
+            Row(
+                Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+            ) { actions() }
+        }
         }
     }
 }
 
-/** Round icon-only action for a [GradientHeader] (e.g. "+"); [label] is the accessibility description. */
+/** True inside a header's own actions row, where there is room to write what each button does next to its icon. */
+internal val LocalHeaderLabels = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
+ * Action for a [GradientHeader]. Beside the title it is a round icon-only button ([label] is its accessibility
+ * description); in the header's own row it is a pill with the label written out, so nobody has to guess what an icon means.
+ */
 @Composable
 internal fun HeaderPillButton(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    if (LocalHeaderLabels.current) {
+        Row(
+            modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                .background(Color.White.copy(0.2f))
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+        return
+    }
     Box(
         modifier = Modifier.size(48.dp).clip(CircleShape)
             .background(Color.White.copy(0.2f))
