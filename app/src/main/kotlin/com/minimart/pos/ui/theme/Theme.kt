@@ -6,7 +6,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -102,11 +106,34 @@ fun MiniMartTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colorScheme, typography = AppTypography, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = AppTypography, shapes = AppShapes, content = content)
 }
 
-val AppTypography = Typography()
-    // Material 3 defaults are great for POS displays — override per-screen as needed
+private val baseType = Typography()
+
+/**
+ * Same sizes as Material 3, but headings and button text are heavier so a title reads as a title at a glance, and the
+ * largest headings are tightened slightly. Sizes are unchanged on purpose: screens were laid out against them.
+ */
+val AppTypography = baseType.copy(
+    headlineLarge  = baseType.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    headlineMedium = baseType.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.25).sp),
+    headlineSmall  = baseType.headlineSmall.copy(fontWeight = FontWeight.Bold),
+    titleLarge     = baseType.titleLarge.copy(fontWeight = FontWeight.Bold),
+    titleMedium    = baseType.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    titleSmall     = baseType.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+    labelLarge     = baseType.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    labelMedium    = baseType.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+)
+
+/** One set of softer, rounder corners for every Material part (dialogs, menus, buttons, chips, text fields, cards). */
+val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small      = RoundedCornerShape(12.dp),
+    medium     = RoundedCornerShape(16.dp),
+    large      = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
 
 // ─── Convenience extensions ───────────────────────────────────────────────────
 @Composable fun successColor() = SuccessGreen

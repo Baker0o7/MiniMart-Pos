@@ -7,6 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Softer, more modern look.** Dialogs, menus, buttons, chips and text boxes now have rounder corners, and headings and button text are a little bolder. Text sizes are unchanged.
 - **Reminder to back up off this phone.** The daily backup stays on the phone, so it is lost with the phone. Now, when there is internet and no copy has been sent for a week, you get a notification (at most every two days) that opens Settings, Data & Backup, where Share Latest Backup sends a passphrase-protected copy to Google Drive, WhatsApp or email. Settings also shows when you last sent one. Nothing is uploaded by the app itself.
 
 ## [1.38.0] - 2026-12-02
