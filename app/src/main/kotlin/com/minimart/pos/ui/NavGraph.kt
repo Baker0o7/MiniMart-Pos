@@ -187,6 +187,7 @@ fun MiniMartNavGraph(
             when (pendingRoute) {
                 "inventory" -> navController.navigate(Routes.INVENTORY) { launchSingleTop = true }
                 "reports" -> navController.navigate(Routes.REPORTS) { launchSingleTop = true }
+                "settings" -> navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
             }
             onPendingRouteConsumed()
         }

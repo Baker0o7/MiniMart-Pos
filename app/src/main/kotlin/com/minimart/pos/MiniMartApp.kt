@@ -43,6 +43,7 @@ class MiniMartApp : Application(), Configuration.Provider {
                 com.minimart.pos.worker.LowStockWorker.schedule(this@MiniMartApp)
                 com.minimart.pos.worker.ExpiryAlertWorker.schedule(this@MiniMartApp)
                 com.minimart.pos.worker.AutoBackupWorker.schedule(this@MiniMartApp)
+                com.minimart.pos.worker.OffPhoneBackupReminderWorker.schedule(this@MiniMartApp)
                 com.minimart.pos.worker.SyncWorker.schedule(this@MiniMartApp)
                 com.minimart.pos.worker.MaintenanceWorker.schedule(this@MiniMartApp)
                 // The instant M-Pesa inbox (Supabase) was removed; stop its old background job on phones that still have it.

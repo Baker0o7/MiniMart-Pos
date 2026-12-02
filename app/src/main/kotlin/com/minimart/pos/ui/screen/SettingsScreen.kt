@@ -622,6 +622,10 @@ fun SettingsScreen(
                             .border(1.dp, healthColor.copy(0.4f), RoundedCornerShape(12.dp)).padding(12.dp)) {
                             Text(headline, color = healthColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(backupHealth, color = DT.SubText, fontSize = 11.sp)
+                            val sharedAt = remember(backupStatus, isBackingUp) { com.minimart.pos.util.BackupManager.lastSharedAt(context) }
+                            val offPhone = com.minimart.pos.util.OffPhoneBackup.state(sharedAt, nowMs)
+                            Text(com.minimart.pos.util.OffPhoneBackup.statusLine(sharedAt, nowMs),
+                                color = if (offPhone == com.minimart.pos.util.OffPhoneBackup.State.FRESH) DT.SubText else DT.Amber, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             Text(tr(com.minimart.pos.R.string.backup_auto_help),
                                 color = DT.SubText, fontSize = 11.sp)
                         }

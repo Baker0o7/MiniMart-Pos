@@ -134,6 +134,17 @@ object BackupManager {
             .putString("last_error", message).putLong("last_error_at", System.currentTimeMillis()).apply()
     }
 
+    /** When the share sheet was last opened for a backup (a proxy for "a copy left the phone"; we cannot see what the owner chose). */
+    fun lastSharedAt(context: Context): Long =
+        context.getSharedPreferences(STATUS_PREFS, Context.MODE_PRIVATE).getLong("last_shared_at", 0L)
+
+    fun lastRemindedAt(context: Context): Long =
+        context.getSharedPreferences(STATUS_PREFS, Context.MODE_PRIVATE).getLong("last_reminded_at", 0L)
+
+    fun recordReminded(context: Context, at: Long) {
+        context.getSharedPreferences(STATUS_PREFS, Context.MODE_PRIVATE).edit().putLong("last_reminded_at", at).apply()
+    }
+
     /** Time of the last backup that passed its check, or 0 if there has never been one. */
     fun lastVerifiedBackupAt(context: Context): Long =
         context.getSharedPreferences(STATUS_PREFS, Context.MODE_PRIVATE).getLong("last_ok_at", 0L)
@@ -322,6 +333,7 @@ object BackupManager {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(Intent.createChooser(intent, "Share Backup").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.getSharedPreferences(STATUS_PREFS, Context.MODE_PRIVATE).edit().putLong("last_shared_at", System.currentTimeMillis()).apply()
         return true
     }
 }

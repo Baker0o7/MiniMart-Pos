@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Reminder to back up off this phone.** The daily backup stays on the phone, so it is lost with the phone. Now, when there is internet and no copy has been sent for a week, you get a notification (at most every two days) that opens Settings, Data & Backup, where Share Latest Backup sends a passphrase-protected copy to Google Drive, WhatsApp or email. Settings also shows when you last sent one. Nothing is uploaded by the app itself.
+
 ## [1.38.0] - 2026-12-02
 
 - **Inventory header no longer squeezes the title.** The Units, Stock control and Insights buttons now sit in a row under the title, so "Inventory" and the product count are shown in full, and each button now has its name written next to its icon.
