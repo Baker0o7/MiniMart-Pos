@@ -56,19 +56,19 @@ object Accounts {
 }
 
 /** One debit or credit, in whole cents. Exactly one side is non-zero. */
-data class JournalLine(val account: String, val debit: Long = 0L, val credit: Long = 0L) {
+data class LedgerLine(val account: String, val debit: Long = 0L, val credit: Long = 0L) {
     init { require(debit >= 0 && credit >= 0 && (debit == 0L || credit == 0L)) { "A line is either a debit or a credit" } }
 }
 
 /** A journal entry before it is saved. [sourceType] and [sourceId] say which record caused it, so it is posted once. */
-data class JournalDraft(val sourceType: String, val sourceId: Long, val at: Long, val memo: String, val lines: List<JournalLine>) {
+data class JournalDraft(val sourceType: String, val sourceId: Long, val at: Long, val memo: String, val lines: List<LedgerLine>) {
     val debits: Long get() = lines.sumOf { it.debit }
     val credits: Long get() = lines.sumOf { it.credit }
     val isBalanced: Boolean get() = debits == credits && debits > 0
 
     /** The entry that undoes this one: every debit becomes a credit and the other way round. The original is never edited. */
     fun reversed(sourceType: String, at: Long, memo: String): JournalDraft =
-        JournalDraft(sourceType, sourceId, at, memo, lines.map { JournalLine(it.account, debit = it.credit, credit = it.debit) })
+        JournalDraft(sourceType, sourceId, at, memo, lines.map { LedgerLine(it.account, debit = it.credit, credit = it.debit) })
 }
 
 /** What a sale looked like when it was made, as whole cents. [cashCents] is the cash share; the rest is paid by [method]. */
@@ -83,8 +83,8 @@ object JournalBuilder {
     const val SUPPLIER_PAYMENT = "SUPPLIER_PAYMENT"; const val CUSTOMER_PAYMENT = "CUSTOMER_PAYMENT"; const val STOCK_LOSS = "STOCK_LOSS"
     const val ACCOUNT_ADJUSTMENT = "ACCOUNT_ADJUSTMENT"
 
-    private fun d(a: String, c: Long) = if (c > 0) JournalLine(a, debit = c) else null
-    private fun k(a: String, c: Long) = if (c > 0) JournalLine(a, credit = c) else null
+    private fun d(a: String, c: Long) = if (c > 0) LedgerLine(a, debit = c) else null
+    private fun k(a: String, c: Long) = if (c > 0) LedgerLine(a, credit = c) else null
 
     /**
      * A sale: the money received (split by how it was paid) is debited; revenue at list price, VAT payable and discounts
@@ -108,31 +108,31 @@ object JournalBuilder {
     fun expense(id: Long, at: Long, category: String, title: String, cents: Long, fromDrawer: Boolean): JournalDraft? {
         if (cents <= 0) return null
         return JournalDraft(EXPENSE, id, at, "Expense: $title", listOf(
-            JournalLine(Accounts.expense(category), debit = cents),
-            JournalLine(if (fromDrawer) Accounts.CASH else Accounts.OTHER_FUNDS, credit = cents)))
+            LedgerLine(Accounts.expense(category), debit = cents),
+            LedgerLine(if (fromDrawer) Accounts.CASH else Accounts.OTHER_FUNDS, credit = cents)))
     }
 
     /** Stock coming in at cost: owed to the supplier when it came from an order, otherwise added by the owner. */
     fun stockIn(batchId: Long, at: Long, memo: String, cents: Long, fromSupplierOrder: Boolean): JournalDraft? {
         if (cents <= 0) return null
         return JournalDraft(STOCK_IN, batchId, at, memo, listOf(
-            JournalLine(Accounts.INVENTORY, debit = cents),
-            JournalLine(if (fromSupplierOrder) Accounts.PAYABLE else Accounts.EQUITY_STOCK, credit = cents)))
+            LedgerLine(Accounts.INVENTORY, debit = cents),
+            LedgerLine(if (fromSupplierOrder) Accounts.PAYABLE else Accounts.EQUITY_STOCK, credit = cents)))
     }
 
     fun supplierPayment(id: Long, at: Long, memo: String, cents: Long): JournalDraft? {
         if (cents <= 0) return null
-        return JournalDraft(SUPPLIER_PAYMENT, id, at, memo, listOf(JournalLine(Accounts.PAYABLE, debit = cents), JournalLine(Accounts.OTHER_FUNDS, credit = cents)))
+        return JournalDraft(SUPPLIER_PAYMENT, id, at, memo, listOf(LedgerLine(Accounts.PAYABLE, debit = cents), LedgerLine(Accounts.OTHER_FUNDS, credit = cents)))
     }
 
     fun customerPayment(id: Long, at: Long, memo: String, cents: Long): JournalDraft? {
         if (cents <= 0) return null
-        return JournalDraft(CUSTOMER_PAYMENT, id, at, memo, listOf(JournalLine(Accounts.CASH, debit = cents), JournalLine(Accounts.RECEIVABLE, credit = cents)))
+        return JournalDraft(CUSTOMER_PAYMENT, id, at, memo, listOf(LedgerLine(Accounts.CASH, debit = cents), LedgerLine(Accounts.RECEIVABLE, credit = cents)))
     }
 
     fun stockLoss(id: Long, at: Long, memo: String, costCents: Long): JournalDraft? {
         if (costCents <= 0) return null
-        return JournalDraft(STOCK_LOSS, id, at, memo, listOf(JournalLine(Accounts.STOCK_LOSS, debit = costCents), JournalLine(Accounts.INVENTORY, credit = costCents)))
+        return JournalDraft(STOCK_LOSS, id, at, memo, listOf(LedgerLine(Accounts.STOCK_LOSS, debit = costCents), LedgerLine(Accounts.INVENTORY, credit = costCents)))
     }
 
     /** A correction to a customer's account: positive lowers what they owe (a write-off), negative raises it. */
@@ -140,8 +140,8 @@ object JournalBuilder {
         if (signedCents == 0L) return null
         val c = kotlin.math.abs(signedCents)
         return JournalDraft(ACCOUNT_ADJUSTMENT, id, at, memo,
-            if (signedCents > 0) listOf(JournalLine(Accounts.ADJUSTMENTS, debit = c), JournalLine(Accounts.RECEIVABLE, credit = c))
-            else listOf(JournalLine(Accounts.RECEIVABLE, debit = c), JournalLine(Accounts.ADJUSTMENTS, credit = c)))
+            if (signedCents > 0) listOf(LedgerLine(Accounts.ADJUSTMENTS, debit = c), LedgerLine(Accounts.RECEIVABLE, credit = c))
+            else listOf(LedgerLine(Accounts.RECEIVABLE, debit = c), LedgerLine(Accounts.ADJUSTMENTS, credit = c)))
     }
 
     /** The reversal of a sale (refund or void): the original entry with every debit and credit swapped, dated when it happened. */
@@ -157,7 +157,7 @@ data class AccountBalance(val account: Account, val debit: Long, val credit: Lon
 
 object TrialBalance {
     /** Totals per account from raw lines (account, debit, credit), only accounts with activity, in chart order. */
-    fun build(lines: List<JournalLine>): List<AccountBalance> {
+    fun build(lines: List<LedgerLine>): List<AccountBalance> {
         val sums = lines.groupBy { it.account }.mapValues { (_, v) -> v.sumOf { it.debit } to v.sumOf { it.credit } }
         val known = Accounts.all.filter { sums.containsKey(it.code) }.map { AccountBalance(it, sums.getValue(it.code).first, sums.getValue(it.code).second) }
         val unknown = sums.keys.filter { Accounts.find(it) == null }.sorted()
