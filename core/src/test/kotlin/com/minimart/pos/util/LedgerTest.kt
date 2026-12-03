@@ -78,7 +78,7 @@ class LedgerTest {
     }
 
     @Test fun lineCannotBeBothSides() {
-        assertThrows(IllegalArgumentException::class.java) { LedgerLine("1000", 5, 5) }
+        assertThrows(IllegalArgumentException::class.java) { PostingLine("1000", 5, 5) }
     }
 
     @Test fun checksUseATinyTolerance() {

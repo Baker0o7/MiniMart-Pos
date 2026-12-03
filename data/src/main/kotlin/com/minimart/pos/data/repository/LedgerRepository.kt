@@ -9,7 +9,7 @@ import com.minimart.pos.util.*
 import javax.inject.Inject
 
 /** One posted entry with its lines, for the journal screen and export. */
-data class JournalView(val entry: JournalEntry, val lines: List<LedgerLine>)
+data class JournalView(val entry: JournalEntry, val lines: List<PostingLine>)
 
 /**
  * Posts the shop's records into the double-entry ledger and reads it back.
@@ -53,13 +53,13 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
     }
 
     suspend fun trialBalance(start: Long = 0L, end: Long = Long.MAX_VALUE): List<AccountBalance> =
-        TrialBalance.build(dao.totals(start, end).flatMap { listOf(LedgerLine(it.account, debit = it.debit), LedgerLine(it.account, credit = it.credit)).filter { l -> l.debit + l.credit > 0 } })
+        TrialBalance.build(dao.totals(start, end).flatMap { listOf(PostingLine(it.account, debit = it.debit), PostingLine(it.account, credit = it.credit)).filter { l -> l.debit + l.credit > 0 } })
 
     suspend fun journal(start: Long, end: Long, limit: Int = 200): List<JournalView> {
         val entries = dao.entries(start, end, limit)
         if (entries.isEmpty()) return emptyList()
         val lines = dao.linesFor(entries.map { it.id }).groupBy { it.entryId }
-        return entries.map { e -> JournalView(e, (lines[e.id] ?: emptyList()).map { LedgerLine(it.account, it.debit, it.credit) }) }
+        return entries.map { e -> JournalView(e, (lines[e.id] ?: emptyList()).map { PostingLine(it.account, it.debit, it.credit) }) }
     }
 
     /** The ledger compared with the stock batches, customer accounts and supplier balances. */
