@@ -1,0 +1,141 @@
+package com.minimart.pos.ui.screen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.minimart.pos.ui.components.Text
+import com.minimart.pos.ui.theme.DT
+import com.minimart.pos.ui.viewmodel.AccountingViewModel
+import com.minimart.pos.ui.viewmodel.CashierPeriod
+import com.minimart.pos.util.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private fun cents(c: Long) = String.format(Locale.US, "%,.2f", c / 100.0)
+private fun whenText(ms: Long) = SimpleDateFormat("d MMM HH:mm", Locale.US).format(Date(ms))
+
+private enum class AcctTab(val en: String, val ar: String) { ACCOUNTS("Accounts", "الحسابات"), JOURNAL("Journal", "اليومية"), CHECKS("Checks", "الفحوصات") }
+
+@Composable
+private fun Box1(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+
+@Composable
+private fun Row2(label: String, left: String, right: String, bold: Boolean = false, color: Color = DT.OnSurface) =
+    Row(Modifier.fillMaxWidth().heightIn(min = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = if (bold) color else DT.SubText, fontSize = 13.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(left, color = color, fontSize = 13.sp, modifier = Modifier.width(86.dp), maxLines = 1)
+        Text(right, color = color, fontSize = 13.sp, modifier = Modifier.width(86.dp), maxLines = 1)
+    }
+
+/** The double-entry ledger: account totals, the journal of entries, and checks against the rest of the app. Read only. */
+@Composable
+fun AccountingScreen(onBack: () -> Unit, vm: AccountingViewModel = hiltViewModel()) {
+    val ui by vm.state.collectAsStateWithLifecycle()
+    var tab by remember { mutableStateOf(AcctTab.ACCOUNTS) }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { vm.load(CashierPeriod.MONTH) }
+    val c = ui.currency
+    Column(Modifier.fillMaxSize().background(DT.Bg)) {
+        GradientHeader(title = Lang.t("Accounts", "الحسابات"), subtitle = Lang.t("Double-entry ledger", "دفتر القيد المزدوج"), onBack = onBack) {
+            IconButton(onClick = { vm.export(context) { files -> AccountingFiles.share(context, files, "Ledger") } }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.Share, contentDescription = Lang.t("Share the ledger as CSV", "مشاركة الدفتر كملف CSV"), tint = Color.White)
+            }
+        }
+        LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(CashierPeriod.values().toList()) { p ->
+                val picked = p == ui.period
+                val name = when (p) { CashierPeriod.TODAY -> Lang.t("Today", "اليوم"); CashierPeriod.YESTERDAY -> Lang.t("Yesterday", "أمس"); CashierPeriod.WEEK -> Lang.t("7 days", "7 أيام"); CashierPeriod.MONTH -> Lang.t("30 days", "30 يومًا") }
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp)).background(if (picked) DT.Teal else DT.Surface).border(1.dp, if (picked) DT.Teal else DT.Border, RoundedCornerShape(20.dp))
+                    .clickable(role = Role.Button) { vm.load(p) }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(name, color = if (picked) Color.White else DT.SubText, fontSize = 13.sp)
+                }
+            }
+        }
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AcctTab.values().forEach { t ->
+                val picked = t == tab
+                Box(Modifier.heightIn(min = 48.dp).weight(1f).clip(RoundedCornerShape(12.dp)).background(if (picked) DT.TealDim else DT.Surface).border(1.dp, if (picked) DT.Teal else DT.Border, RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Tab) { tab = t }, contentAlignment = Alignment.Center) {
+                    Text(Lang.t(t.en, t.ar), color = if (picked) DT.OnSurface else DT.SubText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        when {
+            ui.loading && ui.accounts.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = DT.Teal) }
+            ui.error != null -> Text(ui.error ?: "", color = DT.Red, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
+            else -> LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+                when (tab) {
+                    AcctTab.ACCOUNTS -> {
+                        if (ui.accounts.isEmpty()) item { Text(Lang.t("Nothing posted for this period yet.", "لا قيود لهذه الفترة بعد."), color = DT.SubText, fontSize = 13.sp) }
+                        else {
+                            item {
+                                Box1 {
+                                    Row2(Lang.t("Account", "الحساب"), Lang.t("Debit", "مدين"), Lang.t("Credit", "دائن"), bold = true)
+                                    ui.accounts.forEach { Row2("${it.account.code}  ${Accounts.name(it.account.code)}", cents(it.debit), cents(it.credit)) }
+                                    val balanced = TrialBalance.isBalanced(ui.accounts)
+                                    Row2(Lang.t("Total", "الإجمالي"), cents(TrialBalance.totalDebits(ui.accounts)), cents(TrialBalance.totalCredits(ui.accounts)), bold = true, color = if (balanced) DT.Green else DT.Red)
+                                }
+                            }
+                            item {
+                                Box1 {
+                                    val profit = TrialBalance.profit(ui.accounts)
+                                    Text(Lang.t("Profit from the ledger", "الربح من الدفتر"), color = DT.SubText, fontSize = 12.sp)
+                                    Text("$c ${cents(profit)}", color = if (profit < 0) DT.Red else DT.Green, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(Lang.t("Revenue less discounts, cost of goods, stock losses and expenses. Refunds are reversing entries.", "الإيراد ناقصًا الخصومات وتكلفة البضاعة وخسائر المخزون والمصروفات. المرتجعات قيود عكسية."), color = DT.SubText, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    }
+                    AcctTab.JOURNAL -> {
+                        if (ui.journal.isEmpty()) item { Text(Lang.t("No entries in this period.", "لا قيود في هذه الفترة."), color = DT.SubText, fontSize = 13.sp) }
+                        items(ui.journal, key = { it.entry.id }) { j ->
+                            Box1 {
+                                Text(j.entry.memo, color = DT.OnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(whenText(j.entry.at) + if (j.entry.reversesId > 0) "  ·  " + Lang.t("reversal", "قيد عكسي") else "", color = DT.SubText, fontSize = 11.sp)
+                                j.lines.forEach { Row2(Accounts.name(it.account), if (it.debit > 0) cents(it.debit) else "", if (it.credit > 0) cents(it.credit) else "") }
+                            }
+                        }
+                    }
+                    AcctTab.CHECKS -> {
+                        item { Text(Lang.t("The ledger is checked against the rest of the app. A difference is not an error to hide: it shows where a record is missing.", "يُقارن الدفتر ببقية التطبيق. الفرق يوضح أين يوجد سجل ناقص."), color = DT.SubText, fontSize = 12.sp) }
+                        items(ui.checks) { k ->
+                            val ok = LedgerChecks.withinTolerance(k)
+                            Box1 {
+                                Text(k.title, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Row2(Lang.t("Ledger says", "الدفتر"), "$c ${cents(k.ledgerCents)}", "")
+                                Row2(Lang.t("App records say", "سجلات التطبيق"), "$c ${cents(k.otherCents)}", "")
+                                Text(if (ok) Lang.t("Matches", "متطابق") else Lang.t("Difference: $c ${cents(k.differenceCents)}", "الفرق: $c ${cents(k.differenceCents)}"), color = if (ok) DT.Green else DT.Amber, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(k.explanation, color = DT.SubText, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -40,6 +40,10 @@ interface BatchDao {
     @Query("SELECT ROUND(COALESCE(SUM(remaining * unitCost), 0.0), 2) FROM stock_batches WHERE remaining > 0.000001")
     fun batchStockValue(): Flow<Double>
 
+    /** The same value as [batchStockValue], read once. */
+    @Query("SELECT ROUND(COALESCE(SUM(remaining * unitCost), 0.0), 2) FROM stock_batches WHERE remaining > 0.000001")
+    suspend fun batchStockValueNow(): Double
+
     /** Per product: stock already past expiry, and stock expiring before [soonUntil]. Zero expiry means no date. */
     @Query("""
         SELECT productId,

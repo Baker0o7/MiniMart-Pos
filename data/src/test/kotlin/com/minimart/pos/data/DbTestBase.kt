@@ -20,7 +20,7 @@ abstract class DbTestBase {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries()
             .addCallback(object : androidx.room.RoomDatabase.Callback() {
-                override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) { com.minimart.pos.data.db.StockTriggers.install(db) }
+                override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) { com.minimart.pos.data.db.StockTriggers.install(db); com.minimart.pos.data.db.LedgerTriggers.install(db) }
             }).build()
     }
 
