@@ -1,5 +1,6 @@
 package com.minimart.pos.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -17,5 +18,7 @@ data class MpesaPayment(
     val senderPhone: String,
     val receivedAt: Long,
     val rawMessage: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** `SMS` (a text message, can be faked) or `SAFARICOM` (reported by Safaricom's callback). See PaymentSource. */
+    @ColumnInfo(defaultValue = "SMS") val source: String = "SMS"
 )

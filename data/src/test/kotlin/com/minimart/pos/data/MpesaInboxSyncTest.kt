@@ -67,3 +67,48 @@ class MpesaInboxSyncTest : DbTestBase() {
         assertEquals(0, o.recorded + o.duplicates + o.rejected); assertTrue(o.ackIds.isEmpty())
     }
 }
+
+class MpesaPaymentSourceTest : DbTestBase() {
+    private val repo get() = MpesaPaymentRepository(db.mpesaPaymentDao())
+    private fun pay(source: String, amount: Double) = com.minimart.pos.data.entity.MpesaPayment(
+        code = "QGH7XYZ123", amount = amount, senderName = "J", senderPhone = "", receivedAt = 5, rawMessage = "x", source = source)
+
+    @Test fun anSmsPaymentIsStoredAsUnconfirmed() = runBlocking {
+        repo.record(pay("SMS", 100.0))
+        assertEquals("SMS", repo.findByCode("QGH7XYZ123")!!.source)
+    }
+
+    @Test fun safaricomLaterConfirmsTheSmsAndItsAmountWins() = runBlocking {
+        repo.record(pay("SMS", 900.0))                          // a faked text claiming too much
+        assertFalse(repo.record(pay("SAFARICOM", 100.0)))       // not a new payment
+        val p = repo.findByCode("QGH7XYZ123")!!
+        assertEquals("SAFARICOM", p.source); assertEquals(100.0, p.amount, 1e-9)
+    }
+
+    @Test fun anSmsNeverDowngradesAConfirmedPayment() = runBlocking {
+        repo.record(pay("SAFARICOM", 100.0))
+        repo.record(pay("SMS", 999.0))
+        val p = repo.findByCode("QGH7XYZ123")!!
+        assertEquals("SAFARICOM", p.source); assertEquals(100.0, p.amount, 1e-9)
+    }
+}
+
+class Migration27To28Test : DbTestBase() {
+    @Test fun addsSourceDefaultingToSmsAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(27) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE `mpesa_payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `code` TEXT NOT NULL, `amount` REAL NOT NULL, `senderName` TEXT NOT NULL, `senderPhone` TEXT NOT NULL, `receivedAt` INTEGER NOT NULL, `rawMessage` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)")
+                        db.execSQL("INSERT INTO mpesa_payments (code, amount, senderName, senderPhone, receivedAt, rawMessage, createdAt) VALUES ('A1', 5.0, '', '', 1, '', 1)")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_27_28.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_27_28.migrate(sdb)
+        sdb.query("SELECT source FROM mpesa_payments").use { c -> assertTrue(c.moveToFirst()); assertEquals("SMS", c.getString(0)) }
+        helper.close()
+    }
+}

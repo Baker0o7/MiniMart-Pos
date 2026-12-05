@@ -2,6 +2,7 @@ package com.minimart.pos.data.repository
 
 import com.minimart.pos.data.dao.MpesaPaymentDao
 import com.minimart.pos.data.entity.MpesaPayment
+import com.minimart.pos.util.PaymentSource
 import com.minimart.pos.util.FieldCipher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -30,8 +31,13 @@ class MpesaPaymentRepository @Inject constructor(
     )
 
     /** True when newly recorded, false when that transaction code was already stored. */
-    suspend fun record(payment: MpesaPayment): Boolean =
-        dao.insert(seal(payment.copy(code = payment.code.trim().uppercase()))) != -1L   // "ab12" and "AB12" are one payment
+    suspend fun record(payment: MpesaPayment): Boolean {
+        val code = payment.code.trim().uppercase()   // "ab12" and "AB12" are one payment
+        val isNew = dao.insert(seal(payment.copy(code = code))) != -1L
+        // An SMS seen first and then confirmed by Safaricom becomes confirmed; the reverse never downgrades it.
+        if (!isNew && payment.source == PaymentSource.SAFARICOM) dao.confirm(code, payment.amount)
+        return isNew
+    }
     fun getByRange(start: Long, end: Long): Flow<List<MpesaPayment>> = dao.getByRange(start, end).map { l -> l.map(::open) }
     fun totalSince(start: Long): Flow<Double> = dao.totalSince(start)
     fun countSince(start: Long): Flow<Int> = dao.countSince(start)

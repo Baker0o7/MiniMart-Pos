@@ -40,4 +40,8 @@ interface MpesaPaymentDao {
 
     @Query("UPDATE mpesa_payments SET senderName = :name, senderPhone = :phone, rawMessage = :raw WHERE id = :id")
     suspend fun updateSensitive(id: Long, name: String, phone: String, raw: String)
+
+    /** A Safaricom report outranks an SMS for the same code: take its amount and mark it confirmed. */
+    @Query("UPDATE mpesa_payments SET source = 'SAFARICOM', amount = :amount WHERE code = :code COLLATE NOCASE AND source <> 'SAFARICOM'")
+    suspend fun confirm(code: String, amount: Double): Int
 }

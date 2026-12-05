@@ -241,6 +241,17 @@ private fun ReconciliationCard(recon: com.minimart.pos.util.MpesaReconciliation?
                 recon.reusedCodes.forEach { (code, list) -> ReconLine(code, list.joinToString(", ") { it.receipt }) }
             }
         }
+        if (recon.possibleDuplicates.isNotEmpty()) {
+            ReconSection(Lang.t("Possible double entry", "إدخال مزدوج محتمل"),
+                Lang.t("Same sender and amount within two minutes, with different codes. Two real payments look the same, so check before acting.",
+                    "المرسل والمبلغ نفسهما خلال دقيقتين برمزين مختلفين. دفعتان حقيقيتان تبدوان هكذا أيضًا، لذا تحقق قبل التصرف."))
+            recon.possibleDuplicates.take(5).forEach { (a, b) -> ReconLine("${a.code} · ${b.code}", mpesaMoney(currency, a.amount)) }
+        }
+        if (recon.smsOnly.isNotEmpty()) {
+            ReconSection(Lang.t("Matched by SMS only (${mpesaMoney(currency, recon.smsOnlyTotal)})", "مطابقة برسالة نصية فقط (${mpesaMoney(currency, recon.smsOnlyTotal)})"),
+                Lang.t("A text message can be faked. Safaricom has not confirmed these. Check your M-Pesa statement or balance before relying on them.",
+                    "يمكن تزوير الرسائل النصية. لم تؤكد سفاري كوم هذه المدفوعات. تحقق من كشف إم-بيسا أو الرصيد قبل الاعتماد عليها."))
+        }
     }
 }
 
@@ -336,6 +347,11 @@ private fun PaymentRow(p: MpesaPayment, currency: String, claimed: Boolean) {
                 fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOf(p.code, p.senderPhone.takeIf { it.isNotBlank() && p.senderName.isNotBlank() }).filterNotNull().joinToString(" • "),
                 color = DT.SubText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val confirmed = com.minimart.pos.util.PaymentSource.isConfirmed(p.source)
+            Text(
+                if (confirmed) Lang.t("Confirmed by Safaricom", "مؤكدة من سفاري كوم") else Lang.t("From SMS only, not confirmed", "من رسالة نصية فقط، غير مؤكدة"),
+                color = if (confirmed) DT.Green else DT.Amber, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+            )
             Text(timeLabel(p.receivedAt) + if (claimed) Lang.t("  •  matched to a sale", "  •  مطابقة لعملية بيع") else Lang.t("  •  not matched to a sale", "  •  غير مطابقة لعملية بيع"),
                 color = if (claimed) DT.SubText else DT.Amber, fontSize = 11.sp)
         }

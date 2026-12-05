@@ -55,3 +55,31 @@ class MpesaReconcilerTest {
         assertTrue(r.unverifiedSales.isEmpty())
     }
 }
+
+class MpesaTrustTest {
+    private fun pay(code: String, amount: Double, at: Long = 1000, who: String = "", ok: Boolean = false) = PaymentRecord(code, amount, at, who, ok)
+    private fun sale(id: Long, code: String, total: Double) = MpesaSaleRecord(id, "R$id", code, total, true, 1000)
+
+    @Test fun smsBackedSaleIsFlaggedButConfirmedIsNot() {
+        val r = MpesaReconciler.reconcile(
+            listOf(pay("AAA", 100.0), pay("BBB", 200.0, ok = true)), listOf(sale(1, "AAA", 100.0), sale(2, "BBB", 200.0)))
+        assertEquals(listOf("AAA"), r.smsOnly.map { it.second.code })
+        assertEquals(100.0, r.smsOnlyTotal, 0.001)
+        assertFalse(r.needsAttention)   // informational, not an error
+    }
+
+    @Test fun possibleDoubleEntryNeedsSameSenderAmountAndCloseTimes() {
+        val d = MpesaReconciler.findPossibleDuplicates(listOf(
+            pay("A1", 500.0, 0, "JOHN"), pay("A2", 500.0, 60_000, "john"),
+            pay("B1", 500.0, 0, "MARY"), pay("B2", 500.0, 600_000, "MARY"),
+            pay("C1", 500.0, 0, "ANN"), pay("C2", 450.0, 1000, "ANN")))
+        assertEquals(1, d.size)
+        assertEquals("A1" to "A2", d[0].first.code to d[0].second.code)
+    }
+
+    @Test fun sourceHelperOnlyTrustsSafaricom() {
+        assertTrue(PaymentSource.isConfirmed(PaymentSource.SAFARICOM))
+        assertFalse(PaymentSource.isConfirmed(PaymentSource.SMS))
+        assertFalse(PaymentSource.isConfirmed("anything else"))
+    }
+}

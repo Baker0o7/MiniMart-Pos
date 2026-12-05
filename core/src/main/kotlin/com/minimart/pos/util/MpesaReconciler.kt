@@ -2,7 +2,18 @@ package com.minimart.pos.util
 
 import kotlin.math.abs
 
-data class PaymentRecord(val code: String, val amount: Double, val receivedAt: Long, val sender: String = "")
+/**
+ * [confirmed] is true only for a payment Safaricom itself reported (the Daraja callback). A payment read from an SMS is
+ * not confirmed: sender names can be spoofed, so a text message is a hint and never proof that money arrived.
+ */
+data class PaymentRecord(val code: String, val amount: Double, val receivedAt: Long, val sender: String = "", val confirmed: Boolean = false)
+
+/** Where a recorded M-Pesa payment came from. Stored as text in `mpesa_payments.source`. */
+object PaymentSource {
+    const val SMS = "SMS"
+    const val SAFARICOM = "SAFARICOM"
+    fun isConfirmed(source: String) = source == SAFARICOM
+}
 data class MpesaSaleRecord(
     val saleId: Long, val receipt: String, val code: String, val saleTotal: Double,
     /** True when the whole sale was paid by M-Pesa, so the payment should equal the total. */
@@ -21,8 +32,13 @@ data class MpesaReconciliation(
     val unverifiedSales: List<MpesaSaleRecord>,
     val mismatches: List<AmountMismatch>,
     /** The same code is on more than one live sale. */
-    val reusedCodes: Map<String, List<MpesaSaleRecord>>
+    val reusedCodes: Map<String, List<MpesaSaleRecord>>,
+    /** Sales whose payment is backed only by an SMS. Normal without instant M-Pesa, but not proof of payment. */
+    val smsOnly: List<Pair<MpesaSaleRecord, PaymentRecord>> = emptyList(),
+    /** Different codes with the same sender and amount a couple of minutes apart: possibly one payment entered twice. */
+    val possibleDuplicates: List<Pair<PaymentRecord, PaymentRecord>> = emptyList()
 ) {
+    val smsOnlyTotal: Double get() = smsOnly.sumOf { it.first.saleTotal }
     val unclaimedTotal: Double get() = unclaimedPayments.sumOf { it.amount }
     val unverifiedTotal: Double get() = unverifiedSales.sumOf { it.saleTotal }
     val needsAttention: Boolean get() =
@@ -54,6 +70,23 @@ object MpesaReconciler {
         }
         val unclaimed = payments.filter { norm(it.code) !in salesByCode }.sortedByDescending { it.receivedAt }
         val reused = salesByCode.filterValues { it.size > 1 }
-        return MpesaReconciliation(matched, unclaimed, unverified.sortedByDescending { it.createdAt }, mismatches, reused)
+        val smsOnly = matched.filter { !it.second.confirmed }
+        return MpesaReconciliation(matched, unclaimed, unverified.sortedByDescending { it.createdAt }, mismatches, reused,
+            smsOnly, findPossibleDuplicates(payments))
+    }
+
+    /** Same sender and amount, different codes, within [windowMs]. Only a hint: two real identical payments also look like this. */
+    fun findPossibleDuplicates(payments: List<PaymentRecord>, windowMs: Long = 2 * 60_000L): List<Pair<PaymentRecord, PaymentRecord>> {
+        val found = mutableListOf<Pair<PaymentRecord, PaymentRecord>>()
+        val groups = payments.filter { it.sender.isNotBlank() }
+            .groupBy { it.sender.trim().uppercase() to Math.round(it.amount * 100) }
+        for (g in groups.values) {
+            val sorted = g.sortedBy { it.receivedAt }
+            for (i in 1 until sorted.size) {
+                val a = sorted[i - 1]; val b = sorted[i]
+                if (norm(a.code) != norm(b.code) && b.receivedAt - a.receivedAt <= windowMs) found += a to b
+            }
+        }
+        return found
     }
 }

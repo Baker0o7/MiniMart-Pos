@@ -30,7 +30,7 @@ class MpesaInboxSync(private val payments: MpesaPaymentRepository) {
             if (clean == null) { rejected++; ack += id; continue }   // never valid: do not fetch it forever
             val isNew = payments.record(MpesaPayment(
                 code = clean.code, amount = clean.amount, senderName = clean.name, senderPhone = clean.phone,
-                receivedAt = clean.paidAtMs, rawMessage = "Instant M-Pesa (Daraja): ${clean.code}"))
+                receivedAt = clean.paidAtMs, rawMessage = "Instant M-Pesa (Daraja): ${clean.code}", source = com.minimart.pos.util.PaymentSource.SAFARICOM))
             if (isNew) recorded++ else duplicates++
             ack += id
         }
