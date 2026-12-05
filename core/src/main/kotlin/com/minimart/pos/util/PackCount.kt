@@ -57,9 +57,10 @@ object StockTakeCsv {
         if (showBooks) {
             val s = StockTakeRules.summarize(lines)
             append("\r\n")
-            text("Short value", AccountingExport.amount(s.shortValue))
-            text("Over value", AccountingExport.amount(s.overValue))
-            text("Net value", AccountingExport.amount(s.net))
+            // Amounts are numbers, not text: a leading minus must stay a minus, so they skip the formula guard.
+            append("Short value,").append(AccountingExport.amount(s.shortValue)).append("\r\n")
+            append("Over value,").append(AccountingExport.amount(s.overValue)).append("\r\n")
+            append("Net value,").append(AccountingExport.amount(s.net)).append("\r\n")
         }
     }
 }

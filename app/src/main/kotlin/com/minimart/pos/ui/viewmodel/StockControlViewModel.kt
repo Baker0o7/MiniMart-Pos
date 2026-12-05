@@ -233,7 +233,7 @@ class StockControlViewModel @Inject constructor(
                 val c = selectedCount.value ?: return@launch
                 val rows = lines.value.map { com.minimart.pos.util.CountLine(it.productName, it.expected, it.counted, it.unitCost, it.weighed) }
                 val show = c.status != StockCount.Status.OPEN
-                val csv = com.minimart.pos.util.StockTakeCsv.build(settings.storeName.first(), c.name, c.status.name, rows, show, settings.currency.first())
+                val csv = com.minimart.pos.util.StockTakeCsv.build(settings.storeName.first(), c.name, c.status, rows, show, settings.currency.first())
                 onReady(com.minimart.pos.util.AccountingFiles.writeCsv(context, "stock_count_${c.name}", csv))
             } catch (e: Exception) { failed(Lang.t("exporting the count", "تصدير الجرد"), e) }
         }
