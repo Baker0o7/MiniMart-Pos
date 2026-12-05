@@ -33,7 +33,8 @@ sealed interface MpesaCheck {
 class MpesaPaymentsViewModel @Inject constructor(
     private val repo: MpesaPaymentRepository,
     private val settings: SettingsRepository,
-    private val sales: com.minimart.pos.data.repository.SaleRepository
+    private val sales: com.minimart.pos.data.repository.SaleRepository,
+    private val settlements: com.minimart.pos.data.repository.MpesaSettlementRepository
 ) : ViewModel() {
 
     /** Codes already used on a completed sale; anything else received is unclaimed. */
@@ -93,4 +94,25 @@ class MpesaPaymentsViewModel @Inject constructor(
     }
 
     fun clearCheck() { _check.value = null }
+
+    /** Payouts from Safaricom in the selected period, with what is still waiting at Safaricom (from the ledger). */
+    val payouts: StateFlow<com.minimart.pos.util.SettlementSummary?> = _period
+        .flatMapLatest { settlements.since(startOf(it)) }
+        .mapLatest { rows -> runCatching { settlements.summary(rows) }.getOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), null)
+
+    private val _payoutError = MutableStateFlow<String?>(null)
+    val payoutError: StateFlow<String?> = _payoutError.asStateFlow()
+    fun clearPayoutError() { _payoutError.value = null }
+
+    /** Saves a payout. [onSaved] runs only when it was accepted, so the dialog stays open on a mistake. */
+    fun recordPayout(gross: String, fee: String, note: String, by: String, onSaved: () -> Unit) {
+        val g = com.minimart.pos.util.Money.parseOrNull(gross)?.cents ?: 0L
+        val f = if (fee.isBlank()) 0L else com.minimart.pos.util.Money.parseOrNull(fee)?.cents ?: -1L
+        viewModelScope.launch {
+            val problem = settlements.record(g, f, note, by)
+            _payoutError.value = problem
+            if (problem == null) onSaved()
+        }
+    }
 }

@@ -24,6 +24,7 @@ object Accounts {
     const val DISCOUNTS = "4010"     // discounts given (reduces revenue)
     const val COGS = "5000"
     const val STOCK_LOSS = "5100"    // wastage, expiry, damage, theft, count shortages
+    const val MPESA_FEES = "6910"    // charges Safaricom keeps when it pays out
     const val ADJUSTMENTS = "6900"   // customer account write-offs and corrections
     private const val EXPENSE_BASE = 6000
 
@@ -35,7 +36,8 @@ object Accounts {
         Account(EQUITY_STOCK, "Owner's stock and capital", AccountType.EQUITY),
         Account(REVENUE, "Sales revenue", AccountType.INCOME), Account(DISCOUNTS, "Discounts given", AccountType.EXPENSE),
         Account(COGS, "Cost of goods sold", AccountType.EXPENSE), Account(STOCK_LOSS, "Stock losses and wastage", AccountType.EXPENSE),
-        Account(ADJUSTMENTS, "Customer account write-offs", AccountType.EXPENSE)
+        Account(ADJUSTMENTS, "Customer account write-offs", AccountType.EXPENSE),
+        Account(MPESA_FEES, "M-Pesa charges", AccountType.EXPENSE)
     )
 
     /** Expense categories keep their own account so rent and electricity are never mixed. Codes 6000-6099. */
@@ -81,7 +83,7 @@ data class SaleFacts(
 object JournalBuilder {
     const val SALE = "SALE"; const val SALE_REVERSAL = "SALE_REVERSAL"; const val EXPENSE = "EXPENSE"; const val STOCK_IN = "STOCK_IN"
     const val SUPPLIER_PAYMENT = "SUPPLIER_PAYMENT"; const val CUSTOMER_PAYMENT = "CUSTOMER_PAYMENT"; const val STOCK_LOSS = "STOCK_LOSS"
-    const val ACCOUNT_ADJUSTMENT = "ACCOUNT_ADJUSTMENT"
+    const val ACCOUNT_ADJUSTMENT = "ACCOUNT_ADJUSTMENT"; const val MPESA_SETTLEMENT = "MPESA_SETTLEMENT"
 
     private fun d(a: String, c: Long) = if (c > 0) PostingLine(a, debit = c) else null
     private fun k(a: String, c: Long) = if (c > 0) PostingLine(a, credit = c) else null
@@ -123,6 +125,13 @@ object JournalBuilder {
     fun supplierPayment(id: Long, at: Long, memo: String, cents: Long): JournalDraft? {
         if (cents <= 0) return null
         return JournalDraft(SUPPLIER_PAYMENT, id, at, memo, listOf(PostingLine(Accounts.PAYABLE, debit = cents), PostingLine(Accounts.OTHER_FUNDS, credit = cents)))
+    }
+
+    /** Safaricom pays out [grossCents] from the M-Pesa balance: the owner receives the rest after [feeCents] of charges. */
+    fun mpesaSettlement(id: Long, at: Long, memo: String, grossCents: Long, feeCents: Long): JournalDraft? {
+        if (grossCents <= 0 || feeCents < 0 || feeCents >= grossCents) return null
+        return JournalDraft(MPESA_SETTLEMENT, id, at, memo, listOfNotNull(
+            d(Accounts.OTHER_FUNDS, grossCents - feeCents), d(Accounts.MPESA_FEES, feeCents), k(Accounts.MPESA, grossCents)))
     }
 
     fun customerPayment(id: Long, at: Long, memo: String, cents: Long): JournalDraft? {

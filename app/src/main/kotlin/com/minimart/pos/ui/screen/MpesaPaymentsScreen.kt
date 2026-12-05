@@ -55,6 +55,7 @@ private fun mpesaMoney(currency: String, v: Double) = "$currency ${String.format
 fun MpesaPaymentsScreen(
     onBack: () -> Unit,
     canManage: Boolean,
+    userName: String = "",
     vm: MpesaPaymentsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -67,6 +68,10 @@ fun MpesaPaymentsScreen(
     val totals by vm.totals.collectAsStateWithLifecycle()
     val check by vm.check.collectAsStateWithLifecycle()
     val recon by vm.reconciliation.collectAsStateWithLifecycle()
+    val payouts by vm.payouts.collectAsStateWithLifecycle()
+    val payoutError by vm.payoutError.collectAsStateWithLifecycle()
+    var showPayout by remember { mutableStateOf(false) }
+    if (showPayout) PayoutDialog(payoutError, { showPayout = false }) { g, f, n -> vm.recordPayout(g, f, n, userName) { showPayout = false } }
 
     fun hasPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
     var permitted by remember { mutableStateOf(hasPermission()) }
@@ -171,6 +176,7 @@ fun MpesaPaymentsScreen(
                         }
                     }
                     item { ReconciliationCard(recon, currency, period.label) }
+                    item { PayoutCard(payouts, currency, period.label, canManage) { vm.clearPayoutError(); showPayout = true } }
                     if (payments.isEmpty()) {
                         item {
                             Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -361,3 +367,49 @@ private fun PaymentRow(p: MpesaPayment, currency: String, claimed: Boolean) {
 }
 
 private fun timeLabel(ms: Long): String = SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()).format(Date(ms))
+
+private fun cents(currency: String, c: Long) = mpesaMoney(currency, c / 100.0)
+
+/** What Safaricom has paid out, and what is still waiting there, so a missing payout shows up. */
+@Composable
+private fun PayoutCard(s: com.minimart.pos.util.SettlementSummary?, currency: String, periodLabel: String, canManage: Boolean, onRecord: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(Lang.t("Payouts from Safaricom", "تحويلات سفاري كوم"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (s == null) { ReconNote(Lang.t("Loading…", "جارٍ التحميل…")); return@Column }
+        ReconLine(Lang.t("Still waiting at Safaricom", "ما زال لدى سفاري كوم"), cents(currency, s.waitingCents))
+        ReconLine(Lang.t("Paid out ($periodLabel, ${s.count})", "مدفوع ($periodLabel، ${s.count})"), cents(currency, s.grossCents))
+        ReconLine(Lang.t("Charges kept", "الرسوم المخصومة"), cents(currency, s.feeCents))
+        ReconLine(Lang.t("Received after charges", "المستلم بعد الرسوم"), cents(currency, s.netCents))
+        ReconNote(Lang.t("Compare \"still waiting\" with your M-Pesa till or paybill balance. A difference means a payout or a sale is missing.",
+            "قارن \"ما زال لدى سفاري كوم\" برصيد حسابك في إم-بيسا. الفرق يعني أن تحويلاً أو عملية بيع مفقودة."))
+        if (canManage) TextButton(onClick = onRecord) { Text(Lang.t("Record a payout", "تسجيل تحويل"), color = DT.Teal) }
+    }
+}
+
+@Composable
+private fun PayoutDialog(error: String?, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
+    var gross by remember { mutableStateOf("") }
+    var fee by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(Lang.t("Record a payout", "تسجيل تحويل"), color = DT.OnSurface) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(gross, { gross = it }, singleLine = true, label = { Text(Lang.t("Amount paid out", "المبلغ المحوَّل")) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
+                OutlinedTextField(fee, { fee = it }, singleLine = true, label = { Text(Lang.t("Charges (if any)", "الرسوم (إن وجدت)")) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
+                OutlinedTextField(note, { note = it }, singleLine = true, label = { Text(Lang.t("Note (optional)", "ملاحظة (اختياري)")) })
+                if (error != null) Text(error, color = DT.Red, fontSize = 12.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(gross, fee, note) }) { Text(Lang.t("Save", "حفظ"), color = DT.Teal) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(Lang.t("Cancel", "إلغاء"), color = DT.SubText) } },
+        containerColor = DT.Surface
+    )
+}

@@ -464,7 +464,8 @@ fun MiniMartNavGraph(
                 composable(Routes.MPESA) {
                     MpesaPaymentsScreen(
                         onBack = { navController.popBackStack() },
-                        canManage = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role)
+                        canManage = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role),
+                        userName = authState.currentUser?.displayName.orEmpty()
                     )
                 }
                 composable(Routes.EXPENSES)  { ExpenseScreen(onBack = { navController.popBackStack() }) }

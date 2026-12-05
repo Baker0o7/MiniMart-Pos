@@ -85,6 +85,12 @@ interface JournalDao {
     suspend fun unpostedSupplierPayments(): List<SupplierPaymentSourceRow>
 
     @Query("""
+        SELECT id, at, grossCents, feeCents, note FROM mpesa_settlements
+        WHERE id NOT IN (SELECT sourceId FROM journal_entries WHERE sourceType = 'MPESA_SETTLEMENT') ORDER BY id
+    """)
+    suspend fun unpostedSettlements(): List<SettlementSourceRow>
+
+    @Query("""
         SELECT id, at, productName, reason, CAST(ROUND(costValue * 100) AS INTEGER) AS cents FROM stock_losses
         WHERE id NOT IN (SELECT sourceId FROM journal_entries WHERE sourceType = 'STOCK_LOSS') ORDER BY id
     """)
@@ -106,6 +112,7 @@ data class SaleSourceRow(
 )
 data class ExpenseSourceRow(val id: Long, val at: Long, val category: String, val title: String, val cents: Long, val fromDrawer: Boolean)
 data class BatchSourceRow(val id: Long, val at: Long, val source: String, val product: String, val cents: Long)
+data class SettlementSourceRow(val id: Long, val at: Long, val grossCents: Long, val feeCents: Long, val note: String)
 data class SupplierPaymentSourceRow(val id: Long, val at: Long, val cents: Long, val poId: Long, val note: String)
 data class LossSourceRow(val id: Long, val at: Long, val productName: String, val reason: String, val cents: Long)
 data class CreditSourceRow(val id: Long, val at: Long, val type: String, val notes: String, val cents: Long)

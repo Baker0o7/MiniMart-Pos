@@ -44,6 +44,7 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
         }
         for (r in dao.unpostedExpenses()) add(JournalBuilder.expense(r.id, r.at, r.category, r.title, r.cents, r.fromDrawer))
         for (r in dao.unpostedSupplierPayments()) add(JournalBuilder.supplierPayment(r.id, r.at, "Paid supplier (order #${r.poId})${if (r.note.isBlank()) "" else ": ${r.note}"}", r.cents))
+        for (r in dao.unpostedSettlements()) add(JournalBuilder.mpesaSettlement(r.id, r.at, "M-Pesa payout${if (r.note.isBlank()) "" else ": ${r.note}"}", r.grossCents, r.feeCents))
         for (r in dao.unpostedLosses()) add(JournalBuilder.stockLoss(r.id, r.at, "Stock loss: ${r.productName} (${r.reason.lowercase()})", r.cents))
         for (r in dao.unpostedCreditTx()) add(
             if (r.type == "ADJUSTMENT") JournalBuilder.accountAdjustment(r.id, r.at, "Customer account adjustment${if (r.notes.isBlank()) "" else ": ${r.notes}"}", r.cents)

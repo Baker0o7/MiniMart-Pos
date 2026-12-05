@@ -4,6 +4,7 @@ import com.minimart.pos.data.entity.*
 import com.minimart.pos.data.repository.LedgerRepository
 import com.minimart.pos.util.Accounts
 import com.minimart.pos.util.TrialBalance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -94,6 +95,53 @@ class Migration26To27Test : DbTestBase() {
         com.minimart.pos.data.db.AppMigrations.MIGRATION_26_27.migrate(sdb)
         sdb.query("SELECT COUNT(*) FROM `journal_entries`").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
         sdb.query("SELECT COUNT(*) FROM `journal_lines`").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+        helper.close()
+    }
+}
+
+class MpesaSettlementRepositoryTest : DbTestBase() {
+    private val ledger get() = com.minimart.pos.data.repository.LedgerRepository(db)
+    private val repo get() = com.minimart.pos.data.repository.MpesaSettlementRepository(db, ledger)
+
+    @Test fun invalidAmountsAreRefusedAndNothingIsSaved() = kotlinx.coroutines.runBlocking {
+        assertNotNull(repo.record(0, 0, "", "owner"))
+        assertNotNull(repo.record(1000, 1000, "", "owner"))
+        assertEquals(0, db.journalDao().totals(0, Long.MAX_VALUE).size)
+    }
+
+    @Test fun aPayoutIsPostedOnceAndLeavesTheMpesaAccount() = kotlinx.coroutines.runBlocking {
+        assertNull(repo.record(100_000, 1_200, "Friday", "owner"))
+        ledger.post()                                            // a second scan changes nothing
+        val tb = ledger.trialBalance()
+        fun bal(code: String) = tb.first { it.account.code == code }
+        assertEquals(100_000L, bal("1010").credit)
+        assertEquals(98_800L, bal("1030").debit)
+        assertEquals(1_200L, bal("6910").debit)
+        assertEquals(1, db.journalDao().totals(0, Long.MAX_VALUE).count { it.account == "6910" })
+    }
+
+    @Test fun summaryShowsPayoutsAndWhatIsStillWaiting() = kotlinx.coroutines.runBlocking {
+        repo.record(50_000, 500, "", "owner")
+        val rows = repo.since(0).first()
+        val s = repo.summary(rows)
+        assertEquals(1, s.count); assertEquals(50_000L, s.grossCents); assertEquals(500L, s.feeCents)
+        assertEquals(-50_000L, s.waitingCents)       // paid out more than the sales on record: shows as a negative to investigate
+    }
+}
+
+class Migration28To29Test : DbTestBase() {
+    @Test fun addsSettlementsAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(28) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {}
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_28_29.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_28_29.migrate(sdb)
+        sdb.query("SELECT COUNT(*) FROM `mpesa_settlements`").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
         helper.close()
     }
 }
