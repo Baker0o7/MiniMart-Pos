@@ -72,6 +72,7 @@ class StockControlViewModel @Inject constructor(
     private val lossRepo: StockLossRepository,
     private val takeRepo: StockTakeRepository,
     private val productRepo: ProductRepository,
+    private val uom: com.minimart.pos.data.repository.UomRepository,
     private val settings: SettingsRepository,
     private val audit: AuditLogger
 ) : ViewModel() {
@@ -214,6 +215,27 @@ class StockControlViewModel @Inject constructor(
                     is CountResult.Refused -> countProblem(r.error)
                 }
             } catch (e: Exception) { failed(Lang.t("saving the count", "حفظ العدّ"), e) }
+        }
+    }
+
+    /** Pack sizes to count in for a product, biggest first. Weighed products are counted in kilograms only. */
+    suspend fun packsFor(productId: Long, weighed: Boolean): List<com.minimart.pos.util.PackSize> =
+        if (weighed) emptyList() else runCatching {
+            uom.packsFor(productId).filter { com.minimart.pos.util.UnitMath.validFactor(it.factor) }
+                .map { com.minimart.pos.util.PackSize(it.unitCode, it.factor) }.distinctBy { it.factor }.sortedByDescending { it.factor }
+        }.getOrDefault(emptyList())
+
+    /** Writes the open count as a CSV and hands it to [onReady]. A blind count that is still open leaves the books out. */
+    fun exportCount(context: android.content.Context, onReady: (java.io.File) -> Unit) {
+        val id = selected.value ?: return
+        viewModelScope.launch {
+            try {
+                val c = selectedCount.value ?: return@launch
+                val rows = lines.value.map { com.minimart.pos.util.CountLine(it.productName, it.expected, it.counted, it.unitCost, it.weighed) }
+                val show = c.status != StockCount.Status.OPEN
+                val csv = com.minimart.pos.util.StockTakeCsv.build(kotlinx.coroutines.flow.first(settings.storeName), c.name, c.status.name, rows, show, kotlinx.coroutines.flow.first(settings.currency))
+                onReady(com.minimart.pos.util.AccountingFiles.writeCsv(context, "stock_count_${c.name}", csv))
+            } catch (e: Exception) { failed(Lang.t("exporting the count", "تصدير الجرد"), e) }
         }
     }
 

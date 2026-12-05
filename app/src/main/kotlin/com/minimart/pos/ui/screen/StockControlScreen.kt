@@ -363,6 +363,12 @@ private fun CountDetail(vm: StockControlViewModel, canReview: Boolean) {
                 Text(statusLabel(c.status), color = statusColor(c.status), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
+        if (lines.isNotEmpty()) item {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            TextButton(onClick = { vm.exportCount(ctx) { f -> com.minimart.pos.util.AccountingFiles.share(ctx, listOf(f), c.name) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(Lang.t("Share count sheet (CSV)", "مشاركة ورقة الجرد (CSV)"), color = DT.Teal, fontWeight = FontWeight.Bold)
+            }
+        }
         if (shown && lines.isNotEmpty()) item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tile(Lang.t("Short", "نقص"), "${summary.short} • ${fmt(summary.shortValue)}", if (summary.short > 0) DT.Red else DT.Green, Modifier.weight(1f))
@@ -402,8 +408,34 @@ private fun CountDetail(vm: StockControlViewModel, canReview: Boolean) {
     }
     counting?.let { p ->
         var text by rememberSaveable(p.id) { mutableStateOf("") }
-        Dialog(p.name, Lang.t("Save", "حفظ"), text.isNotBlank(), { vm.countProduct(p.id, text) { counting = null } }, { counting = null }) {
-            QtyField(text, { text = it }, if (p.isWeighed) Lang.t("Kilograms counted", "الكيلوغرامات المعدودة") else Lang.t("Number counted", "العدد المعدود"))
+        val packs by produceState(emptyList<com.minimart.pos.util.PackSize>(), p.id) { value = vm.packsFor(p.id, p.isWeighed) }
+        if (packs.isEmpty()) {
+            Dialog(p.name, Lang.t("Save", "حفظ"), text.isNotBlank(), { vm.countProduct(p.id, text) { counting = null } }, { counting = null }) {
+                QtyField(text, { text = it }, if (p.isWeighed) Lang.t("Kilograms counted", "الكيلوغرامات المعدودة") else Lang.t("Number counted", "العدد المعدود"))
+            }
+        } else {
+            // Count the way stock is delivered: cartons, dozens, then loose units. The total is worked out in whole units.
+            val typed = remember(p.id) { mutableStateMapOf<Int, String>() }
+            var loose by rememberSaveable(p.id) { mutableStateOf("") }
+            val entries = packs.map { com.minimart.pos.util.PackEntry(it.code, it.factor, typed[it.factor].orEmpty()) }
+            val total = com.minimart.pos.util.PackCount.toBase(entries, loose)
+            Dialog(p.name, Lang.t("Save", "حفظ"), total != null, { vm.countProduct(p.id, total.toString()) { counting = null } }, { counting = null }) {
+                packs.forEach { pk ->
+                    OutlinedTextField(
+                        value = typed[pk.factor].orEmpty(), onValueChange = { typed[pk.factor] = it.filter { c -> c.isDigit() }.take(7) },
+                        label = { Text("${pk.code} (${pk.factor})", color = DT.SubText, fontSize = 12.sp) }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = dColors()
+                    )
+                }
+                OutlinedTextField(
+                    value = loose, onValueChange = { loose = it.filter { c -> c.isDigit() }.take(7) },
+                    label = { Text(Lang.t("Loose units", "وحدات منفردة"), color = DT.SubText, fontSize = 12.sp) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = dColors()
+                )
+                Text(Lang.t("Total: ${total ?: 0} units", "الإجمالي: ${total ?: 0} وحدة"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
         }
     }
     deciding?.let { kind ->

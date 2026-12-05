@@ -43,6 +43,14 @@ object AccountingFiles {
         return files
     }
 
+    /** One CSV (with the byte-order mark) in the shared exports folder; [name] is made file-safe. */
+    fun writeCsv(context: Context, name: String, content: String, now: Long = System.currentTimeMillis()): File {
+        val dir = File(context.filesDir, "archives/exports").apply { mkdirs() }
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(now))
+        val safe = name.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "_").trim('_').take(40).ifEmpty { "file" }
+        return File(dir, "${safe}_$stamp.csv").also { it.writeBytes(BOM + content.toByteArray(Charsets.UTF_8)) }
+    }
+
     /** Completed sales as the books see them, each with the cost of its goods when one was recorded. */
     fun acctSales(sales: List<Sale>, costs: Map<Long, Double>): List<AcctSale> = sales.map {
         AcctSale(it.createdAt, it.receiptNumber, it.paymentMethod.name, it.totalMoney(), Money.fromDouble(it.taxAmount),
