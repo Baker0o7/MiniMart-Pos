@@ -65,6 +65,7 @@ fun MpesaPaymentsScreen(
     val payments by vm.payments.collectAsStateWithLifecycle()
     val claimed by vm.claimed.collectAsStateWithLifecycle()
     val strict by vm.strict.collectAsStateWithLifecycle()
+    val safaricomOnly by vm.safaricomOnly.collectAsStateWithLifecycle()
     val totals by vm.totals.collectAsStateWithLifecycle()
     val check by vm.check.collectAsStateWithLifecycle()
     val recon by vm.reconciliation.collectAsStateWithLifecycle()
@@ -141,6 +142,24 @@ fun MpesaPaymentsScreen(
                             }
                             Spacer(Modifier.width(10.dp))
                             Switch(checked = strict, onCheckedChange = { vm.setStrict(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = DT.Teal, uncheckedTrackColor = DT.Border, uncheckedThumbColor = DT.SubText, uncheckedBorderColor = DT.SubText.copy(0.6f)))
+                        }
+                    }
+
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                                .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(Lang.t("Accept only Safaricom-confirmed payments", "قبول المدفوعات المؤكدة من سفاري كوم فقط"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(Lang.t("A text message can be faked. With this on, checkout accepts an M-Pesa code only after Safaricom itself reported the payment (instant M-Pesa must be set up, or every M-Pesa sale will be refused).",
+                                    "يمكن تزوير الرسائل النصية. عند التشغيل لا يقبل الدفع رمز إم-بيسا إلا بعد أن تبلغ سفاري كوم نفسها عن الدفعة (يجب إعداد إم-بيسا الفوري وإلا ستُرفض كل مبيعات إم-بيسا)."),
+                                    color = DT.SubText, fontSize = 12.sp)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Switch(checked = safaricomOnly, onCheckedChange = { vm.setSafaricomOnly(it) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = DT.Teal, uncheckedTrackColor = DT.Border, uncheckedThumbColor = DT.SubText, uncheckedBorderColor = DT.SubText.copy(0.6f)))
                         }
                     }

@@ -34,6 +34,7 @@ class SettingsRepository @Inject constructor(
         val KEY_MPESA_SMS_TRACKING = booleanPreferencesKey("mpesa_sms_tracking")
         val KEY_SETUP_DONE = booleanPreferencesKey("setup_wizard_done")
         val KEY_MPESA_STRICT = booleanPreferencesKey("mpesa_strict")
+        val KEY_MPESA_SAFARICOM_ONLY = booleanPreferencesKey("mpesa_safaricom_only")
         val KEY_SYNC_SERVER = booleanPreferencesKey("sync_server_enabled")
         val KEY_HELD_CARTS = stringPreferencesKey("held_carts")
         val KEY_ACCENT = stringPreferencesKey("accent")
@@ -181,6 +182,9 @@ class SettingsRepository @Inject constructor(
     /** When on, an M-Pesa sale needs a code that matches a payment this phone received. */
     val mpesaStrict: Flow<Boolean> = context.dataStore.data.map { it[KEY_MPESA_STRICT] ?: true }
     suspend fun setMpesaStrict(v: Boolean) = context.dataStore.edit { it[KEY_MPESA_STRICT] = v }
+    /** Off by default: shops without instant M-Pesa only ever see SMS payments, so this would stop every M-Pesa sale. */
+    val mpesaSafaricomOnly: Flow<Boolean> = context.dataStore.data.map { it[KEY_MPESA_SAFARICOM_ONLY] ?: false }
+    suspend fun setMpesaSafaricomOnly(v: Boolean) = context.dataStore.edit { it[KEY_MPESA_SAFARICOM_ONLY] = v }
     suspend fun setCashDrawerAddress(addr: String) = context.dataStore.edit { it[KEY_CASH_DRAWER_ADDRESS] = addr }
     suspend fun setCashDrawerOnSale(v: Boolean) = context.dataStore.edit { it[KEY_CASH_DRAWER_ON_SALE] = v }
 

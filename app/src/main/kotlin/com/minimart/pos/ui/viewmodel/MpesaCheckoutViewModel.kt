@@ -27,6 +27,9 @@ class MpesaCheckoutViewModel @Inject constructor(
     val strict: StateFlow<Boolean> = settings.mpesaStrict
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), false)
 
+    val safaricomOnly: StateFlow<Boolean> = settings.mpesaSafaricomOnly
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), false)
+
     private var job: Job? = null
 
     fun check(ref: String, due: Double) {
@@ -38,7 +41,8 @@ class MpesaCheckoutViewModel @Inject constructor(
             val received = found?.amount
             val used = if (code.isEmpty()) 0 else runCatching { sales.mpesaRefUseCount(code) }.getOrDefault(0)
             val tracking = runCatching { settings.mpesaSmsTracking.first() }.getOrDefault(false)
-            _assessment.value = MpesaVerifier.assess(code, due, received, used, tracking, found?.receivedAt, System.currentTimeMillis())
+            _assessment.value = MpesaVerifier.assess(code, due, received, used, tracking, found?.receivedAt, System.currentTimeMillis(),
+                confirmed = found != null && com.minimart.pos.util.PaymentSource.isConfirmed(found.source))
         }
     }
 }

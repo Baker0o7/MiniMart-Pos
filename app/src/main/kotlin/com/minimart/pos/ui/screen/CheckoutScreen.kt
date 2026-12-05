@@ -113,6 +113,7 @@ fun CheckoutScreen(
 
     val mpesaAssessment by mpesaCheckVm.assessment.collectAsStateWithLifecycle()
     val mpesaStrict by mpesaCheckVm.strict.collectAsStateWithLifecycle()
+    val safaricomOnly by mpesaCheckVm.safaricomOnly.collectAsStateWithLifecycle()
     LaunchedEffect(mpesaRef, state.total) { mpesaCheckVm.check(mpesaRef, state.total) }
     val stkConfirmed = stkState.phase == StkPushPhase.SUCCESS && mpesaRef.isNotBlank() && mpesaRef == stkState.mpesaReceiptNumber
 
@@ -126,7 +127,7 @@ fun CheckoutScreen(
         },
         cashGiven = cashAmount,
         hasCustomer = selectedCustomer != null,
-        mpesaAccepted = !stkInFlight && (stkConfirmed || (!mpesaAssessment.isBlocking && (!mpesaStrict || mpesaAssessment.passesStrict))),
+        mpesaAccepted = !stkInFlight && (stkConfirmed || (!mpesaAssessment.isBlocking && (!mpesaStrict || mpesaAssessment.passesStrict) && (!safaricomOnly || mpesaAssessment.passesSafaricomOnly))),
         split = if (useSplitPayment) splitCredit else null
     )
 
@@ -528,6 +529,10 @@ fun CheckoutScreen(
                                         com.minimart.pos.data.repository.MpesaVerdict.EMPTY -> (if (mpesaStrict) Lang.t("Enter the M-Pesa code to complete this sale", "أدخل رمز M-Pesa لإتمام هذه العملية") else "") to DT.Amber
                                     }
                                     if (msg.isNotEmpty()) Text(msg, color = col, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+                                    if (a.passesStrict && !a.confirmed) Text(
+                                        if (safaricomOnly) Lang.t("Only an SMS has seen this payment. Safaricom has not confirmed it, so it cannot be accepted.", "هذه الدفعة ظهرت في رسالة نصية فقط ولم تؤكدها سفاري كوم، لذا لا يمكن قبولها.")
+                                        else Lang.t("Seen in an SMS only. Safaricom has not confirmed it yet.", "ظهرت في رسالة نصية فقط ولم تؤكدها سفاري كوم بعد."),
+                                        color = DT.Amber, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
                                 }
 
                                 // ── Amount due ────────────────────────────────────────────

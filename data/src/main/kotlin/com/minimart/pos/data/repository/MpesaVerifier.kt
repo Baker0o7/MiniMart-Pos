@@ -5,7 +5,12 @@ enum class MpesaVerdict { EMPTY, BAD_FORMAT, ALREADY_USED, VERIFIED, UNDERPAID, 
     /** The payment is real but arrived long before this sale: ask whether it belongs to an earlier customer. */
     STALE }
 
-data class MpesaAssessment(val verdict: MpesaVerdict, val receivedAmount: Double? = null) {
+data class MpesaAssessment(val verdict: MpesaVerdict, val receivedAmount: Double? = null, val confirmed: Boolean = false) {
+    /**
+     * Stricter still: the payment must have been reported by Safaricom, not just read from an SMS, because anyone can
+     * send a text that looks like M-Pesa.
+     */
+    val passesSafaricomOnly: Boolean get() = passesStrict && confirmed
     /** Strict mode lets a sale through only on a verified code. */
     /** A stale payment is a warning, not a stop: a customer may really have paid ahead. */
     val passesStrict: Boolean get() = verdict == MpesaVerdict.VERIFIED || verdict == MpesaVerdict.STALE
@@ -30,7 +35,7 @@ object MpesaVerifier {
      */
     fun assess(
         ref: String, due: Double, receivedAmount: Double?, timesUsed: Int, trackingOn: Boolean,
-        receivedAt: Long? = null, now: Long = 0L
+        receivedAt: Long? = null, now: Long = 0L, confirmed: Boolean = false
     ): MpesaAssessment {
         val code = ref.trim()
         if (code.isEmpty()) return MpesaAssessment(MpesaVerdict.EMPTY)
@@ -38,9 +43,9 @@ object MpesaVerifier {
         if (timesUsed > 0) return MpesaAssessment(MpesaVerdict.ALREADY_USED, receivedAmount)
         if (receivedAmount != null)
             return when {
-                receivedAmount + 0.011 < due -> MpesaAssessment(MpesaVerdict.UNDERPAID, receivedAmount)
-                isStale(receivedAt, now) -> MpesaAssessment(MpesaVerdict.STALE, receivedAmount)
-                else -> MpesaAssessment(MpesaVerdict.VERIFIED, receivedAmount)
+                receivedAmount + 0.011 < due -> MpesaAssessment(MpesaVerdict.UNDERPAID, receivedAmount, confirmed)
+                isStale(receivedAt, now) -> MpesaAssessment(MpesaVerdict.STALE, receivedAmount, confirmed)
+                else -> MpesaAssessment(MpesaVerdict.VERIFIED, receivedAmount, confirmed)
             }
         return if (trackingOn) MpesaAssessment(MpesaVerdict.NOT_RECEIVED) else MpesaAssessment(MpesaVerdict.UNCHECKED)
     }

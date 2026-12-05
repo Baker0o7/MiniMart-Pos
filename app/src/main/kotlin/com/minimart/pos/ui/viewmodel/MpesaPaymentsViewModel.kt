@@ -42,6 +42,9 @@ class MpesaPaymentsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), emptySet())
     val strict: StateFlow<Boolean> = settings.mpesaStrict
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), false)
+    val safaricomOnly: StateFlow<Boolean> = settings.mpesaSafaricomOnly
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), false)
+    fun setSafaricomOnly(on: Boolean) { viewModelScope.launch { settings.setMpesaSafaricomOnly(on) } }
     fun setStrict(on: Boolean) { viewModelScope.launch { settings.setMpesaStrict(on) } }
 
     private fun yearStartMs(): Long = Calendar.getInstance().apply {
