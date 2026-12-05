@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.42.0] - 2026-12-06
 
 - **Safer M-Pesa checking at checkout.** A payment seen only in a text message now says so on the checkout line, because texts can be faked. A new switch on the M-Pesa payments screen, "Accept only Safaricom-confirmed payments", makes checkout refuse any M-Pesa code that Safaricom itself has not reported. It is off by default, because it needs instant M-Pesa to be set up; with it on and no instant M-Pesa, every M-Pesa sale would be refused.
 
