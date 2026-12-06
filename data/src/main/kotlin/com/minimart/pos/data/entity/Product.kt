@@ -25,8 +25,6 @@ data class Product(
     @androidx.room.ColumnInfo(defaultValue = "") val supplierName: String = "",
     @androidx.room.ColumnInfo(defaultValue = "") val supplierPhone: String = "",
     @androidx.room.ColumnInfo(defaultValue = "0") val reorderQuantity: Int = 0,
-    /** Most the shop wants to hold of this product; 0 means no limit. See StockLimits. */
-    @androidx.room.ColumnInfo(defaultValue = "0") val maxStock: Int = 0,
     @androidx.room.ColumnInfo(defaultValue = "") val batchNumber: String = "",
     @androidx.room.ColumnInfo(defaultValue = "0") val expiryDate: Long = 0L,  // 0 = no expiry
     // ── Weighing scale / PLU ─────────────────────────────────────────────
@@ -38,7 +36,9 @@ data class Product(
     @androidx.room.ColumnInfo(defaultValue = "0.0") val stockKg: Double = 0.0,
     val isActive: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Most the shop wants to hold of this product; 0 means no limit. See StockLimits. Last so an upgraded table matches a new one. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val maxStock: Int = 0
 ) {
     /** Human-readable stock: exact kg for weighed products, whole units otherwise. */
     val stockLabel: String get() = if (isWeighed) String.format(java.util.Locale.US, "%.2f kg", stockKg) else stock.toString()
