@@ -12,6 +12,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -107,6 +109,7 @@ fun ScannerCartScreen(
 
     val scanScope = rememberCoroutineScope()
     val searchResults: List<Product> by searchVm.results.collectAsStateWithLifecycle()
+    val frequentItems: List<Product> by searchVm.frequent.collectAsStateWithLifecycle()
     val uomVm: com.minimart.pos.ui.viewmodel.UomViewModel = hiltViewModel()
     val packsByProduct by uomVm.packs.collectAsStateWithLifecycle()
 
@@ -280,6 +283,25 @@ fun ScannerCartScreen(
                 ),
                 modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp)
             )
+
+            // ── Usual items: one tap adds the shop's best sellers, so common sales need no scanning or typing ──
+            if (searchText.isBlank() && frequentItems.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(Lang.t("Usual", "المعتادة"), color = DT.SubText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    frequentItems.forEach { p ->
+                        Box(
+                            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(DT.Surface2)
+                                .border(1.dp, DT.Border, RoundedCornerShape(24.dp))
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = Lang.t("Add ${p.name}", "أضف ${p.name}")) { context.vibrateShort(); vm.addToCart(p) }
+                                .padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) { Text(p.name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    }
+                }
+            }
 
             // ── Search results dropdown ───────────────────────────────────────
             AnimatedVisibility(visible = searchResults.isNotEmpty() && searchText.isNotBlank()) {

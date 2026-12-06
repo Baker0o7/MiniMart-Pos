@@ -11,6 +11,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **"Usual" items on the sale screen.** Under the search box, a row of one-tap buttons now shows the shop's best sellers from the last 30 days (items that are inactive or out of stock are left out). Tap one to add it to the sale without scanning or typing. A new shop with no sales yet simply sees no row.
 - **Most to keep in stock.** Each product can now have a maximum stock level (leave it empty for no limit). The suggested order quantity on a new purchase order never goes above what would fit under it, and the form refuses a maximum that is not higher than the low-stock alert.
 - **"Missing" stock write-off.** Besides expired, damaged, theft and wastage, you can now write off stock as missing (gone, and nobody knows why). A short note is required so someone can follow it up. It shows in the losses report and the books like any other loss.
 
