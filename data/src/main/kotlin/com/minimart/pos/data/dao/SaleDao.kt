@@ -286,6 +286,13 @@ interface SaleDao {
     """)
     suspend fun mpesaSalesBetween(startMs: Long, endMs: Long): List<Sale>
 
+    /** Refunded or voided sales that carry an M-Pesa code, newest change first. */
+    @Query("""
+        SELECT * FROM sales WHERE status IN ('REFUNDED', 'VOIDED') AND mpesaRef IS NOT NULL AND mpesaRef != ''
+        ORDER BY statusChangedAt DESC LIMIT 200
+    """)
+    suspend fun refundedMpesaSales(): List<Sale>
+
     @Query("SELECT COUNT(*) FROM sales")
     suspend fun saleCount(): Int
 

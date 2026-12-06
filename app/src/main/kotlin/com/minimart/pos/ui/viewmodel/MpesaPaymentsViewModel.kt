@@ -34,7 +34,8 @@ class MpesaPaymentsViewModel @Inject constructor(
     private val repo: MpesaPaymentRepository,
     private val settings: SettingsRepository,
     private val sales: com.minimart.pos.data.repository.SaleRepository,
-    private val settlements: com.minimart.pos.data.repository.MpesaSettlementRepository
+    private val settlements: com.minimart.pos.data.repository.MpesaSettlementRepository,
+    private val refunds: com.minimart.pos.data.repository.MpesaRefundRepository
 ) : ViewModel() {
 
     /** Codes already used on a completed sale; anything else received is unclaimed. */
@@ -116,6 +117,25 @@ class MpesaPaymentsViewModel @Inject constructor(
             val problem = settlements.record(g, f, note, by)
             _payoutError.value = problem
             if (problem == null) onSaved()
+        }
+    }
+
+    /** Refunded M-Pesa sales whose money has not been marked as sent back. Reloaded after every change to the sales. */
+    val pendingRefunds: StateFlow<List<com.minimart.pos.util.RefundCandidate>> =
+        combine(_period, claimed) { _, _ -> Unit }
+            .mapLatest { runCatching { refunds.pending() }.getOrDefault(emptyList()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), emptyList())
+
+    private val _refundsNow = MutableStateFlow<List<com.minimart.pos.util.RefundCandidate>?>(null)
+    /** What the screen shows: the fresh list after a "sent" tap, otherwise [pendingRefunds]. */
+    val refundList: StateFlow<List<com.minimart.pos.util.RefundCandidate>> =
+        combine(pendingRefunds, _refundsNow) { base, fresh -> fresh ?: base }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), emptyList())
+
+    fun markRefundSent(saleId: Long, note: String, by: String) {
+        viewModelScope.launch {
+            runCatching { refunds.markSent(saleId, note, by) }
+            _refundsNow.value = runCatching { refunds.pending() }.getOrDefault(emptyList())
         }
     }
 }

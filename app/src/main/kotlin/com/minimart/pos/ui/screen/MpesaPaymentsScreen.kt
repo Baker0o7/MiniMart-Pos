@@ -70,8 +70,11 @@ fun MpesaPaymentsScreen(
     val check by vm.check.collectAsStateWithLifecycle()
     val recon by vm.reconciliation.collectAsStateWithLifecycle()
     val payouts by vm.payouts.collectAsStateWithLifecycle()
+    val refundList by vm.refundList.collectAsStateWithLifecycle()
+    var refundFor by remember { mutableStateOf<com.minimart.pos.util.RefundCandidate?>(null) }
     val payoutError by vm.payoutError.collectAsStateWithLifecycle()
     var showPayout by remember { mutableStateOf(false) }
+    refundFor?.let { r -> RefundDialog(r, currency, { refundFor = null }) { note -> vm.markRefundSent(r.saleId, note, userName); refundFor = null } }
     if (showPayout) PayoutDialog(payoutError, { showPayout = false }) { g, f, n -> vm.recordPayout(g, f, n, userName) { showPayout = false } }
 
     fun hasPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
@@ -195,6 +198,7 @@ fun MpesaPaymentsScreen(
                         }
                     }
                     item { ReconciliationCard(recon, currency, period.label) }
+                    if (refundList.isNotEmpty()) item { RefundCard(refundList, currency, canManage) { refundFor = it } }
                     item { PayoutCard(payouts, currency, period.label, canManage) { vm.clearPayoutError(); showPayout = true } }
                     if (payments.isEmpty()) {
                         item {
@@ -430,5 +434,44 @@ private fun PayoutDialog(error: String?, onDismiss: () -> Unit, onSave: (String,
         confirmButton = { TextButton(onClick = { onSave(gross, fee, note) }) { Text(Lang.t("Save", "حفظ"), color = DT.Teal) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(Lang.t("Cancel", "إلغاء"), color = DT.SubText) } },
         containerColor = DT.Surface
+    )
+}
+
+/** Refunds done in the app only reverse the books. These customers still have to be sent their M-Pesa money back. */
+@Composable
+private fun RefundCard(list: List<com.minimart.pos.util.RefundCandidate>, currency: String, canManage: Boolean, onSent: (com.minimart.pos.util.RefundCandidate) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Amber.copy(0.5f), RoundedCornerShape(16.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(Lang.t("M-Pesa refunds to send (${cents(currency, com.minimart.pos.util.MpesaRefunds.owedCents(list))})", "مبالغ إم-بيسا المستردة للإرسال (${cents(currency, com.minimart.pos.util.MpesaRefunds.owedCents(list))})"),
+            color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        ReconNote(Lang.t("These sales were refunded or voided in the app, but the customer's M-Pesa money has not been marked as sent back.",
+            "أُلغيت هذه المبيعات أو أُعيدت في التطبيق، لكن لم يُسجَّل إرجاع مال العميل عبر إم-بيسا."))
+        list.take(10).forEach { r ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { ReconLine("${r.receipt} · ${if (r.voided) Lang.t("voided", "ملغاة") else Lang.t("refunded", "مستردة")}", cents(currency, r.mpesaCents)) }
+                if (canManage) TextButton(onClick = { onSent(r) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(Lang.t("Mark sent", "تم الإرسال"), color = DT.Teal) }
+            }
+        }
+        if (list.size > 10) ReconNote(Lang.t("+${list.size - 10} more", "+${list.size - 10} أخرى"))
+    }
+}
+
+@Composable
+private fun RefundDialog(r: com.minimart.pos.util.RefundCandidate, currency: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var note by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = DT.Surface,
+        title = { Text(Lang.t("Refund for ${r.receipt}", "استرداد ${r.receipt}"), color = DT.OnSurface) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(Lang.t("Confirm ${cents(currency, r.mpesaCents)} was sent back to the customer.", "أكّد أن ${cents(currency, r.mpesaCents)} أُعيد إلى العميل."), color = DT.SubText, fontSize = 13.sp)
+                OutlinedTextField(note, { note = it.take(40) }, singleLine = true, label = { Text(Lang.t("M-Pesa code or note (optional)", "رمز إم-بيسا أو ملاحظة (اختياري)")) })
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(note) }) { Text(Lang.t("Sent", "تم"), color = DT.Teal) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(Lang.t("Cancel", "إلغاء"), color = DT.SubText) } }
     )
 }
