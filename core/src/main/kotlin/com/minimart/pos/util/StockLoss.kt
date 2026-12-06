@@ -5,7 +5,9 @@ enum class LossReason(val code: String, val movement: String, val needsNote: Boo
     EXPIRED("EXPIRED", "LOSS_EXPIRED", false),
     DAMAGED("DAMAGED", "LOSS_DAMAGED", false),
     THEFT("THEFT", "LOSS_THEFT", true),
-    WASTAGE("WASTAGE", "LOSS_WASTAGE", false);
+    WASTAGE("WASTAGE", "LOSS_WASTAGE", false),
+    /** Stock that is gone and nobody knows why. A note is required so someone can follow it up. */
+    MISSING("MISSING", "LOSS_MISSING", true);
 
     companion object { fun from(code: String): LossReason? = values().firstOrNull { it.code == code } }
 }

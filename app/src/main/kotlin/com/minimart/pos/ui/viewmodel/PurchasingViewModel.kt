@@ -290,7 +290,10 @@ class PurchaseOrderEditorViewModel @Inject constructor(
             p.isWeighed -> 10.0
             else -> (p.lowStockThreshold * 2 - p.stock).coerceAtLeast(1).toDouble()
         }
-        return PoLine(p.id, p.name, p.isWeighed, fmt(suggested, p.isWeighed),
+        // Never suggest more than fits under the product's maximum; the person can still type a bigger number.
+        val have = if (p.isWeighed) p.stockKg else p.stock.toDouble()
+        val capped = com.minimart.pos.util.StockLimits.cappedOrder(suggested, have, p.maxStock).let { if (it <= 0.0 && p.maxStock <= 0) suggested else it }
+        return PoLine(p.id, p.name, p.isWeighed, fmt(capped, p.isWeighed),
             if (p.costPrice > 0) fmt(p.costPrice, true, 2) else "")
     }
 

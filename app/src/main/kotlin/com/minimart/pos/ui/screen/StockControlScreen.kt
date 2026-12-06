@@ -485,6 +485,7 @@ private fun reasonLabel(r: LossReason) = when (r) {
     LossReason.DAMAGED -> Lang.t("Damaged", "تالف")
     LossReason.THEFT -> Lang.t("Theft", "سرقة")
     LossReason.WASTAGE -> Lang.t("Wastage", "هدر")
+    LossReason.MISSING -> Lang.t("Missing", "مفقود")
 }
 
 @Composable
@@ -582,7 +583,7 @@ private fun ReconcileTab(vm: StockControlViewModel) {
 private fun reasonName(code: String) = when (code) {
     "SALE" -> Lang.t("sales", "مبيعات"); "REFUND" -> Lang.t("refunds", "مرتجعات"); "VOID" -> Lang.t("voids", "إلغاءات")
     "RECEIVE" -> Lang.t("received", "استلام"); "ADJUST" -> Lang.t("adjustments", "تعديلات"); "COUNT" -> Lang.t("counts", "جرد")
-    "LOSS_EXPIRED", "LOSS_DAMAGED", "LOSS_THEFT", "LOSS_WASTAGE" -> Lang.t("losses", "خسائر")
+    "LOSS_EXPIRED", "LOSS_DAMAGED", "LOSS_THEFT", "LOSS_WASTAGE", "LOSS_MISSING" -> Lang.t("losses", "خسائر")
     "NEW_PRODUCT", "OPENING" -> Lang.t("opening", "افتتاحي"); else -> Lang.t("no reason", "بلا سبب")
 }
 

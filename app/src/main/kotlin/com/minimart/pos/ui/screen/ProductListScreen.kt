@@ -338,6 +338,7 @@ fun AddEditProductDialog(
     var category   by remember { mutableStateOf(product?.category ?: "") }
     var unit       by remember { mutableStateOf(product?.unit ?: "pcs") }
     var sku        by remember { mutableStateOf(product?.sku ?: "") }
+    var maxAt      by remember { mutableStateOf(product?.maxStock?.takeIf { it > 0 }?.toString() ?: "") }
     var lowAt      by remember { mutableStateOf((product?.lowStockThreshold ?: 5).toString()) }
     var vat        by remember { mutableStateOf(product?.taxRate?.takeIf { it > 0.0 }?.let { plainNumber(it * 100) } ?: "") }
     var supplierName  by remember { mutableStateOf(product?.supplierName ?: "") }
@@ -352,7 +353,7 @@ fun AddEditProductDialog(
 
     // Closing by a stray tap outside, Back, or Cancel must not throw away a half-filled form silently.
     val formState = listOf(barcode, name, price, costPrice, isWeighed.toString(), pricePerKg, pluCode, stock, category, unit, sku,
-        lowAt, vat, supplierName, supplierPhone, reorderQty, batchNumber, expiryDateStr).joinToString("\u0001")
+        lowAt, maxAt, vat, supplierName, supplierPhone, reorderQty, batchNumber, expiryDateStr).joinToString("\u0001")
     val startingState = remember { formState }
     var askDiscard by remember { mutableStateOf(false) }
     val requestClose: () -> Unit = { if (formState != startingState) askDiscard = true else onDismiss() }
@@ -389,7 +390,8 @@ fun AddEditProductDialog(
     val sellPrice = (if (isWeighed) pricePerKg else price).toDoubleOrNull()?.takeIf { it.isFinite() && it < 10_000_000.0 } ?: 0.0
     val costValue = costPrice.toDoubleOrNull()?.takeIf { it.isFinite() && it < 10_000_000.0 } ?: 0.0
     val expiryMs = parseExpiry(expiryDateStr)
-    val canSave = barcode.isNotBlank() && name.isNotBlank() && sellPrice > 0.0 && expiryMs != null &&
+    val limitsOk = com.minimart.pos.util.StockLimits.valid((lowAt.toIntOrNull() ?: 5), (maxAt.toIntOrNull() ?: 0))
+    val canSave = limitsOk && barcode.isNotBlank() && name.isNotBlank() && sellPrice > 0.0 && expiryMs != null &&
         (!isWeighed || pluCode.isNotBlank())
 
     if (showExpiryPicker) {
@@ -559,6 +561,8 @@ fun AddEditProductDialog(
                         DarkField(reorderQty, { reorderQty = it.filter(Char::isDigit).take(6) }, Lang.t("Reorder qty", "كمية إعادة الطلب"), Modifier.weight(1f),
                             KeyboardType.Number, focusRequester = reorderFocus, nextFocusRequester = batchFocus)
                     }
+                    DarkField(maxAt, { maxAt = it.filter(Char::isDigit).take(6) }, Lang.t("Most to keep in stock (optional)", "أقصى مخزون (اختياري)"), Modifier.fillMaxWidth(), KeyboardType.Number)
+                    if (!limitsOk) Text(Lang.t("The most to keep must be higher than the low-stock alert.", "يجب أن يكون الحد الأقصى أعلى من تنبيه المخزون المنخفض."), color = DT.Red, fontSize = 12.sp)
 
                     Spacer(Modifier.height(4.dp))
                     Text(tr(com.minimart.pos.R.string.batch_expiry), color = DT.SubText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
@@ -602,6 +606,7 @@ fun AddEditProductDialog(
                                 category = category.trim().ifBlank { "General" }, unit = unit.trim().ifBlank { if (isWeighed) "kg" else "pcs" },
                                 supplierName = supplierName.trim(), supplierPhone = supplierPhone.trim(),
                                 reorderQuantity = (reorderQty.toIntOrNull() ?: 0).coerceAtLeast(0),
+                                maxStock = (maxAt.toIntOrNull() ?: 0).coerceAtLeast(0),
                                 batchNumber = batchNumber.trim(), expiryDate = expiryMs ?: 0L,
                                 // Only weighed products carry a PLU (non-weighed ones were saved as "00000").
                                 pluCode = if (isWeighed) pluCode.trim().padStart(5, '0') else "",

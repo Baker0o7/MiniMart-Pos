@@ -25,6 +25,8 @@ class StockLossRulesTest {
         assertEquals(StockLossRules.Problem.NOTE_NEEDED, check(1.0, r = LossReason.THEFT))
         assertEquals(StockLossRules.Problem.NOTE_NEEDED, check(1.0, r = LossReason.THEFT, note = " a "))
         assertNull(check(1.0, r = LossReason.THEFT, note = "Seen on camera"))
+        assertEquals(StockLossRules.Problem.NOTE_NEEDED, check(1.0, r = LossReason.MISSING))
+        assertNull(check(1.0, r = LossReason.MISSING, note = "Not found after shelf check"))
     }
     @Test fun reasonsMapToStockHistoryReasons() {
         assertEquals("LOSS_EXPIRED", LossReason.EXPIRED.movement)

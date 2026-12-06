@@ -60,3 +60,23 @@ class Migration29To30Test : DbTestBase() {
         helper.close()
     }
 }
+
+class Migration30To31Test : DbTestBase() {
+    @Test fun addsMaxStockDefaultingToNoLimitAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(30) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE `products` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+                        db.execSQL("INSERT INTO products (name) VALUES ('Soda')")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_30_31.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_30_31.migrate(sdb)
+        sdb.query("SELECT maxStock FROM products").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+        helper.close()
+    }
+}

@@ -9,6 +9,11 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 - **M-Pesa refunds are no longer forgotten.** Refunding or voiding a sale in the app only reverses your books; the customer's M-Pesa money still has to be sent back by hand. The M-Pesa payments screen now lists refunded or voided M-Pesa sales (for a cash-and-M-Pesa sale, only the M-Pesa part) that have not been marked as sent back, with the total still owed. Tap "Mark sent" and, if you like, type the refund's M-Pesa code. A refund can only be marked once, so it is not paid twice.
 
+## [Unreleased]
+
+- **Most to keep in stock.** Each product can now have a maximum stock level (leave it empty for no limit). The suggested order quantity on a new purchase order never goes above what would fit under it, and the form refuses a maximum that is not higher than the low-stock alert.
+- **"Missing" stock write-off.** Besides expired, damaged, theft and wastage, you can now write off stock as missing (gone, and nobody knows why). A short note is required so someone can follow it up. It shows in the losses report and the books like any other loss.
+
 ## [1.42.0] - 2026-12-06
 
 - **Safer M-Pesa checking at checkout.** A payment seen only in a text message now says so on the checkout line, because texts can be faked. A new switch on the M-Pesa payments screen, "Accept only Safaricom-confirmed payments", makes checkout refuse any M-Pesa code that Safaricom itself has not reported. It is off by default, because it needs instant M-Pesa to be set up; with it on and no instant M-Pesa, every M-Pesa sale would be refused.

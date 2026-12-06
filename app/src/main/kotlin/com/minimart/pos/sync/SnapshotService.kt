@@ -32,7 +32,7 @@ class SnapshotService @Inject constructor(
             products.put(JSONObject().apply {
                 put("barcode", p.barcode); put("sku", p.sku); put("name", p.name); put("description", p.description)
                 put("price", p.price); put("costPrice", p.costPrice); put("stock", p.stock)
-                put("lowStockThreshold", p.lowStockThreshold); put("category", p.category); put("unit", p.unit)
+                put("lowStockThreshold", p.lowStockThreshold); put("maxStock", p.maxStock); put("category", p.category); put("unit", p.unit)
                 put("taxRate", p.taxRate); put("supplierName", p.supplierName); put("supplierPhone", p.supplierPhone)
                 put("reorderQuantity", p.reorderQuantity); put("batchNumber", p.batchNumber); put("expiryDate", p.expiryDate)
                 put("pluCode", p.pluCode); put("isWeighed", p.isWeighed); put("pricePerKg", p.pricePerKg)
@@ -104,7 +104,7 @@ class SnapshotService @Inject constructor(
         sku = o.optString("sku", base.sku), name = o.optString("name", base.name),
         description = o.optString("description", base.description),
         price = o.optDouble("price", base.price), costPrice = o.optDouble("costPrice", base.costPrice),
-        stock = o.optInt("stock", base.stock), lowStockThreshold = o.optInt("lowStockThreshold", base.lowStockThreshold),
+        stock = o.optInt("stock", base.stock), lowStockThreshold = o.optInt("lowStockThreshold", base.lowStockThreshold), maxStock = o.optInt("maxStock", base.maxStock).coerceIn(0, 1_000_000),
         category = o.optString("category", base.category), unit = o.optString("unit", base.unit),
         taxRate = o.optDouble("taxRate", base.taxRate),
         supplierName = o.optString("supplierName", base.supplierName), supplierPhone = o.optString("supplierPhone", base.supplierPhone),

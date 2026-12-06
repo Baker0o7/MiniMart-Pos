@@ -35,6 +35,7 @@ data class StockMovement(
         const val LOSS_DAMAGED = "LOSS_DAMAGED"
         const val LOSS_THEFT = "LOSS_THEFT"
         const val LOSS_WASTAGE = "LOSS_WASTAGE"
+        const val LOSS_MISSING = "LOSS_MISSING"
         const val OTHER = "OTHER"
     }
 }
