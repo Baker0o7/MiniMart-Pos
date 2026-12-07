@@ -81,7 +81,7 @@ private fun PoField(
 @Composable
 private fun PoButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, color: Color = DT.Teal) {
     Box(
-        modifier = modifier.height(46.dp).clip(RoundedCornerShape(14.dp))
+        modifier = modifier.height(48.dp).clip(RoundedCornerShape(14.dp))
             .then(if (filled) Modifier.background(color) else Modifier.border(1.dp, color.copy(0.6f), RoundedCornerShape(14.dp)))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center

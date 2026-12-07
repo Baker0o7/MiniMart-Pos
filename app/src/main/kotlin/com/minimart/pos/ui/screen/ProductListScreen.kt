@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -338,6 +339,7 @@ fun AddEditProductDialog(
     var category   by remember { mutableStateOf(product?.category ?: "") }
     var unit       by remember { mutableStateOf(product?.unit ?: "pcs") }
     var sku        by remember { mutableStateOf(product?.sku ?: "") }
+    var pinned     by remember { mutableStateOf(product?.isFavorite ?: false) }
     var maxAt      by remember { mutableStateOf(product?.maxStock?.takeIf { it > 0 }?.toString() ?: "") }
     var lowAt      by remember { mutableStateOf((product?.lowStockThreshold ?: 5).toString()) }
     var vat        by remember { mutableStateOf(product?.taxRate?.takeIf { it > 0.0 }?.let { plainNumber(it * 100) } ?: "") }
@@ -353,7 +355,7 @@ fun AddEditProductDialog(
 
     // Closing by a stray tap outside, Back, or Cancel must not throw away a half-filled form silently.
     val formState = listOf(barcode, name, price, costPrice, isWeighed.toString(), pricePerKg, pluCode, stock, category, unit, sku,
-        lowAt, maxAt, vat, supplierName, supplierPhone, reorderQty, batchNumber, expiryDateStr).joinToString("\u0001")
+        lowAt, maxAt, pinned, vat, supplierName, supplierPhone, reorderQty, batchNumber, expiryDateStr).joinToString("\u0001")
     val startingState = remember { formState }
     var askDiscard by remember { mutableStateOf(false) }
     val requestClose: () -> Unit = { if (formState != startingState) askDiscard = true else onDismiss() }
@@ -563,6 +565,18 @@ fun AddEditProductDialog(
                     }
                     DarkField(maxAt, { maxAt = it.filter(Char::isDigit).take(6) }, Lang.t("Most to keep in stock (optional)", "أقصى مخزون (اختياري)"), Modifier.fillMaxWidth(), KeyboardType.Number)
                     if (!limitsOk) Text(Lang.t("The most to keep must be higher than the low-stock alert.", "يجب أن يكون الحد الأقصى أعلى من تنبيه المخزون المنخفض."), color = DT.Red, fontSize = 12.sp)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(value = pinned, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { pinned = it }),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(Lang.t("Pin to the sale screen", "تثبيت في شاشة البيع"), color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(Lang.t("Shows in the Usual row for one-tap selling.", "يظهر في صف المعتادة للبيع بلمسة واحدة."), color = DT.SubText, fontSize = 12.sp)
+                        }
+                        Switch(checked = pinned, onCheckedChange = null,
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = DT.Teal, uncheckedTrackColor = DT.Border, uncheckedThumbColor = DT.SubText))
+                    }
 
                     Spacer(Modifier.height(4.dp))
                     Text(tr(com.minimart.pos.R.string.batch_expiry), color = DT.SubText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
@@ -607,6 +621,7 @@ fun AddEditProductDialog(
                                 supplierName = supplierName.trim(), supplierPhone = supplierPhone.trim(),
                                 reorderQuantity = (reorderQty.toIntOrNull() ?: 0).coerceAtLeast(0),
                                 maxStock = (maxAt.toIntOrNull() ?: 0).coerceAtLeast(0),
+                                isFavorite = pinned,
                                 batchNumber = batchNumber.trim(), expiryDate = expiryMs ?: 0L,
                                 // Only weighed products carry a PLU (non-weighed ones were saved as "00000").
                                 pluCode = if (isWeighed) pluCode.trim().padStart(5, '0') else "",

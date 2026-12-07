@@ -250,7 +250,7 @@ private fun SummaryTile(label: String, value: String, valueColor: Color, modifie
 private fun CategoryChip(label: String, selected: Boolean, accent: Color = DT.Teal, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Box(
-        modifier = Modifier.height(38.dp).clip(shape)
+        modifier = Modifier.height(48.dp).clip(shape)
             .background(if (selected) accent else DT.Surface2)
             .border(1.dp, if (selected) accent else DT.Border, shape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onClick)

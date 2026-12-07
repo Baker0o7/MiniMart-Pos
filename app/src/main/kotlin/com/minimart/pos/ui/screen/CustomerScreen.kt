@@ -218,7 +218,7 @@ private fun CustomerCard(customer: Customer, currency: String, onSelect: () -> U
                         else "$currency ${String.format(java.util.Locale.US, "%,.2f", customer.creditBalance)}",
                         color = balColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
-                Box(modifier = Modifier.size(30.dp).clip(CircleShape)
+                Box(modifier = Modifier.size(48.dp).clip(CircleShape)
                     .background(DT.Teal.copy(0.15f))
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onAddCredit),
                     contentAlignment = Alignment.Center) {

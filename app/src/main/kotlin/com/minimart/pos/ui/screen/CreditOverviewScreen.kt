@@ -197,7 +197,7 @@ fun CreditOverviewScreen(
                                         color = balanceColor, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                                 }
                                 // Add credit button
-                                Box(Modifier.size(28.dp).clip(CircleShape).background(DT.Teal.copy(0.15f))
+                                Box(Modifier.size(48.dp).clip(CircleShape).background(DT.Teal.copy(0.15f))
                                     .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { showAddCreditDialog = customer },
                                     contentAlignment = Alignment.Center) {
                                     Icon(Icons.Default.Add, null, tint = DT.Teal, modifier = Modifier.size(16.dp))

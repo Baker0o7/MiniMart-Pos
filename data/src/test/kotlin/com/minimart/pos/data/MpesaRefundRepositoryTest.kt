@@ -80,3 +80,23 @@ class Migration30To31Test : DbTestBase() {
         helper.close()
     }
 }
+
+class Migration31To32Test : DbTestBase() {
+    @Test fun addsIsFavoriteDefaultingToNotPinnedAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(31) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE `products` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+                        db.execSQL("INSERT INTO products (name) VALUES ('Soda')")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_31_32.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_31_32.migrate(sdb)
+        sdb.query("SELECT isFavorite FROM products").use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+        helper.close()
+    }
+}

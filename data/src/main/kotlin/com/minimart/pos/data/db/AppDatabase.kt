@@ -13,7 +13,7 @@ import javax.inject.Inject
     entities = [Product::class, Sale::class, SaleItem::class, User::class, Expense::class, Shift::class, com.minimart.pos.data.entity.Customer::class, com.minimart.pos.data.entity.CreditTransaction::class, com.minimart.pos.data.entity.SyncLog::class, MpesaPayment::class,
         Supplier::class, PurchaseOrder::class, PurchaseOrderItem::class,
         com.minimart.pos.data.entity.StockBatch::class, com.minimart.pos.data.entity.SaleItemCost::class, LedgerEntry::class, Uom::class, ProductUnit::class, StockMovement::class, StockContext::class, StockLoss::class, StockCount::class, StockCountLine::class, SupplierPaymentRow::class, JournalEntry::class, JournalLineRow::class, com.minimart.pos.data.entity.MpesaSettlement::class, com.minimart.pos.data.entity.MpesaRefundSent::class],
-    version = 31,
+    version = 32,
     exportSchema = false
 )
 @TypeConverters(AppTypeConverters::class)
@@ -339,6 +339,17 @@ object AppMigrations {
         }
     }
 
+    val MIGRATION_31_32 = object : androidx.room.migration.Migration(31, 32) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            val has = db.query("PRAGMA table_info(`products`)").use { c ->
+                val n = c.getColumnIndex("name"); var f = false
+                while (c.moveToNext()) if (c.getString(n) == "isFavorite") f = true
+                f
+            }
+            if (!has) db.execSQL("ALTER TABLE `products` ADD COLUMN `isFavorite` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     /** Whole-amount money columns (not per-unit costs). Used by [MIGRATION_16_17] and its test. */
     val MONEY_COLUMNS: List<Pair<String, List<String>>> = listOf(
         "products" to listOf("price", "pricePerKg"),
@@ -353,7 +364,7 @@ object AppMigrations {
             "totalSales", "totalDiscounts", "expectedCash", "cashDiscrepancy")
     )
 
-    val ALL = arrayOf(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31)
+    val ALL = arrayOf(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32)
 }
 
 class AppTypeConverters {

@@ -122,6 +122,9 @@ fun DashboardScreen(
         ?: kotlinx.coroutines.flow.flowOf("")).collectAsStateWithLifecycle("")
     val actionColumns by (settingsRepo?.actionColumns
         ?: kotlinx.coroutines.flow.flowOf(4)).collectAsStateWithLifecycle(4)
+    val simpleCashier by (settingsRepo?.simpleCashierHome
+        ?: kotlinx.coroutines.flow.flowOf(true)).collectAsStateWithLifecycle(true)
+    val simpleHome = currentRole == UserRole.CASHIER && simpleCashier
     var showManageActions by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
     LaunchedEffect(isRefreshing) {
@@ -197,7 +200,7 @@ fun DashboardScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         // Settings button
-                        Box(modifier = Modifier.size(42.dp).clip(CircleShape)
+                        Box(modifier = Modifier.size(48.dp).clip(CircleShape)
                             .background(DT.Chip)
                             .border(1.5.dp, TealGlow.copy(0.45f), CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { onNavigateToSettings() },
@@ -422,7 +425,7 @@ fun DashboardScreen(
                 Column(Modifier.padding(horizontal = 16.dp).animateContentSize(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     QuickActionGrid(
-                        cards = cards, savedOrder = savedActionOrder, editing = showManageActions,
+                        cards = cards.filter { com.minimart.pos.util.HomeTiles.visible(currentRole == UserRole.CASHIER, simpleCashier, it.id) }, savedOrder = savedActionOrder, editing = showManageActions,
                         onHide = { hide(it) },
                         onSaveOrder = { scope.launch { settingsRepo?.setActionOrder(it) } },
                         onStartEditing = { showManageActions = true },
@@ -434,7 +437,7 @@ fun DashboardScreen(
 
 
             // ── Top sellers ───────────────────────────────────────────────────
-            if (state.topSellers.isNotEmpty()) {
+            if (state.topSellers.isNotEmpty() && !simpleHome) {
                 item { Spacer(Modifier.height(20.dp)) }
                 item {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp),

@@ -150,7 +150,7 @@ fun ExpenseScreen(onBack: () -> Unit, vm: ExpenseViewModel = hiltViewModel()) {
 private fun ExpenseChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Box(
-        modifier = Modifier.height(38.dp).clip(shape)
+        modifier = Modifier.height(48.dp).clip(shape)
             .background(if (selected) DT.Teal else DT.Surface)
             .border(1.dp, if (selected) DT.Teal else DT.Border, shape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, 

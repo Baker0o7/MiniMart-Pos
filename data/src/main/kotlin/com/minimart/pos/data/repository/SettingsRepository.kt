@@ -25,6 +25,7 @@ class SettingsRepository @Inject constructor(
         val KEY_HIDDEN_ACTIONS    = stringPreferencesKey("hidden_actions")
         val KEY_ACTION_ORDER      = stringPreferencesKey("action_order")
         val KEY_ACTION_COLUMNS    = intPreferencesKey("action_columns")
+        val KEY_SIMPLE_CASHIER_HOME = booleanPreferencesKey("simple_cashier_home")
         val KEY_EXPIRY_ALERT_MONTHS = intPreferencesKey("expiry_alert_months")
         val KEY_CASH_DRAWER_ADDRESS = stringPreferencesKey("cash_drawer_address")
         val KEY_CASH_DRAWER_ON_SALE = booleanPreferencesKey("cash_drawer_on_sale")
@@ -102,6 +103,9 @@ class SettingsRepository @Inject constructor(
     suspend fun setActionOrder(ids: String) = context.dataStore.edit { it[KEY_ACTION_ORDER] = ids }
 
     /** How many Home tiles sit side by side: 1 to 4, and 4 until the owner picks otherwise. */
+    /** On by default: a cashier's Home shows only the few tiles needed at the till (see HomeTiles). */
+    val simpleCashierHome: Flow<Boolean> = context.dataStore.data.map { it[KEY_SIMPLE_CASHIER_HOME] ?: true }
+    suspend fun setSimpleCashierHome(v: Boolean) = context.dataStore.edit { it[KEY_SIMPLE_CASHIER_HOME] = v }
     val actionColumns: Flow<Int> = context.dataStore.data.map { (it[KEY_ACTION_COLUMNS] ?: 4).coerceIn(1, 4) }
     suspend fun setActionColumns(n: Int) = context.dataStore.edit { it[KEY_ACTION_COLUMNS] = n.coerceIn(1, 4) }
 

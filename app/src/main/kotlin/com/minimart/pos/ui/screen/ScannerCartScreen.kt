@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -67,7 +68,7 @@ private val TopGrad1: Color get() = DT.Teal
 private val TopGrad2: Color get() = DT.HeaderMid
 private val TopGrad3: Color get() = DT.HeaderEnd
 
-@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ScannerCartScreen(
     onNavigateToCheckout: () -> Unit,
@@ -164,7 +165,7 @@ fun ScannerCartScreen(
             ) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(42.dp).clip(CircleShape)
+                        Box(modifier = Modifier.size(48.dp).clip(CircleShape)
                             .background(Color.White.copy(0.18f))
                             .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null,
                                 interactionSource = remember { MutableInteractionSource() },
@@ -259,6 +260,9 @@ fun ScannerCartScreen(
                 )
             }
 
+            // Two-pane layout on a tablet or a phone held sideways: items and search on the left, the sale on the right.
+            val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
+            val searchPane: @Composable ColumnScope.() -> Unit = {
             // ── Search bar ────────────────────────────────────────────────────
             OutlinedTextField(
                 value = searchText,
@@ -286,11 +290,27 @@ fun ScannerCartScreen(
 
             // ── Usual items: one tap adds the shop's best sellers, so common sales need no scanning or typing ──
             if (searchText.isBlank() && frequentItems.isNotEmpty()) {
-                Row(
+                val label: @Composable () -> Unit = { Text(Lang.t("Usual", "المعتادة"), color = DT.SubText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                if (wide) {
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                    frequentItems.forEach { p ->
+                            Box(
+                                Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(DT.Surface2)
+                                    .border(1.dp, DT.Border, RoundedCornerShape(24.dp))
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = Lang.t("Add ${p.name}", "أضف ${p.name}")) { context.vibrateShort(); vm.addToCart(p) }
+                                    .padding(horizontal = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(p.name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                        }
+                    }
+                } else Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(Lang.t("Usual", "المعتادة"), color = DT.SubText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    label()
                     frequentItems.forEach { p ->
                         Box(
                             Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(DT.Surface2)
@@ -412,7 +432,9 @@ fun ScannerCartScreen(
                     }
                 }
             }
+            }
 
+            val cartPane: @Composable ColumnScope.() -> Unit = {
             // ── Cart label + hold / held ──────────────────────────────────────
             if (state.items.isNotEmpty() || held.isNotEmpty()) {
                 Row(modifier = Modifier.fillMaxWidth()
@@ -545,6 +567,17 @@ fun ScannerCartScreen(
                     }
                 }
             }
+            }
+            if (wide) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState())) { searchPane() }
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(DT.Border))
+                    Column(Modifier.weight(0.9f).fillMaxHeight()) { cartPane() }
+                }
+            } else {
+                searchPane()
+                cartPane()
+            }
         }
     }
 
@@ -674,7 +707,7 @@ private fun CartItemCard(
                     }
                     Spacer(Modifier.weight(1f))
                     // Quiet remove button — a solid red disc on every row was the loudest thing on screen
-                    Box(modifier = Modifier.size(38.dp).clip(CircleShape)
+                    Box(modifier = Modifier.size(48.dp).clip(CircleShape)
                         .background(DT.Red.copy(0.14f))
                         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null,
                             interactionSource = remember { MutableInteractionSource() },

@@ -1,5 +1,6 @@
 package com.minimart.pos.ui.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.minimart.pos.ui.components.Text
 import com.minimart.pos.util.Lang
 import android.bluetooth.BluetoothDevice
@@ -99,6 +100,11 @@ internal fun AppearanceSettingsSection(settingsRepo: SettingsRepository) {
             DT.amoled) { on -> DT.amoled = on; scope.launch { settingsRepo.setAmoled(on) } }
         ThemeSwitch(Lang.t("High contrast", "تباين عالٍ"), Lang.t("Whiter text, brighter secondary text and stronger borders.", "نص أوضح، ونص ثانوي أسطع، وحدود أقوى."),
             DT.highContrast) { on -> DT.highContrast = on; scope.launch { settingsRepo.setHighContrast(on) } }
+        val simpleHome by settingsRepo.simpleCashierHome.collectAsStateWithLifecycle(true)
+        ThemeSwitch(Lang.t("Simple home for cashiers", "شاشة رئيسية مبسّطة للكاشير"),
+            Lang.t("A cashier sees only the few buttons needed at the till (history, low stock, M-Pesa, customers). Owners and managers are not affected.",
+                "يرى الكاشير الأزرار القليلة اللازمة عند الصندوق فقط (السجل، المخزون المنخفض، إم-بيسا، العملاء). لا يتأثر المالك والمدير."),
+            simpleHome) { on -> scope.launch { settingsRepo.setSimpleCashierHome(on) } }
     }
 }
 

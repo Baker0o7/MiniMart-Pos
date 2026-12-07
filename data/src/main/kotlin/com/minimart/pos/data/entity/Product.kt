@@ -38,7 +38,9 @@ data class Product(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     /** Most the shop wants to hold of this product; 0 means no limit. See StockLimits. Last so an upgraded table matches a new one. */
-    @androidx.room.ColumnInfo(defaultValue = "0") val maxStock: Int = 0
+    @androidx.room.ColumnInfo(defaultValue = "0") val maxStock: Int = 0,
+    /** Pinned to the "Usual" row on the sale screen. Last column, like maxStock, so upgraded and new databases match. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
 ) {
     /** Human-readable stock: exact kg for weighed products, whole units otherwise. */
     val stockLabel: String get() = if (isWeighed) String.format(java.util.Locale.US, "%.2f kg", stockKg) else stock.toString()

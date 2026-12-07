@@ -851,7 +851,7 @@ private fun CustomerSearchSheet(
                     Icon(Icons.Default.ImportContacts, null, tint = DT.Teal, modifier = Modifier.size(22.dp))
                 }
                 // Quick add new
-                Box(modifier = Modifier.size(36.dp).clip(CircleShape)
+                Box(modifier = Modifier.size(48.dp).clip(CircleShape)
                     .background(DT.Teal)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) {
                         showAddForm = !showAddForm; newName = ""; newPhone = ""

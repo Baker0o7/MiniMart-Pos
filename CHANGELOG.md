@@ -11,6 +11,10 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Pin favourite items.** In the product form, switch on "Pin to the sale screen". Pinned items come first in the "Usual" row (then the best sellers), so the cashier's most common items are always one tap away. Pinned items that are inactive or out of stock are left out until they can be sold again.
+- **Tablet layout for the sale screen.** On a tablet, or a phone held sideways (720dp wide or more), the sale screen splits in two: search and the usual items on the left, the sale on the right. On a normal phone nothing changes.
+- **Simple home for cashiers.** A cashier's Home now shows only the few buttons needed at the till (history, low stock, M-Pesa, customers) and hides the top-sellers list. Owners and managers see everything as before. It is on by default; turn it off under Settings, Appearance.
+- **Bigger touch targets.** Round and pill buttons that were between 28 and 46dp (Home profile, sale screen, customers, expenses, M-Pesa period chips, receipt actions, purchasing, inventory chips) are now at least 48dp tall or wide, so they are easier to hit with a finger.
 - **"Usual" items on the sale screen.** Under the search box, a row of one-tap buttons now shows the shop's best sellers from the last 30 days (items that are inactive or out of stock are left out). Tap one to add it to the sale without scanning or typing. A new shop with no sales yet simply sees no row.
 - **Most to keep in stock.** Each product can now have a maximum stock level (leave it empty for no limit). The suggested order quantity on a new purchase order never goes above what would fit under it, and the form refuses a maximum that is not higher than the low-stock alert.
 - **"Missing" stock write-off.** Besides expired, damaged, theft and wastage, you can now write off stock as missing (gone, and nobody knows why). A short note is required so someone can follow it up. It shows in the losses report and the books like any other loss.

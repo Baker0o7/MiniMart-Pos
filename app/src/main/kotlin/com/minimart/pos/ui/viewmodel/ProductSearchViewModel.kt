@@ -34,13 +34,13 @@ class ProductSearchViewModel @Inject constructor(
     fun setQuery(q: String) { _query.value = q }
     fun clear() { _query.value = "" }
 
-    /** This shop's usual items from the last 30 days, best seller first, that can be sold now. Empty on a new shop. */
+    /** Pinned items first, then this shop's best sellers from the last 30 days, that can be sold now. Empty on a new shop. */
     val frequent: StateFlow<List<Product>> = flow {
         val since = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
-        emitAll(sales.getTopSellers(since).map { top ->
-            val products = top.mapNotNull { repo.getById(it.productId) }
-                .filter { it.isActive && (it.isWeighed || it.stock > 0) }.associateBy { it.id }
-            com.minimart.pos.util.QuickPicks.select(top.map { it.productId }, products.keys).mapNotNull { products[it] }
+        emitAll(combine(sales.getTopSellers(since), repo.getAllProducts()) { top, all ->
+            val byId = all.filter { it.isActive && (it.isWeighed || it.stock > 0) }.associateBy { it.id }
+            val pinned = all.filter { it.isFavorite }.sortedBy { it.name.lowercase() }.map { it.id }
+            com.minimart.pos.util.QuickPicks.select(pinned, top.map { it.productId }, byId.keys).mapNotNull { byId[it] }
         })
     }.catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), emptyList())

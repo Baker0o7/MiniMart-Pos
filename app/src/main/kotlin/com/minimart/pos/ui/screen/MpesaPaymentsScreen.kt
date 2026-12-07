@@ -187,7 +187,7 @@ fun MpesaPaymentsScreen(
                             MpesaPeriod.entries.forEach { p ->
                                 val sel = p == period
                                 Box(
-                                    Modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
+                                    Modifier.height(48.dp).clip(RoundedCornerShape(18.dp))
                                         .background(if (sel) DT.Teal else DT.Surface)
                                         .border(1.dp, if (sel) DT.Teal else DT.Border, RoundedCornerShape(18.dp))
                                         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { vm.setPeriod(p) }
