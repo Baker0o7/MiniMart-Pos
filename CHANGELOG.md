@@ -5,12 +5,9 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.43.0] - 2026-12-07
 
 - **M-Pesa refunds are no longer forgotten.** Refunding or voiding a sale in the app only reverses your books; the customer's M-Pesa money still has to be sent back by hand. The M-Pesa payments screen now lists refunded or voided M-Pesa sales (for a cash-and-M-Pesa sale, only the M-Pesa part) that have not been marked as sent back, with the total still owed. Tap "Mark sent" and, if you like, type the refund's M-Pesa code. A refund can only be marked once, so it is not paid twice.
-
-## [Unreleased]
-
 - **Pin favourite items.** In the product form, switch on "Pin to the sale screen". Pinned items come first in the "Usual" row (then the best sellers), so the cashier's most common items are always one tap away. Pinned items that are inactive or out of stock are left out until they can be sold again.
 - **Tablet layout for the sale screen.** On a tablet, or a phone held sideways (720dp wide or more), the sale screen splits in two: search and the usual items on the left, the sale on the right. On a normal phone nothing changes.
 - **Simple home for cashiers.** A cashier's Home now shows only the few buttons needed at the till (history, low stock, M-Pesa, customers) and hides the top-sellers list. Owners and managers see everything as before. It is on by default; turn it off under Settings, Appearance.
