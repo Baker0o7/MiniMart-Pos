@@ -131,6 +131,7 @@ class StockControlViewModel @Inject constructor(
         _movementDays.value = days
         viewModelScope.launch {
             try { _movementRows.value = insightsRepo.movements(System.currentTimeMillis() - days * 24L * 60 * 60 * 1000) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { failed(Lang.t("loading stock movements", "تحميل حركة المخزون"), e) }
         }
     }

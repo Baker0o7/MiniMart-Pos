@@ -42,8 +42,10 @@ class StockInsightsRepository @Inject constructor(private val db: AppDatabase) {
     suspend fun reconcile(): List<ProductRecon> {
         val first = db.stockMovementDao().firstMovementAt() ?: return emptyList()
         val sold = db.saleDao().soldQtySince(first).associate { it.productId to it.qty }
+        // One query for the whole history instead of one per product (hundreds of queries on a big shop). Same order as allFor: by time, then id.
+        val byProduct = db.stockMovementDao().since(0L).groupBy { it.productId }
         val inputs = db.productDao().getAllIncludingInactive().mapNotNull { p ->
-            val moves = db.stockMovementDao().allFor(p.id)
+            val moves = byProduct[p.id].orEmpty()
             if (moves.isEmpty()) return@mapNotNull null
             TrailInput(
                 p.id, p.name, p.isWeighed, p.costPrice,

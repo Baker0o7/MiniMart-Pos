@@ -93,7 +93,7 @@ fun StockControlScreen(onBack: () -> Unit, userName: String, canReview: Boolean,
             title = Lang.t("Stock control", "التحكم بالمخزون"),
             subtitle = if (inCount) Lang.t("Stock take", "الجرد") else tab.label,
             onBack = { if (inCount) vm.open(null) else onBack() },
-            actions = { HeaderPillButton(Lang.t("Refresh", "تحديث"), Icons.Default.Refresh) { vm.refresh(); vm.loadExpired() } }
+            actions = { HeaderPillButton(Lang.t("Refresh", "تحديث"), Icons.Default.Refresh) { vm.refresh(); vm.loadExpired(); vm.loadMovements() } }
         )
         FeedbackBanner(msg?.text, msg?.error ?: false, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         if (!inCount) LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

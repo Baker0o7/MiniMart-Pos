@@ -9,6 +9,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 - **Overstock is flagged.** In the product list, an item above its "most to keep in stock" level now shows an amber "over max by N" instead of a green "in stock", so money tied up in too much stock is easy to spot.
 - **Max stock and pinned items in the product CSV.** The product export and import files have two new columns, `max_stock` and `pinned`. Old files without them still import; when a column is missing or a cell is empty, the product's own value is left alone.
+- **Faster, steadier stock reconciliation.** The Reconcile tab used to ask the database once per product; it now reads the stock history in one go, so it opens much faster on shops with many products. The Refresh button in Stock control also reloads the Movements list now (it used to keep showing the old list).
 
 ## [1.44.0] - 2026-12-07
 

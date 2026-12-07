@@ -291,7 +291,7 @@ class CartViewModel @Inject constructor(
      */
     private fun warnIfExpiring(product: Product, qty: Int) {
         viewModelScope.launch {
-            val check = try { batches.expiryCheck(product.id, qty.toDouble()) } catch (e: Exception) { return@launch }
+            val check = try { batches.expiryCheck(product.id, qty.toDouble()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return@launch }
             val day = SimpleDateFormat("d MMM yyyy", Locale.US).format(Date(check.expiry))
             val msg = when (check.status) {
                 com.minimart.pos.util.ExpiryStatus.EXPIRED ->
