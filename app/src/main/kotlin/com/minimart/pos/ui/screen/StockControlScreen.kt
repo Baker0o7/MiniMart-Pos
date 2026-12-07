@@ -48,6 +48,7 @@ import com.minimart.pos.util.Lang
 import com.minimart.pos.util.LossEntry
 import com.minimart.pos.util.LossReason
 import com.minimart.pos.util.Money
+import com.minimart.pos.util.MovementLedger
 import com.minimart.pos.util.ProductRecon
 import com.minimart.pos.util.ReconStatus
 import com.minimart.pos.util.StockFlag
@@ -63,7 +64,7 @@ import java.util.Locale
 
 private enum class ControlTab(private val en: String, private val ar: String) {
     OVERVIEW("Overview", "نظرة عامة"), COUNTS("Stock take", "الجرد"), LOSSES("Losses", "الخسائر"),
-    RECONCILE("Reconcile", "المطابقة"), PRICES("Supplier prices", "أسعار الموردين");
+    RECONCILE("Reconcile", "المطابقة"), MOVEMENTS("Movements", "الحركات"), PRICES("Supplier prices", "أسعار الموردين");
     val label: String get() = Lang.t(en, ar)
 }
 
@@ -104,6 +105,7 @@ fun StockControlScreen(onBack: () -> Unit, userName: String, canReview: Boolean,
             tab == ControlTab.COUNTS -> CountsTab(vm)
             tab == ControlTab.LOSSES -> LossesTab(vm, canReview)
             tab == ControlTab.RECONCILE -> ReconcileTab(vm)
+            tab == ControlTab.MOVEMENTS -> MovementsTab(vm)
             else -> PricesTab(vm)
         }
     }
@@ -603,6 +605,67 @@ private fun ReconRow(r: ProductRecon, currency: String) {
             Text("$currency ${fmt(r.unexplainedValue)}", color = if (r.unexplainedValue.isNegative()) DT.Red else DT.OnSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text("${qty(r.opening)} → ${qty(r.current)}", color = DT.SubText, fontSize = 11.sp)
         }
+    }
+}
+
+// ── movement ledger ─────────────────────────────────────────────────────────
+
+private val MOVEMENT_REASONS = listOf("SALE", "REFUND", "VOID", "RECEIVE", "ADJUST", "COUNT", "LOSS_EXPIRED", "LOSS_DAMAGED", "LOSS_THEFT", "LOSS_WASTAGE", "LOSS_MISSING")
+
+private fun reasonLabel(code: String) = when (code) {
+    "LOSS_EXPIRED" -> Lang.t("Expired", "منتهي"); "LOSS_DAMAGED" -> Lang.t("Damaged", "تالف"); "LOSS_THEFT" -> Lang.t("Theft", "سرقة")
+    "LOSS_WASTAGE" -> Lang.t("Wastage", "هدر"); "LOSS_MISSING" -> Lang.t("Missing", "مفقود")
+    "NEW_PRODUCT", "OPENING" -> Lang.t("Opening", "افتتاحي"); "" -> Lang.t("No reason", "بلا سبب")
+    else -> reasonName(code).replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun MovementsTab(vm: StockControlViewModel) {
+    val days by vm.movementDays.collectAsStateWithLifecycle()
+    val reason by vm.movementReason.collectAsStateWithLifecycle()
+    val all by vm.movementRows.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val rows = MovementLedger.filter(all, reason)
+    val (inQty, outQty) = MovementLedger.totals(rows)
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
+        item { Hint(Lang.t("Every change to stock in the shop, newest first: sales, deliveries, losses, counts and corrections.", "كل تغيير في مخزون المحل، الأحدث أولاً: مبيعات، توريدات، خسائر، جرد وتعديلات.")) }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf(7, 30, 90)) { d -> TabChip(Lang.t("$d days", "$d يوماً"), d == days) { vm.loadMovements(d) } }
+            }
+        }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { TabChip(Lang.t("All", "الكل"), reason == null) { vm.setMovementReason(null) } }
+                items(MOVEMENT_REASONS) { r -> TabChip(reasonLabel(r), reason == r) { vm.setMovementReason(r) } }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Tile(Lang.t("Came in", "دخل"), qty(inQty), DT.Green, Modifier.weight(1f))
+                Tile(Lang.t("Went out", "خرج"), qty(outQty), DT.Amber, Modifier.weight(1f))
+                Tile(Lang.t("Lines", "السطور"), "${rows.size}", DT.OnSurface, Modifier.weight(1f))
+            }
+        }
+        if (rows.isNotEmpty()) item {
+            TextButton(onClick = { vm.exportMovements(ctx) { f -> com.minimart.pos.util.AccountingFiles.share(ctx, listOf(f), "Stock movements") } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(Lang.t("Share movement ledger (CSV)", "مشاركة سجل الحركة (CSV)"), color = DT.Teal, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (rows.isEmpty()) item { Empty(Lang.t("No stock movements in this period", "لا توجد حركات مخزون في هذه الفترة")) }
+        items(rows.take(300)) { r ->
+            RowCard {
+                Column(Modifier.weight(1f)) {
+                    Text(r.productName, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${reasonLabel(r.reason)} • ${SimpleDateFormat("d MMM HH:mm", Locale.US).format(Date(r.at))}", color = DT.SubText, fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(signed(r.delta), color = if (r.delta < 0) DT.Red else DT.Green, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(Lang.t("left ${qty(r.stockAfter)}", "المتبقي ${qty(r.stockAfter)}"), color = DT.SubText, fontSize = 11.sp)
+                }
+            }
+        }
+        if (rows.size > 300) item { Hint(Lang.t("Showing the newest 300. The shared file has every line.", "تُعرض أحدث 300. الملف المُشارَك يحتوي كل السطور.")) }
     }
 }
 

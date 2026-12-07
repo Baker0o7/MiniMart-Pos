@@ -5,6 +5,9 @@ import com.minimart.pos.data.dao.ProductDao
 import com.minimart.pos.data.entity.SaleItem
 import com.minimart.pos.data.entity.SaleItemCost
 import com.minimart.pos.data.entity.StockBatch
+import com.minimart.pos.util.ExpiryCheck
+import com.minimart.pos.util.ExpiryGuard
+import com.minimart.pos.util.ShelfBatch
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +42,10 @@ class BatchRepository @Inject constructor(
         if (!delta.isFinite()) return
         if (delta > 0.0) addBatch(productId, delta, unitCost, source) else if (delta < 0.0) consume(productId, -delta)
     }
+
+    /** Whether the next [qty] units of a product, sold earliest-expiry first, include expired or soon-expiring stock. */
+    suspend fun expiryCheck(productId: Long, qty: Double, now: Long = System.currentTimeMillis()): ExpiryCheck =
+        ExpiryGuard.check(dao.openBatches(productId).map { ShelfBatch(it.remaining, it.expiryDate) }, qty, now)
 
     /** Takes [qty] out of the oldest batches and returns what it cost. Nothing is left uncosted. */
     suspend fun consume(productId: Long, qty: Double): List<CostPart> {

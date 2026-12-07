@@ -17,7 +17,8 @@ interface BatchDao {
     @Query("SELECT * FROM stock_batches WHERE remaining > 0.000001 AND expiryDate > 0 AND expiryDate < :now ORDER BY productId, receivedAt, id")
     suspend fun expiredBatches(now: Long): List<StockBatch>
 
-    @Query("SELECT * FROM stock_batches WHERE productId = :productId AND remaining > 0.000001 ORDER BY receivedAt ASC, id ASC")
+    /** Earliest expiry first, then stock with no date, each in the order received (FIFO) — so dated stock is never left to expire behind newer stock. */
+    @Query("SELECT * FROM stock_batches WHERE productId = :productId AND remaining > 0.000001 ORDER BY CASE WHEN expiryDate > 0 THEN 0 ELSE 1 END ASC, expiryDate ASC, receivedAt ASC, id ASC")
     suspend fun openBatches(productId: Long): List<StockBatch>
 
     @Query("UPDATE stock_batches SET remaining = MAX(0.0, remaining - :qty) WHERE id = :id")

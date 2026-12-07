@@ -2,6 +2,7 @@ package com.minimart.pos.data.repository
 
 import com.minimart.pos.data.db.AppDatabase
 import com.minimart.pos.util.MoveLine
+import com.minimart.pos.util.MovementRow
 import com.minimart.pos.util.PricePoint
 import com.minimart.pos.util.ProductRecon
 import com.minimart.pos.util.StockFacts
@@ -23,6 +24,15 @@ class StockInsightsRepository @Inject constructor(private val db: AppDatabase) {
     /** Every priced delivery, oldest first. */
     suspend fun pricePoints(): List<PricePoint> = db.purchasingDao().supplierPriceRows().map {
         PricePoint(it.supplierId, it.supplierName, it.productId, it.productName, it.unitCost, it.quantity, it.at)
+    }
+
+    /** Every stock change since [since] across all products, with the product name, for the movement ledger. */
+    suspend fun movements(since: Long): List<MovementRow> {
+        val products = db.productDao().getAllIncludingInactive().associateBy { it.id }
+        return db.stockMovementDao().since(since).map {
+            val p = products[it.productId]
+            MovementRow(it.at, p?.name ?: "#${it.productId}", it.delta, it.reason, it.stockAfter, p?.isWeighed ?: false)
+        }
     }
 
     /**

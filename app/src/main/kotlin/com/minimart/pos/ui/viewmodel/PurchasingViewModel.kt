@@ -3,6 +3,12 @@ package com.minimart.pos.ui.viewmodel
 import com.minimart.pos.util.sumOfMoney
 import com.minimart.pos.util.ArabicCount
 import com.minimart.pos.util.Lang
+import com.minimart.pos.util.Money
+import com.minimart.pos.util.PricePoint
+import com.minimart.pos.util.SupplierOrderFact
+import com.minimart.pos.util.SupplierPrices
+import com.minimart.pos.util.SupplierScore
+import com.minimart.pos.util.SupplierScorecard
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,7 +31,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.floor
 
-data class SupplierRow(val supplier: Supplier, val openOrders: Int, val owed: Double)
+data class SupplierRow(val supplier: Supplier, val openOrders: Int, val owed: Double, val score: SupplierScore? = null)
 
 data class OrderRow(
     val order: PurchaseOrder,
@@ -48,6 +54,22 @@ data class PurchasingUiState(
     val message: String? = null,
     val isError: Boolean = false
 )
+
+/** How a supplier has performed on orders actually sent to them; cancelled orders are ignored. */
+private fun scoreFor(s: Supplier, mine: List<PurchaseOrder>, byPo: Map<Long, List<PurchaseOrderItem>>): SupplierScore {
+    val sent = mine.filter { it.status != PurchaseOrderStatus.CANCELLED }
+    val facts = sent.map { po ->
+        val its = byPo[po.id].orEmpty()
+        SupplierOrderFact(po.orderedAt, po.receivedAt, its.sumOf { it.quantity }, its.sumOf { it.receivedQty }, Money.fromDouble(its.sumOf { it.receivedValue }))
+    }
+    val points = sent.flatMap { po ->
+        byPo[po.id].orEmpty().filter { it.receivedQty > 0 && it.unitCost > 0 }.map {
+            PricePoint(s.id, s.name, it.productId, it.productName, it.unitCost, it.receivedQty,
+                if (po.receivedAt > 0) po.receivedAt else if (po.orderedAt > 0) po.orderedAt else po.createdAt)
+        }
+    }
+    return SupplierScorecard.score(facts, SupplierPrices.changes(points).count { it.rose })
+}
 
 private fun owedOn(po: PurchaseOrder, items: List<PurchaseOrderItem>): Double {
     if (po.status == PurchaseOrderStatus.DRAFT || po.status == PurchaseOrderStatus.CANCELLED) return 0.0
@@ -78,7 +100,8 @@ class PurchasingViewModel @Inject constructor(
                     SupplierRow(
                         s,
                         openOrders = mine.count { it.status == PurchaseOrderStatus.ORDERED || it.status == PurchaseOrderStatus.PARTIAL },
-                        owed = mine.sumOf { owedOn(it, byPo[it.id].orEmpty()) }
+                        owed = mine.sumOf { owedOn(it, byPo[it.id].orEmpty()) },
+                        score = scoreFor(s, mine, byPo)
                     )
                 }
                 val orderRows = orders.map { po ->

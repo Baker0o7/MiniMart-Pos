@@ -118,7 +118,36 @@ class StockControlViewModel @Inject constructor(
         }
     }
 
-    init { refresh() }
+    // ── movement ledger ─────────────────────────────────────────────────────
+    private val _movementDays = MutableStateFlow(7)
+    val movementDays: StateFlow<Int> = _movementDays.asStateFlow()
+    private val _movementReason = MutableStateFlow<String?>(null)
+    val movementReason: StateFlow<String?> = _movementReason.asStateFlow()
+    private val _movementRows = MutableStateFlow<List<com.minimart.pos.util.MovementRow>>(emptyList())
+    val movementRows: StateFlow<List<com.minimart.pos.util.MovementRow>> = _movementRows.asStateFlow()
+
+    fun setMovementReason(reason: String?) { _movementReason.value = reason }
+    fun loadMovements(days: Int = _movementDays.value) {
+        _movementDays.value = days
+        viewModelScope.launch {
+            try { _movementRows.value = insightsRepo.movements(System.currentTimeMillis() - days * 24L * 60 * 60 * 1000) }
+            catch (e: Exception) { failed(Lang.t("loading stock movements", "تحميل حركة المخزون"), e) }
+        }
+    }
+
+    fun exportMovements(context: android.content.Context, onReady: (java.io.File) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val rows = com.minimart.pos.util.MovementLedger.filter(_movementRows.value, _movementReason.value)
+                val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+                val csv = com.minimart.pos.util.MovementLedger.csv(settings.storeName.first(),
+                    "Last ${_movementDays.value} days", rows) { fmt.format(java.util.Date(it)) }
+                onReady(com.minimart.pos.util.AccountingFiles.writeCsv(context, "stock_movements", csv))
+            } catch (e: Exception) { failed(Lang.t("exporting stock movements", "تصدير حركة المخزون"), e) }
+        }
+    }
+
+    init { refresh(); loadMovements() }
 
     // ── products to pick from ───────────────────────────────────────────────
     private val query = MutableStateFlow("")

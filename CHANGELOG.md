@@ -7,6 +7,10 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Profit and balance sheet.** Accounts has a new "Statements" tab. The income statement shows sales, discounts, cost of goods, gross profit, stock losses, each kind of expense and the net profit for the period you pick. The balance sheet shows what the shop owns, what it owes and the owner's share (including profit kept) up to the end of that period, and tells you if the two sides do not match.
+- **Stock movement ledger.** Stock control has a new "Movements" tab listing every change to stock in the shop, newest first: sales, deliveries, refunds, losses, counts and corrections. Pick the last 7, 30 or 90 days, filter by reason, see how much came in and went out, and share the whole list as a CSV for your accountant.
+- **Supplier report card.** Each supplier in the list now shows how many orders you sent them, how many days they take to deliver, what share of the quantity you ordered actually arrived, and how many times their prices went up. It is worked out from your own purchase orders.
+- **Earliest expiry sells first.** Products with batches that have expiry dates are now sold earliest-expiry first (stock without a date goes after dated stock), so a newer delivery with a shorter life is not left to expire behind an older one. When the next unit to be sold is past its date, or expires within a week, the sale screen tells the cashier. The item is still added, in case a date was typed wrongly.
 - **Price hints on purchase orders.** While you type a unit cost on a purchase order line, the app now shows what you last paid this supplier for the item, warns if the new cost is higher than last time (with the percentage), and tells you when another supplier charged less on a past delivery. It uses the deliveries you already received, so it needs no setup.
 
 ## [1.43.0] - 2026-12-07

@@ -23,7 +23,8 @@ import javax.inject.Inject
 data class AccountingState(
     val loading: Boolean = true, val currency: String = "KES", val period: CashierPeriod = CashierPeriod.MONTH,
     val accounts: List<AccountBalance> = emptyList(), val journal: List<JournalView> = emptyList(),
-    val checks: List<LedgerCheck> = emptyList(), val posted: Int = 0, val error: String? = null
+    val checks: List<LedgerCheck> = emptyList(), val posted: Int = 0, val error: String? = null,
+    val income: IncomeStatement? = null, val sheet: BalanceSheet? = null
 )
 
 /** Posts anything new into the ledger, then reads the trial balance, journal and checks. Nothing here edits an entry. */
@@ -56,6 +57,12 @@ class AccountingViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     loading = false, currency = settings.currency.first(), posted = added,
                     accounts = ledger.trialBalance(s, e), journal = ledger.journal(s, e, 300), checks = ledger.checks()
+                )
+                // The balance sheet is a position on one day, so it counts everything posted up to the end of the period.
+                val periodBooks = _state.value.accounts
+                _state.value = _state.value.copy(
+                    income = FinancialStatements.income(periodBooks),
+                    sheet = FinancialStatements.balanceSheet(ledger.trialBalance(0L, e))
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(loading = false, error = ErrorAdvice.explain(e, Lang.t("opening the accounts", "فتح الحسابات")))

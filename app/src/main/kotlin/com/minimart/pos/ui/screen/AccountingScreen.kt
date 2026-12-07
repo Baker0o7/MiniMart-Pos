@@ -38,7 +38,7 @@ import java.util.Locale
 private fun cents(c: Long) = String.format(Locale.US, "%,.2f", c / 100.0)
 private fun whenText(ms: Long) = SimpleDateFormat("d MMM HH:mm", Locale.US).format(Date(ms))
 
-private enum class AcctTab(val en: String, val ar: String) { ACCOUNTS("Accounts", "الحسابات"), JOURNAL("Journal", "اليومية"), CHECKS("Checks", "الفحوصات") }
+private enum class AcctTab(val en: String, val ar: String) { ACCOUNTS("Accounts", "الحسابات"), JOURNAL("Journal", "اليومية"), STATEMENTS("Statements", "القوائم"), CHECKS("Checks", "الفحوصات") }
 
 @Composable
 private fun Box1(content: @Composable ColumnScope.() -> Unit) =
@@ -118,6 +118,40 @@ fun AccountingScreen(onBack: () -> Unit, vm: AccountingViewModel = hiltViewModel
                                 Text(j.entry.memo, color = DT.OnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(whenText(j.entry.at) + if (j.entry.reversesId > 0) "  ·  " + Lang.t("reversal", "قيد عكسي") else "", color = DT.SubText, fontSize = 11.sp)
                                 j.lines.forEach { Row2(Accounts.name(it.account), if (it.debit > 0) cents(it.debit) else "", if (it.credit > 0) cents(it.credit) else "") }
+                            }
+                        }
+                    }
+                    AcctTab.STATEMENTS -> {
+                        val inc = ui.income; val sheet = ui.sheet
+                        if (inc == null || sheet == null) item { Text(Lang.t("Nothing posted for this period yet.", "لا قيود لهذه الفترة بعد."), color = DT.SubText, fontSize = 13.sp) }
+                        else {
+                            item {
+                                Box1 {
+                                    Text(Lang.t("Income statement", "قائمة الدخل"), color = DT.OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    Row2(Lang.t("Sales revenue", "إيراد المبيعات"), "", cents(inc.revenue))
+                                    Row2(Lang.t("Discounts given", "الخصومات"), "", cents(-inc.discounts))
+                                    Row2(Lang.t("Cost of goods sold", "تكلفة البضاعة"), "", cents(-inc.cogs))
+                                    Row2(Lang.t("Gross profit", "إجمالي الربح"), "", cents(inc.grossProfit), bold = true)
+                                    if (inc.stockLoss != 0L) Row2(Lang.t("Stock losses and wastage", "خسائر المخزون"), "", cents(-inc.stockLoss))
+                                    inc.expenses.forEach { Row2(it.name, "", cents(-it.cents)) }
+                                    Row2(Lang.t("Net profit", "صافي الربح"), "", "$c ${cents(inc.netProfit)}", bold = true, color = if (inc.netProfit < 0) DT.Red else DT.Green)
+                                }
+                            }
+                            item {
+                                Box1 {
+                                    Text(Lang.t("Balance sheet", "الميزانية"), color = DT.OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    Text(Lang.t("Everything posted up to the end of this period.", "كل ما سُجّل حتى نهاية هذه الفترة."), color = DT.SubText, fontSize = 11.sp)
+                                    Text(Lang.t("What the shop owns", "ما يملكه المحل"), color = DT.SubText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                    sheet.assets.forEach { Row2(it.name, "", cents(it.cents)) }
+                                    Row2(Lang.t("Total owned", "إجمالي الممتلكات"), "", cents(sheet.totalAssets), bold = true)
+                                    Text(Lang.t("What the shop owes", "ما على المحل"), color = DT.SubText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                    sheet.liabilities.forEach { Row2(it.name, "", cents(it.cents)) }
+                                    Row2(Lang.t("Total owed", "إجمالي الالتزامات"), "", cents(sheet.totalLiabilities), bold = true)
+                                    Text(Lang.t("Owner's share", "حصة المالك"), color = DT.SubText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                    sheet.equity.forEach { Row2(it.name, "", cents(it.cents)) }
+                                    Row2(Lang.t("Total owner's share", "إجمالي حصة المالك"), "", cents(sheet.totalEquity), bold = true)
+                                    Row2(if (sheet.balanced) Lang.t("Owned = owed + owner's share", "الممتلكات = الالتزامات + حصة المالك") else Lang.t("Does not balance: difference", "غير متوازن: الفرق"), "", if (sheet.balanced) "✓" else cents(sheet.difference), bold = true, color = if (sheet.balanced) DT.Green else DT.Red)
+                                }
                             }
                         }
                     }

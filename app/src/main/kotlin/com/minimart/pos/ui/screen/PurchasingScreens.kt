@@ -214,6 +214,18 @@ fun SuppliersScreen(onBack: () -> Unit, currency: String, vm: PurchasingViewMode
                             color = if (row.owed > 0) DT.Amber else DT.SubText, fontSize = 12.sp
                         )
                     }
+                    row.score?.takeIf { it.ordersSent > 0 }?.let { sc ->
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            listOfNotNull(
+                                Lang.t("${sc.ordersSent} order${if (sc.ordersSent == 1) "" else "s"} sent", "${sc.ordersSent} طلب مرسل"),
+                                sc.avgLeadDays?.let { Lang.t("delivers in ${String.format(java.util.Locale.US, "%.1f", it)} days", "يوصّل خلال ${String.format(java.util.Locale.US, "%.1f", it)} يوم") },
+                                sc.fillPercent?.let { Lang.t("${String.format(java.util.Locale.US, "%.0f", it)}% of what we ordered arrived", "وصل ${String.format(java.util.Locale.US, "%.0f", it)}% مما طلبناه") },
+                                if (sc.priceRises > 0) Lang.t("${sc.priceRises} price rise${if (sc.priceRises == 1) "" else "s"}", "${sc.priceRises} ارتفاع أسعار") else null
+                            ).joinToString(" · "),
+                            color = if ((sc.fillPercent ?: 100.0) < 80.0 || sc.priceRises > 0) DT.Amber else DT.SubText, fontSize = 12.sp
+                        )
+                    }
                 }
             }
         }

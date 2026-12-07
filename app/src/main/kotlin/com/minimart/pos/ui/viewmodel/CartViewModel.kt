@@ -88,6 +88,7 @@ class CartViewModel @Inject constructor(
     private val auditLogger: com.minimart.pos.util.AuditLogger,
     private val completeSale: com.minimart.pos.domain.usecase.CompleteSaleUseCase,
     private val customerDisplay: com.minimart.pos.display.CustomerDisplayHub,
+    private val batches: com.minimart.pos.data.repository.BatchRepository,
     keyboardScanner: KeyboardScanner
 ) : ViewModel() {
 
@@ -271,6 +272,7 @@ class CartViewModel @Inject constructor(
                 it[existing] = item.copy(quantity = item.quantity + 1)
             }
             _uiState.update { it.copy(items = updated, error = null) }
+            warnIfExpiring(product, item.quantity + 1)
         } else {
             // Bug fix: previously a brand-new item skipped the stock check entirely,
             // allowing out-of-stock products to be added with quantity = 1.
@@ -279,6 +281,26 @@ class CartViewModel @Inject constructor(
                 return
             }
             _uiState.update { it.copy(items = it.items + CartItem(product = product, quantity = 1, deals = dealsFor(product.id)), error = null) }
+            warnIfExpiring(product, 1)
+        }
+    }
+
+    /**
+     * Stock is sold earliest-expiry first, so the batch the cashier is about to hand over may be past its date.
+     * The item is still added (a date can be typed wrongly), but the cashier is told before the customer leaves.
+     */
+    private fun warnIfExpiring(product: Product, qty: Int) {
+        viewModelScope.launch {
+            val check = try { batches.expiryCheck(product.id, qty.toDouble()) } catch (e: Exception) { return@launch }
+            val day = SimpleDateFormat("d MMM yyyy", Locale.US).format(Date(check.expiry))
+            val msg = when (check.status) {
+                com.minimart.pos.util.ExpiryStatus.EXPIRED ->
+                    Lang.t("${product.name} expired on $day. Check the date on the pack before selling.", "انتهت صلاحية ${product.name} في $day. تحقق من التاريخ قبل البيع.")
+                com.minimart.pos.util.ExpiryStatus.SOON ->
+                    Lang.t("${product.name} expires on $day.", "تنتهي صلاحية ${product.name} في $day.")
+                com.minimart.pos.util.ExpiryStatus.OK -> return@launch
+            }
+            _uiState.update { it.copy(error = msg) }
         }
     }
 
