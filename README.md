@@ -12,7 +12,7 @@ Built with Kotlin + Jetpack Compose 🇰🇪
 [![Build](https://img.shields.io/github/actions/workflow/status/Baker0o7/MiniMart-Pos/release.yml?label=Build&color=00897B&style=for-the-badge)](https://github.com/Baker0o7/MiniMart-Pos/actions)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-00897B?style=for-the-badge)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge)](https://kotlinlang.org)
-[![Room DB](https://img.shields.io/badge/Room-v21-00897B?style=for-the-badge)](https://developer.android.com/jetpack/androidx/releases/room)
+[![Room DB](https://img.shields.io/badge/Room-v32-00897B?style=for-the-badge)](https://developer.android.com/jetpack/androidx/releases/room)
 [![Tests](https://img.shields.io/badge/Unit%20Tests-JUnit4-00897B?style=for-the-badge)](https://junit.org/junit4/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-00897B?style=for-the-badge)](LICENSE)
 
@@ -164,6 +164,8 @@ Built with Kotlin + Jetpack Compose 🇰🇪
 - **Receive goods** (full or partial): adds to stock and can update each product's cost price. **Close short** finishes a partly delivered order.
 - **Supplier payments**: record what you've paid per order; the app shows what you still owe each supplier.
 - **Share** an order as text (WhatsApp, SMS, email).
+- **Supplier prices**: what each supplier charged per product over time, with price rises and the cheapest supplier. While you type a unit cost on an order line, the app shows what you last paid this supplier, warns about a rise (with the percentage) and tells you when another supplier charged less.
+- **Supplier report card**: orders sent, average days to deliver, the share of the ordered quantity that actually arrived, and how many times prices went up, worked out from your own orders.
 
 ### 🧾 Shift Close, Z-Reports & Drawer
 - **Blind close** (on by default; Settings → Shift close & display): the cashier counts the drawer without seeing the expected amount. The over/short figure is shown only to managers and owners.
@@ -176,6 +178,12 @@ Built with Kotlin + Jetpack Compose 🇰🇪
 
 ### 🏷️ Barcode Label Printing
 - **Labels** tile (managers/owners): search products, pick copies, optionally print the price, or add all low-stock items. Prints EAN-13 or Code 128 labels on the connected thermal printer.
+
+### 🖐️ Faster at the till
+- **Usual row** under the search box: pinned favourites first (switch on *Pin to the sale screen* in the product form), then the last 30 days' best sellers, one tap to add.
+- **Tablet layout**: at 720dp wide or more the sale screen splits into search on the left and the sale on the right.
+- **Simple cashier home** (on by default, Settings → Appearance): cashiers see only the buttons they need at the till. Owners and managers see everything.
+- Touch targets are at least 48dp and icon-only buttons have spoken labels.
 
 ### 🏠 Home & Settings
 - Home shows the signed-in user's initial and today's date, a real vs-yesterday trend (hidden when there was
@@ -191,6 +199,9 @@ Built with Kotlin + Jetpack Compose 🇰🇪
 - **Verify a payment**: type the code from a customer's message — it is confirmed only if this phone received it
   from the MPESA sender ID. Texts from ordinary numbers (forwarded or typed fakes) are ignored
 - This is a separate payments ledger; it does not create sales, so it never double-counts a sale rung up at the till
+- **Trust levels**: a payment seen only in an SMS is labelled as such; one confirmed by Safaricom is labelled confirmed and is never downgraded. Possible duplicate payments are flagged. An optional **Safaricom-confirmed only** mode refuses SMS-only payments at the till.
+- **Settlements**: record payouts from Safaricom (amount received and charges kept); the charges are booked to their own ledger account.
+- **Refunds owed**: refunded or voided M-Pesa sales that have not yet been paid back are listed with the total still owed, and can be marked as sent (once only).
 
 ### 🔧 Hardware check, archiving and instant M-Pesa
 - **Hardware check** (from Store health): printer, cash drawer, camera, Bluetooth, SMS, notifications, network, storage and battery, with one-tap test print and test drawer.
@@ -223,6 +234,21 @@ Setup (once, by the person who builds the app): create a Firebase project, enabl
 - **Quick Void** on COMPLETED sales from the history list (Manager+)
 - **Refund / Void** from the receipt screen is limited to Owner and Manager; each
   can only be applied once, restores stock and returns any credit used
+
+### 📒 Accounting (double-entry ledger)
+- **Accounts** (managers/owners): every sale, refund, delivery, supplier payment, expense, stock loss and M-Pesa settlement is posted to an append-only double-entry ledger (cash, M-Pesa, card, receivables, stock on hand, payables, VAT, revenue, discounts, cost of goods, stock losses and one account per expense category). Nothing edits an entry; a correction is a reversing entry.
+- **Trial balance, journal and checks**: totals per account for today, yesterday, 7 or 30 days, the journal of entries, and checks that compare the ledger with the rest of the app and show where a record is missing.
+- **Statements tab**: an **income statement** (sales, discounts, cost of goods, gross profit, stock losses, each expense, net profit) and a **balance sheet** (what the shop owns, owes and the owner's share, including profit kept) that tells you when the two sides do not match.
+- **Share for your accountant** as CSV (trial balance and journal). Spreadsheet formula characters in names and notes are defused.
+
+### 🧮 Stock Control
+- **Stock take with approval**: count by pack and loose units (a carton of 24 plus 6 loose), blind counts for staff, variance with value, and a manager approves before stock changes. Share the **count sheet** as CSV.
+- **Losses**: record expired, damaged, stolen, wasted or missing stock with a reason; the ledger books it as a stock loss.
+- **Reconcile**: every stock change is logged with a reason; products whose stock changed with no explanation, or where sales did not lower stock, are listed.
+- **Movements**: the shop-wide stock movement ledger, newest first. Pick 7, 30 or 90 days, filter by reason, see units in and out, and share it as CSV.
+- **Units of measure**: products can be sold in singles and bought in packs; stock stays in the main unit.
+- **Limits**: a low-stock alert and an optional **maximum stock** per product; suggested order quantities never go above the maximum.
+- **Expiry**: batches with expiry dates are sold **earliest expiry first** (undated stock after dated stock). If the next unit to be sold is past its date, or expires within a week, the sale screen warns the cashier; the item is still added, in case a date was typed wrongly.
 
 ### 👥 Role-Based Access Control
 
@@ -286,7 +312,7 @@ Owner account (permanent lockout protection).
 - **Restore requires explicit two-step confirmation** — selecting a backup
   shows exactly what will be lost before anything is overwritten, then the
   app automatically restarts (WAL/SHM files handled correctly)
-- 100% offline — Room SQLite v21, no internet required for core operation
+- 100% offline — Room SQLite v32, no internet required for core operation
 
 ### 🎨 UI / UX
 - Deep dark teal theme — readable in bright retail lighting; status-bar and navigation icons
@@ -308,13 +334,13 @@ Owner account (permanent lockout protection).
 
 ## 🧪 Testing
 
-Roughly 750 automated tests run on every push (see [docs/BUILD_AND_TESTS.md](docs/BUILD_AND_TESTS.md)):
+Over 1,000 automated tests run on every push (see [docs/BUILD_AND_TESTS.md](docs/BUILD_AND_TESTS.md)):
 
 | Where | Tests | Covers |
 |---|---|---|
-| `:core` (plain JVM) | ~436 | Money, cart and discount rules, M-Pesa parsing and webhook checks, Store health, sync payloads, conflict alerts |
-| `:data` (Robolectric) | ~144 | Room migrations (every version, schema golden files), repositories, ledger, sync apply |
-| `:app` (JVM) | ~174 | View models, backup, printer and receipt output, theme contrast |
+| `:core` (plain JVM) | ~630 | Money, cart and discount rules, ledger and financial statements, M-Pesa parsing, settlements and refunds, stock rules, supplier scorecard, expiry, sync payloads |
+| `:data` (Robolectric) | ~225 | Room migrations (every version, schema golden files), repositories, ledger, sync apply |
+| `:app` (JVM) | ~170 | View models, backup, printer and receipt output, theme contrast |
 | `androidTest` (emulator, CI) | ~27 | Backup and restore, UI flows |
 
 ```bash
@@ -331,7 +357,7 @@ gradle :core:test testDebugUnitTest
 | UI | Jetpack Compose + Material 3 |
 | Architecture | MVVM · Clean Architecture · Repository |
 | DI | Hilt |
-| Database | Room 2.8 (SQLite v21), SQLCipher at rest |
+| Database | Room 2.8 (SQLite v32), SQLCipher at rest |
 | Money | Custom `Money` value class (Long cents) for checkout-critical math |
 | PIN Security | Argon2id (argon2-kt 1.4.0) |
 | Sensitive Storage | AES-256-GCM with an Android Keystore key (`KeystorePrefs`) |
@@ -377,8 +403,8 @@ data/src/main/kotlin/com/minimart/pos/                 ← :data module
 ├── data/
 │   ├── dao/          ProductDao · SaleDao · UserDao · ExpenseDao
 │   │                 ShiftDao · CustomerDao · SyncDao
-│   ├── db/           AppDatabase (v13) · DatabaseCallback (seed)
-│   │                 AppMigrations (v8→…→v13)
+│   ├── db/           AppDatabase (v32) · DatabaseCallback (seed)
+│   │                 AppMigrations (every version, each with a test)
 │   ├── entity/       Product · Sale · SaleItem · User · Expense
 │   │                 Shift · Customer · CreditTransaction · SyncLog
 │   └── repository/   (one per entity + SettingsRepository)
@@ -394,7 +420,7 @@ app/src/main/kotlin/com/minimart/pos/                  ← :app module
 ├── scanner/          MLKitScanner · KeyboardScanner · BluetoothScannerManager
 ├── sync/             SyncServer · SyncClient
 ├── ui/
-│   ├── screen/       17 screens (Login → CreditOverview) + shared DateRangeDialog
+│   ├── screen/       Compose screens (Login → Accounting) + shared dialogs
 │   ├── viewmodel/    Per-screen ViewModels + SessionViewModel · SyncViewModel
 │   ├── theme/        DT color tokens
 │   └── NavGraph.kt   Routes + BottomNavBar (cart badge) + AccessGuard
@@ -424,7 +450,7 @@ Actions tab, or push a `v*` tag). The version comes from `versionName` in
 - Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Found a security problem? Please follow [SECURITY.md](SECURITY.md) and do not open a public issue.
 - Looking for somewhere to start? See the [roadmap and good first contributions](docs/ROADMAP.md). Need help? [SUPPORT.md](SUPPORT.md). Libraries and updates: [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
-- Working on the code (or using an AI assistant)? Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [CLAUDE.md](CLAUDE.md)..
+- Working on the code (or using an AI assistant)? Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [CLAUDE.md](CLAUDE.md).
 - MiniMart POS is open source under the [Apache License 2.0](LICENSE). Third-party libraries keep their own licenses.
 
 ---
