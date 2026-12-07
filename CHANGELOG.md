@@ -5,7 +5,8 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.44.0] - 2026-12-07
+
 
 - **Profit and balance sheet.** Accounts has a new "Statements" tab. The income statement shows sales, discounts, cost of goods, gross profit, stock losses, each kind of expense and the net profit for the period you pick. The balance sheet shows what the shop owns, what it owes and the owner's share (including profit kept) up to the end of that period, and tells you if the two sides do not match.
 - **Stock movement ledger.** Stock control has a new "Movements" tab listing every change to stock in the shop, newest first: sales, deliveries, refunds, losses, counts and corrections. Pick the last 7, 30 or 90 days, filter by reason, see how much came in and went out, and share the whole list as a CSV for your accountant.
