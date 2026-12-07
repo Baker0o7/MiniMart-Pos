@@ -503,7 +503,7 @@ internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: C
     val scale by animateFloatAsState(if (lifted) 1.08f else if (isPressed) 0.95f else 1f, label = "cardPress")
 
     Box(modifier = Modifier.fillMaxWidth()
-        .defaultMinSize(minHeight = 82.dp)
+        .defaultMinSize(minHeight = if (roomy) 82.dp else 58.dp)
         .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (dragging) 0.85f else 1f }
         .clip(RoundedCornerShape(16.dp))
         .background(Brush.verticalGradient(listOf(if (selected) glow.copy(0.28f) else DT.tone(bg, glow), Bg)))
@@ -521,18 +521,19 @@ internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: C
             role = androidx.compose.ui.semantics.Role.Button, indication = null,
             interactionSource = interactionSource, onClick = onClick,
             onLongClickLabel = tr(com.minimart.pos.R.string.dash_rearrange), onLongClick = onLongClick))
-        .padding(horizontal = 4.dp, vertical = 10.dp),
+        .padding(horizontal = 4.dp, vertical = if (roomy) 10.dp else 6.dp),
         contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(modifier = Modifier.size(if (roomy) 48.dp else 36.dp).clip(RoundedCornerShape(if (roomy) 14.dp else 11.dp))
+            Box(modifier = Modifier.size(if (roomy) 48.dp else 30.dp).clip(RoundedCornerShape(if (roomy) 14.dp else 9.dp))
                 .background(glow.copy(0.22f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = glow, modifier = Modifier.size(if (roomy) 28.dp else 20.dp))
+                Icon(icon, null, tint = glow, modifier = Modifier.size(if (roomy) 28.dp else 18.dp))
             }
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(if (roomy) 7.dp else 3.dp))
             Text(title, color = White, fontWeight = FontWeight.SemiBold, fontSize = if (roomy) 15.sp else 11.sp,
-                lineHeight = if (roomy) 19.sp else 14.sp,
-                // Two lines, always reserved, so a longer name (Arabic especially) wraps instead of being cut to "…" and tiles stay level.
-                textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                lineHeight = if (roomy) 19.sp else 13.sp,
+                // Compact tiles use one line when the name fits; a longer name (Arabic especially) wraps to two instead of being cut to "…".
+                // Roomy tiles always reserve two lines so they stay level.
+                textAlign = TextAlign.Center, minLines = if (roomy) 2 else 1, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (roomy && sub.isNotBlank()) Text(sub, color = Sub, fontSize = 12.sp, textAlign = TextAlign.Center,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -607,7 +608,7 @@ internal fun QuickActionGrid(
     }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gap = 8.dp
+        val gap = 6.dp
         val perRow = columns.coerceIn(1, 4)
         val cols = if (maxWidth >= 600.dp) perRow + 2 else perRow
         // A little slack: with exact division the fourth tile can miss by a rounding error and wrap to a new row.
