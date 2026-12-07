@@ -203,8 +203,14 @@ class PurchaseOrderEditorViewModel @Inject constructor(
     private val productRepo: ProductRepository,
     private val settings: SettingsRepository,
     private val uom: com.minimart.pos.data.repository.UomRepository,
+    private val insights: com.minimart.pos.data.repository.StockInsightsRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    /** Every priced delivery so far, loaded once, so the editor can compare suppliers while the cost is typed. */
+    private val _prices = MutableStateFlow<List<com.minimart.pos.util.PricePoint>>(emptyList())
+    val prices: StateFlow<List<com.minimart.pos.util.PricePoint>> = _prices
+    init { viewModelScope.launch { _prices.value = runCatching { insights.pricePoints() }.getOrDefault(emptyList()) } }
 
     private val initialId: Long = savedStateHandle.get<Long>("poId") ?: 0L
 

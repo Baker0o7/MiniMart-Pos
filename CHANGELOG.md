@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Price hints on purchase orders.** While you type a unit cost on a purchase order line, the app now shows what you last paid this supplier for the item, warns if the new cost is higher than last time (with the percentage), and tells you when another supplier charged less on a past delivery. It uses the deliveries you already received, so it needs no setup.
+
 ## [1.43.0] - 2026-12-07
 
 - **M-Pesa refunds are no longer forgotten.** Refunding or voiding a sale in the app only reverses your books; the customer's M-Pesa money still has to be sent back by hand. The M-Pesa payments screen now lists refunded or voided M-Pesa sales (for a cash-and-M-Pesa sale, only the M-Pesa part) that have not been marked as sent back, with the total still owed. Tap "Mark sent" and, if you like, type the refund's M-Pesa code. A refund can only be marked once, so it is not paid twice.

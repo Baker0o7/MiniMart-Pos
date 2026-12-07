@@ -63,3 +63,26 @@ object SupplierPrices {
 
     private fun round4(x: Double) = Math.round(x * 10000.0) / 10000.0
 }
+
+/** What to tell the buyer while typing a cost on a purchase order line. All fields are optional: no history, no hint. */
+data class PriceHint(
+    /** This supplier's last price for the product, if it has delivered before. */
+    val lastFromThisSupplier: Double?,
+    /** A different supplier whose latest price is lower than this supplier's last (or the typed) price. */
+    val cheaperSupplier: String?, val cheaperPrice: Double?,
+    /** The typed cost is this many percent above this supplier's last price (only when it is higher). */
+    val abovePercent: Double?
+) { val isEmpty: Boolean get() = lastFromThisSupplier == null && cheaperSupplier == null }
+
+object PriceHints {
+    fun forLine(points: List<PricePoint>, productId: Long, supplierId: Long, typedCost: Double): PriceHint {
+        val mine = points.filter { it.productId == productId }
+        if (mine.isEmpty()) return PriceHint(null, null, null, null)
+        val quotes = SupplierPrices.quotes(mine)
+        val last = quotes.firstOrNull { it.supplierId == supplierId }?.latest
+        val reference = last ?: typedCost.takeIf { it > 0 }
+        val other = quotes.firstOrNull { it.supplierId != supplierId }?.takeIf { reference != null && it.latest < reference }
+        val above = if (last != null && last > 0 && typedCost > last) (typedCost - last) / last * 100.0 else null
+        return PriceHint(last, other?.supplierName, other?.latest, above)
+    }
+}
