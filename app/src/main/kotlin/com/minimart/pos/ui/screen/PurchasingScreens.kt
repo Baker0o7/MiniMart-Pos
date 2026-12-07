@@ -363,8 +363,9 @@ fun PurchaseOrderEditorScreen(onBack: () -> Unit, currency: String, vm: Purchase
                             fun m(v: Double) = String.format(java.util.Locale.US, "%,.2f", v)
                             hint.lastFromThisSupplier?.let { Text(Lang.t("Last paid this supplier: ${m(it)}", "آخر سعر دفع لهذا المورّد: ${m(it)}"), color = DT.SubText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
                             hint.abovePercent?.let { Text(Lang.t("That is ${String.format(java.util.Locale.US, "%.0f", it)}% more than last time.", "هذا أعلى بنسبة ${String.format(java.util.Locale.US, "%.0f", it)}% من المرة السابقة."), color = DT.Amber, fontSize = 12.sp) }
-                            if (hint.cheaperSupplier != null && hint.cheaperPrice != null)
-                                Text(Lang.t("${hint.cheaperSupplier} charged less: ${m(hint.cheaperPrice)}", "${hint.cheaperSupplier} تقاضى أقل: ${m(hint.cheaperPrice)}"), color = DT.Amber, fontSize = 12.sp)
+                            val cheaperName = hint.cheaperSupplier; val cheaperPrice = hint.cheaperPrice
+                            if (cheaperName != null && cheaperPrice != null)
+                                Text(Lang.t("$cheaperName charged less: ${m(cheaperPrice)}", "$cheaperName تقاضى أقل: ${m(cheaperPrice)}"), color = DT.Amber, fontSize = 12.sp)
                         }
                         // Order in packs: each tap adds a pack's units; the total is also shown as "2 carton + 3 pcs".
                         val packs = if (l.weighed) emptyList() else s.packs[l.productId].orEmpty().filter { it.purchasable }
