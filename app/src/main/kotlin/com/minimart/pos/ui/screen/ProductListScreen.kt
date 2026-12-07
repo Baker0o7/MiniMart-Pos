@@ -214,11 +214,18 @@ private fun DarkFilterChip(label: String, selected: Boolean, accent: Color = DT.
 @Composable
 internal fun StockPill(product: Product) {
     val level = stockLevel(product)
-    val color = when (level) { StockLevel.OUT -> DT.Red; StockLevel.LOW -> DT.Amber; StockLevel.OK -> DT.Green }
+    // More than the shop wants to hold: tied-up money, so it is flagged like a low level rather than shown as healthy.
+    val over = com.minimart.pos.util.StockLimits.overBy(if (product.isWeighed) product.stockKg else product.stock.toDouble(), product.maxStock)
+    val color = when {
+        level == StockLevel.OUT -> DT.Red
+        level == StockLevel.LOW || over > 0.0 -> DT.Amber
+        else -> DT.Green
+    }
     val text = when (level) {
         StockLevel.OUT -> Lang.t("Out of stock", "نفد المخزون")
         StockLevel.LOW -> "${product.stockLabel} left"
-        StockLevel.OK  -> "${product.stockLabel} in stock"
+        StockLevel.OK  -> if (over > 0.0) Lang.t("${product.stockLabel} • over max by ${plainNumber(over, 3)}", "${product.stockLabel} • فوق الحد بـ ${plainNumber(over, 3)}")
+                          else "${product.stockLabel} in stock"
     }
     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(color.copy(0.15f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
         Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)

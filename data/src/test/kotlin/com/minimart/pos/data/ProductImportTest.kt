@@ -43,4 +43,16 @@ class ProductImportTest : DbTestBase() {
         val csv = com.minimart.pos.util.ProductCsv.export(lines)
         assertTrue(r.preview(csv).update.size == 2)
     }
+
+    @Test fun maxStockAndPinningAreImportedAndLeftAloneWhenTheColumnIsMissing() = runBlocking {
+        val r = repo()
+        r.apply(r.preview("barcode,name,price,low_stock,max_stock,pinned\n111111,Sugar,180,5,50,yes\n"))
+        val dao = db.productDao()
+        assertEquals(50, dao.getProductByBarcode("111111")!!.maxStock); assertTrue(dao.getProductByBarcode("111111")!!.isFavorite)
+        r.apply(r.preview("barcode,name,price\n111111,Sugar,190\n"))        // no such columns: keep what is there
+        assertEquals(50, dao.getProductByBarcode("111111")!!.maxStock); assertTrue(dao.getProductByBarcode("111111")!!.isFavorite)
+        r.apply(r.preview("barcode,name,price,max_stock,pinned\n111111,Sugar,190,0,no\n"))
+        assertEquals(0, dao.getProductByBarcode("111111")!!.maxStock); assertFalse(dao.getProductByBarcode("111111")!!.isFavorite)
+        val line = r.exportLines().single(); assertEquals(0, line.maxStock)
+    }
 }

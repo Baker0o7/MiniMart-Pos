@@ -5,6 +5,11 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Overstock is flagged.** In the product list, an item above its "most to keep in stock" level now shows an amber "over max by N" instead of a green "in stock", so money tied up in too much stock is easy to spot.
+- **Max stock and pinned items in the product CSV.** The product export and import files have two new columns, `max_stock` and `pinned`. Old files without them still import; when a column is missing or a cell is empty, the product's own value is left alone.
+
 ## [1.44.0] - 2026-12-07
 
 

@@ -63,4 +63,20 @@ class ProductCsvTest {
         val r = ProductCsv.parse(ProductCsv.template())
         assertTrue(r.problems.isEmpty()); assertEquals(2, r.products.size)
     }
+
+    @Test fun maxStockAndPinnedAreReadAndWritten() {
+        val r = ProductCsv.parse("barcode,name,price,low_stock,max_stock,pinned\n111111,A,10,5,50,yes\n222222,B,10,5,,no\n333333,C,10,5,5,\n444444,D,10,5,abc,\n555555,E,10,5,20,maybe\n")
+        assertEquals(listOf("A", "B"), r.products.map { it.name })
+        assertEquals(50, r.products[0].maxStock); assertEquals(true, r.products[0].pinned)
+        assertNull(r.products[1].maxStock); assertEquals(false, r.products[1].pinned)
+        assertEquals(3, r.problems.size)                       // max not above low, not a number, bad pinned
+        val out = ProductCsv.export(listOf(ProductLine("123456", "Soda", 50.0, 35.0, 12.0, "Drinks", "pcs", 6, "", 0, 0L, false, 40, true)))
+        assertTrue(out.lines().first().endsWith("max_stock,pinned"))
+        assertTrue(out.contains(",40,yes"))
+    }
+
+    @Test fun oldFilesWithoutTheNewColumnsStillWork() {
+        val r = ProductCsv.parse(head + "111111,Good,10,5,3,,,,,,,\r\n")
+        assertNull(r.products.single().maxStock); assertNull(r.products.single().pinned)
+    }
 }

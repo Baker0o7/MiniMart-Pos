@@ -8,7 +8,9 @@ import java.util.Locale
 data class ImportedProduct(
     val row: Int, val barcode: String, val name: String, val price: Double, val cost: Double, val stock: Double,
     val category: String, val unit: String, val lowStock: Int, val supplier: String, val reorderQty: Int,
-    val expiry: Long, val weighed: Boolean
+    val expiry: Long, val weighed: Boolean,
+    /** Null when the file has no such column or the cell is blank: an update then leaves the product's own value alone. */
+    val maxStock: Int? = null, val pinned: Boolean? = null
 )
 
 data class RowProblem(val row: Int, val message: String)
@@ -18,7 +20,8 @@ data class CsvParse(val products: List<ImportedProduct>, val problems: List<RowP
 /** A product as it goes out in the export. */
 data class ProductLine(
     val barcode: String, val name: String, val price: Double, val cost: Double, val stock: Double, val category: String,
-    val unit: String, val lowStock: Int, val supplier: String, val reorderQty: Int, val expiry: Long, val weighed: Boolean
+    val unit: String, val lowStock: Int, val supplier: String, val reorderQty: Int, val expiry: Long, val weighed: Boolean,
+    val maxStock: Int = 0, val pinned: Boolean = false
 )
 
 /**
@@ -31,7 +34,7 @@ object ProductCsv {
     const val MAX_CHARS = 2_000_000
     private const val MAX_MONEY = 10_000_000.0
     private const val MAX_STOCK = 10_000_000.0
-    val HEADER = listOf("barcode", "name", "price", "cost", "stock", "category", "unit", "low_stock", "supplier", "reorder_qty", "expiry", "weighed")
+    val HEADER = listOf("barcode", "name", "price", "cost", "stock", "category", "unit", "low_stock", "supplier", "reorder_qty", "expiry", "weighed", "max_stock", "pinned")
 
     private val ALIASES = mapOf(
         "barcode" to "barcode", "code" to "barcode", "name" to "name", "productname" to "name", "item" to "name",
@@ -39,7 +42,8 @@ object ProductCsv {
         "stock" to "stock", "quantity" to "stock", "qty" to "stock", "category" to "category", "unit" to "unit",
         "lowstock" to "lowstock", "lowstockthreshold" to "lowstock", "reorderlevel" to "lowstock",
         "supplier" to "supplier", "suppliername" to "supplier", "reorderqty" to "reorderqty", "reorderquantity" to "reorderqty",
-        "expiry" to "expiry", "expirydate" to "expiry", "weighed" to "weighed", "isweighed" to "weighed"
+        "expiry" to "expiry", "expirydate" to "expiry", "weighed" to "weighed", "isweighed" to "weighed",
+        "maxstock" to "maxstock", "maximumstock" to "maxstock", "pinned" to "pinned", "favourite" to "pinned", "favorite" to "pinned"
     )
 
     /** RFC 4180 style: quoted cells may hold commas, quotes ("") and line breaks. A leading byte-order mark is ignored. */
@@ -122,9 +126,18 @@ object ProductCsv {
             val expiry = if (expiryRaw.isEmpty()) 0L else try {
                 LocalDate.parse(expiryRaw).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             } catch (e: Exception) { problems += problem(line, "\"$name\": expiry must look like 2026-12-31.", "\"$name\": يجب أن يكون تاريخ الانتهاء بصيغة 2026-12-31."); return@forEachIndexed }
+            val maxRaw = get("maxstock")
+            val max = if (maxRaw.isEmpty()) null else number(maxRaw)
+            if (max != null && (max < 0.0 || max > MAX_STOCK || max != Math.rint(max) || !StockLimits.valid(low.toInt(), max.toInt()))) {
+                problems += problem(line, "\"$name\": the most to keep in stock must be a whole number above the low stock level, or empty for no limit.", "\"$name\": يجب أن يكون أقصى مخزون عددًا صحيحًا أعلى من حد المخزون المنخفض، أو فارغًا بلا حد."); return@forEachIndexed
+            }
+            if (maxRaw.isNotEmpty() && max == null) { problems += problem(line, "\"$name\": the most to keep in stock must be a whole number.", "\"$name\": يجب أن يكون أقصى مخزون عددًا صحيحًا."); return@forEachIndexed }
+            val pinRaw = get("pinned").lowercase()
+            val pinned = when (pinRaw) { "" -> null; in setOf("yes", "y", "true", "1") -> true; in setOf("no", "n", "false", "0") -> false
+                else -> { problems += problem(line, "\"$name\": pinned must be yes or no.", "\"$name\": يجب أن تكون القيمة نعم أو لا."); return@forEachIndexed } }
             products += ImportedProduct(
                 line, barcode, name, price, cost, stock, get("category").ifBlank { "General" }.take(40), get("unit").ifBlank { if (weighed) "kg" else "pcs" }.take(12),
-                low.toInt(), get("supplier").take(60), reorder.toInt(), expiry, weighed
+                low.toInt(), get("supplier").take(60), reorder.toInt(), expiry, weighed, max?.toInt(), pinned
             )
         }
         return CsvParse(products, problems, data.size)
@@ -140,7 +153,7 @@ object ProductCsv {
         for (p in products) row(
             p.barcode, p.name, money(p.price), money(p.cost), qty(p.stock), p.category, p.unit, p.lowStock.toString(), p.supplier,
             p.reorderQty.toString(), if (p.expiry > 0) java.time.Instant.ofEpochMilli(p.expiry).atZone(ZoneId.systemDefault()).toLocalDate().toString() else "",
-            if (p.weighed) "yes" else "no"
+            if (p.weighed) "yes" else "no", p.maxStock.toString(), if (p.pinned) "yes" else "no"
         )
     }
 

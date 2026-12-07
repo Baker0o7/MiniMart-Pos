@@ -39,6 +39,7 @@ class ProductImportRepository @Inject constructor(private val db: AppDatabase, p
                 name = p.name, costPrice = p.cost, category = p.category, unit = p.unit, lowStockThreshold = p.lowStock,
                 supplierName = p.supplier.ifBlank { old.supplierName }, reorderQuantity = p.reorderQty,
                 expiryDate = if (p.expiry > 0) p.expiry else old.expiryDate,
+                maxStock = p.maxStock ?: old.maxStock, isFavorite = p.pinned ?: old.isFavorite,
                 price = if (old.isWeighed) old.price else p.price, pricePerKg = if (old.isWeighed) p.price else old.pricePerKg,
                 updatedAt = now
             ))
@@ -52,7 +53,8 @@ class ProductImportRepository @Inject constructor(private val db: AppDatabase, p
                 barcode = barcode, name = p.name, price = p.price, costPrice = p.cost,
                 stock = p.stock.toInt(), stockKg = if (p.weighed) p.stock else 0.0, isWeighed = p.weighed, pricePerKg = if (p.weighed) p.price else 0.0,
                 lowStockThreshold = p.lowStock, category = p.category, unit = p.unit, supplierName = p.supplier,
-                reorderQuantity = p.reorderQty, expiryDate = p.expiry, createdAt = now, updatedAt = now
+                reorderQuantity = p.reorderQty, expiryDate = p.expiry, maxStock = p.maxStock ?: 0, isFavorite = p.pinned ?: false,
+                createdAt = now, updatedAt = now
             ))
             if (p.stock > 0.0) batches.recordManualChange(id, p.stock, p.cost, "Imported")
             created++
@@ -63,6 +65,6 @@ class ProductImportRepository @Inject constructor(private val db: AppDatabase, p
     /** Every active product as CSV lines, in name order. */
     suspend fun exportLines(): List<ProductLine> = db.productDao().getAllIncludingInactive().filter { it.isActive }.sortedBy { it.name.lowercase() }.map {
         ProductLine(it.barcode, it.name, if (it.isWeighed) it.pricePerKg else it.price, it.costPrice, if (it.isWeighed) it.stockKg else it.stock.toDouble(),
-            it.category, it.unit, it.lowStockThreshold, it.supplierName, it.reorderQuantity, it.expiryDate, it.isWeighed)
+            it.category, it.unit, it.lowStockThreshold, it.supplierName, it.reorderQuantity, it.expiryDate, it.isWeighed, it.maxStock, it.isFavorite)
     }
 }
