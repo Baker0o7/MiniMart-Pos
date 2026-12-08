@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.46.0] - 2026-12-08
 
 - **More compact Home buttons.** The quick-action buttons on Home are now about a third shorter, with a smaller icon and less padding, so more of them fit on the screen without scrolling. A long name still wraps to two lines instead of being cut off. If you chose 1 or 2 buttons per row in Edit, those larger buttons are unchanged.
 
