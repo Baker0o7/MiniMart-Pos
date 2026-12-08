@@ -106,7 +106,15 @@ fun MiniMartTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colorScheme, typography = AppTypography, shapes = AppShapes, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = AppTypography, shapes = AppShapes) {
+        // Tabular figures: every digit is the same width, so prices, totals and counts line up in columns and
+        // do not jiggle as numbers change. Letters are unaffected.
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current
+                .merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")),
+            content = content
+        )
+    }
 }
 
 private val baseType = Typography()

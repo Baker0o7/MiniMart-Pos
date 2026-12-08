@@ -501,8 +501,13 @@ fun ScannerCartScreen(
                     Row(modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tr(com.minimart.pos.R.string.total_caps), color = DT.SubText, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                            val units = state.items.sumOf { if (it.product.isWeighed && it.weightKg > 0) 1 else it.quantity }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(tr(com.minimart.pos.R.string.total_caps), color = DT.SubText, fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                                if (units > 0) Text("  •  " + Lang.t(if (units == 1) "1 item" else "$units items", if (units == 1) "صنف واحد" else "$units أصناف"),
+                                    color = DT.SubText, fontSize = 11.sp)
+                            }
                             Text("$currency ${String.format(java.util.Locale.US, "%,.2f", state.total)}",
                                 color = DT.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
                         }
@@ -659,7 +664,7 @@ private fun CartItemCard(
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(8.dp))
                     Text("$currency ${String.format(java.util.Locale.US, "%,.2f", item.lineTotal)}",
-                        color = DT.Teal, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        color = DT.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
                 // Unit price line
                 Text(if (byWeight)
