@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.47.0] - 2026-12-08
 
 - **Numbers line up.** Prices, totals and counts now use equal-width digits across the whole app, so amounts sit neatly in columns and do not shift sideways as they change.
 - **Sale screen.** The total now shows how many items are in the sale next to the word TOTAL, and each line's price is in the main text colour so the teal is kept for things you can tap.
