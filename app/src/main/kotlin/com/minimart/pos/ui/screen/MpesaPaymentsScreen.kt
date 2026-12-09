@@ -8,6 +8,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import com.minimart.pos.ui.viewmodel.StatementCheckUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,6 +75,22 @@ fun MpesaPaymentsScreen(
     var refundFor by remember { mutableStateOf<com.minimart.pos.util.RefundCandidate?>(null) }
     val payoutError by vm.payoutError.collectAsStateWithLifecycle()
     var showPayout by remember { mutableStateOf(false) }
+    val statement by vm.statement.collectAsStateWithLifecycle()
+    val statementPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.checkStatement(
+            try {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(8192); var total = 0
+                    while (true) {
+                        val n = input.read(buf); if (n < 0) break
+                        total += n; if (total > 5_000_000) return@use null      // a statement is far smaller than this
+                        out.write(buf, 0, n)
+                    }
+                    String(out.toByteArray(), Charsets.UTF_8)
+                }
+            } catch (e: Exception) { null }
+        )
+    }
     refundFor?.let { r -> RefundDialog(r, currency, { refundFor = null }) { note -> vm.markRefundSent(r.saleId, note, userName); refundFor = null } }
     if (showPayout) PayoutDialog(payoutError, { showPayout = false }) { g, f, n -> vm.recordPayout(g, f, n, userName) { showPayout = false } }
 
@@ -200,6 +217,7 @@ fun MpesaPaymentsScreen(
                     item { ReconciliationCard(recon, currency, period.label) }
                     if (refundList.isNotEmpty()) item { RefundCard(refundList, currency, canManage) { refundFor = it } }
                     item { PayoutCard(payouts, currency, period.label, canManage) { vm.clearPayoutError(); showPayout = true } }
+                    if (canManage) item { StatementCard(statement, currency, { statementPicker.launch("*/*") }, { vm.clearStatement() }) }
                     if (payments.isEmpty()) {
                         item {
                             Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -410,6 +428,48 @@ private fun PayoutCard(s: com.minimart.pos.util.SettlementSummary?, currency: St
         ReconNote(Lang.t("Compare \"still waiting\" with your M-Pesa till or paybill balance. A difference means a payout or a sale is missing.",
             "قارن \"ما زال لدى سفاري كوم\" برصيد حسابك في إم-بيسا. الفرق يعني أن تحويلاً أو عملية بيع مفقودة."))
         if (canManage) TextButton(onClick = onRecord) { Text(Lang.t("Record a payout", "تسجيل تحويل"), color = DT.Teal) }
+    }
+}
+
+/**
+ * Checks the payments this phone recorded against the statement downloaded from Safaricom. A payment the app believes
+ * but Safaricom never reported is the one to worry about: an SMS can be faked, the statement cannot.
+ */
+@Composable
+private fun StatementCard(ui: StatementCheckUi?, currency: String, onPick: () -> Unit, onClear: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(Lang.t("Check against the Safaricom statement", "مطابقة كشف حساب سفاري كوم"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (ui == null) ReconNote(Lang.t("Download your statement from M-Pesa (CSV), pick the file here, and every payment is matched by its code. Nothing leaves this phone.",
+            "نزّل كشف حسابك من إم-بيسا (CSV) واختر الملف هنا، وستُطابَق كل دفعة برمزها. لا يغادر شيء هذا الهاتف."))
+        ui?.error?.let { Text(it, color = DT.Red, fontSize = 12.sp) }
+        ui?.comparison?.let { c ->
+            ReconLine(Lang.t("Matched", "مطابق"), "${c.matched} · ${cents(currency, c.matchedCents)}")
+            if (c.clean) Text(Lang.t("Every payment on the statement is in the app, and nothing extra is in the app.", "كل دفعة في الكشف موجودة في التطبيق، ولا يوجد زائد في التطبيق."), color = DT.Green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (c.notOnStatement.isNotEmpty()) {
+                Text(Lang.t("In the app but NOT on the statement (${c.notOnStatement.size})", "في التطبيق وليس في الكشف (${c.notOnStatement.size})"), color = DT.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                c.notOnStatement.take(8).forEach { ReconLine(it.code, cents(currency, it.cents)) }
+                ReconNote(Lang.t("Safaricom never reported these. Do not hand over goods for them until you have seen the money.", "لم تبلّغ سفاري كوم عن هذه. لا تسلّم بضاعة مقابلها قبل رؤية المال."))
+            }
+            if (c.amountDiffers.isNotEmpty()) {
+                Text(Lang.t("Different amount (${c.amountDiffers.size})", "مبلغ مختلف (${c.amountDiffers.size})"), color = DT.Amber, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                c.amountDiffers.take(8).forEach { (st, app) -> ReconLine(st.code, Lang.t("statement ${cents(currency, st.paidInCents)}, app ${cents(currency, app.cents)}", "الكشف ${cents(currency, st.paidInCents)}، التطبيق ${cents(currency, app.cents)}")) }
+            }
+            if (c.missingFromApp.isNotEmpty()) {
+                Text(Lang.t("On the statement but not in the app (${c.missingFromApp.size})", "في الكشف وليس في التطبيق (${c.missingFromApp.size})"), color = DT.Amber, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                c.missingFromApp.take(8).forEach { ReconLine(it.code, cents(currency, it.paidInCents)) }
+                ReconNote(Lang.t("Money you received that this phone never saw (an SMS that did not arrive, or a payment to another phone).", "أموال استلمتها ولم يرها هذا الهاتف (رسالة لم تصل، أو دفعة إلى هاتف آخر)."))
+            }
+            if (!c.coverageKnown) ReconNote(Lang.t("The statement has no readable dates, so payments only the app has could not be checked.", "كشف الحساب بلا تواريخ مقروءة، لذا لم يمكن فحص الدفعات الموجودة في التطبيق فقط."))
+        }
+        if ((ui?.skipped ?: 0) > 0) ReconNote(Lang.t("${ui?.skipped} lines were skipped (failed payments or unreadable rows).", "تم تخطي ${ui?.skipped} سطر (دفعات فاشلة أو صفوف غير مقروءة)."))
+        Row {
+            TextButton(onClick = onPick, modifier = Modifier.heightIn(min = 48.dp)) { Text(Lang.t("Pick the statement file", "اختر ملف الكشف"), color = DT.Teal) }
+            if (ui != null) TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text(Lang.t("Clear", "مسح"), color = DT.SubText) }
+        }
     }
 }
 

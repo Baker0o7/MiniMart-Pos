@@ -5,6 +5,13 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Close the month.** On Accounts, Checks tab, the owner can close each finished month, oldest first. A closed month is locked for good: nothing new can be booked into it, and it cannot be reopened. A record that turns up late (an October bill found in November) is booked on the first open day, with its real date written in the note, so the figures you already gave your accountant never change. Closing is refused while the books disagree with your stock, customer or supplier records.
+- **Reverse an entry.** The owner can reverse an expense or an M-Pesa payout entry from the Journal, with a reason. The original stays exactly as it was and a new entry with debits and credits swapped is added today. Entries that come from a sale, delivery, payment or loss are corrected where they were made (refund, void, adjust) and the books follow.
+- **Excel workbook for your accountant.** A new button on Accounts shares one Excel file with a summary, trial balance, income statement, balance sheet, the full journal for the period (reversals marked) and the list of closed months. Amounts are real numbers, not text, so the accountant can add them up straight away. Text from your records can never run as a formula.
+- **Check M-Pesa against the Safaricom statement.** On the M-Pesa screen, pick the statement CSV you downloaded from Safaricom and every payment is matched by its code. You see what matched, payments the app has that Safaricom never reported (the ones an SMS could have faked), payments with a different amount, and money on the statement that this phone never saw. Nothing leaves the phone.
+
 ## [1.47.0] - 2026-12-08
 
 - **Numbers line up.** Prices, totals and counts now use equal-width digits across the whole app, so amounts sit neatly in columns and do not shift sideways as they change.

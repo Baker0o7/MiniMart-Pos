@@ -28,6 +28,9 @@ sealed interface MpesaCheck {
     data class NotFound(val code: String) : MpesaCheck
 }
 
+/** The outcome of checking a Safaricom statement file against the payments this phone recorded. */
+data class StatementCheckUi(val comparison: com.minimart.pos.util.StatementComparison?, val skipped: Int = 0, val error: String? = null)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MpesaPaymentsViewModel @Inject constructor(
@@ -104,6 +107,27 @@ class MpesaPaymentsViewModel @Inject constructor(
         .flatMapLatest { settlements.since(startOf(it)) }
         .mapLatest { rows -> runCatching { settlements.summary(rows) }.getOrNull() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3000), null)
+
+    private val _statement = MutableStateFlow<StatementCheckUi?>(null)
+    val statement: StateFlow<StatementCheckUi?> = _statement.asStateFlow()
+    fun clearStatement() { _statement.value = null }
+
+    /** [text] is the statement file, or null when it could not be read (too big, or not a text file). */
+    fun checkStatement(text: String?) {
+        viewModelScope.launch {
+            if (text == null) { _statement.value = StatementCheckUi(null, 0, com.minimart.pos.util.Lang.t("That file could not be read. Download the statement from M-Pesa as a CSV and try again.", "تعذر قراءة الملف. نزّل كشف الحساب من إم-بيسا بصيغة CSV وحاول مجددًا.")); return@launch }
+            val parsed = com.minimart.pos.util.MpesaStatementCheck.parse(text)
+            if (parsed.error != null) { _statement.value = StatementCheckUi(null, parsed.skipped, parsed.error); return@launch }
+            val dated = parsed.rows.filter { it.at > 0 }
+            val day = 24L * 60 * 60 * 1000
+            val from = if (dated.isEmpty()) 0L else dated.minOf { it.at } - 2 * day
+            val to = if (dated.isEmpty()) Long.MAX_VALUE else dated.maxOf { it.at } + 2 * day
+            val recorded = repo.between(from, to).map {
+                com.minimart.pos.util.RecordedPayment(it.code, com.minimart.pos.util.Money.fromDouble(it.amount).cents, it.receivedAt, it.source == "SAFARICOM")
+            }
+            _statement.value = StatementCheckUi(com.minimart.pos.util.MpesaStatementCheck.compare(parsed.rows, recorded), parsed.skipped)
+        }
+    }
 
     private val _payoutError = MutableStateFlow<String?>(null)
     val payoutError: StateFlow<String?> = _payoutError.asStateFlow()

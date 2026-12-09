@@ -34,6 +34,20 @@ interface JournalDao {
     @Query("SELECT COUNT(*) FROM journal_entries")
     suspend fun count(): Int
 
+    @Query("SELECT COALESCE(MIN(at), 0) FROM journal_entries")
+    suspend fun firstEntryAt(): Long
+
+    @Query("SELECT * FROM journal_entries WHERE id = :id")
+    suspend fun entryById(id: Long): JournalEntry?
+
+    /** How many entries undo [id]. More than zero means it has been reversed. */
+    @Query("SELECT COUNT(*) FROM journal_entries WHERE reversesId = :id")
+    suspend fun reversalsOf(id: Long): Int
+
+    /** The ids among [ids] that some other entry reverses. */
+    @Query("SELECT reversesId FROM journal_entries WHERE reversesId IN (:ids)")
+    suspend fun reversedAmong(ids: List<Long>): List<Long>
+
     // ── What still needs posting: source records with no journal entry yet ────────────────────────────────────
     @Query("""
         SELECT s.id AS id, s.receiptNumber AS receipt, s.createdAt AS at, s.statusChangedAt AS changedAt, s.status AS status,

@@ -3,13 +3,21 @@ package com.minimart.pos.data.repository
 import androidx.room.withTransaction
 import com.minimart.pos.data.dao.SaleSourceRow
 import com.minimart.pos.data.db.AppDatabase
+import com.minimart.pos.data.entity.ClosedPeriod
 import com.minimart.pos.data.entity.JournalEntry
 import com.minimart.pos.data.entity.JournalLineRow
 import com.minimart.pos.util.*
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** One posted entry with its lines, for the journal screen and export. */
-data class JournalView(val entry: JournalEntry, val lines: List<PostingLine>)
+data class JournalView(val entry: JournalEntry, val lines: List<PostingLine>, val reversed: Boolean = false)
+
+/** What happened when the owner asked to close a month or reverse an entry. [message] is shown as written. */
+sealed class LedgerAction {
+    data class Done(val message: String) : LedgerAction()
+    data class Refused(val message: String) : LedgerAction()
+}
 
 /**
  * Posts the shop's records into the double-entry ledger and reads it back.
@@ -24,8 +32,13 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
 
     private fun facts(r: SaleSourceRow) = SaleFacts(r.id, r.receipt, r.at, r.totalCents, r.taxCents, r.discountCents, r.cashCents, r.method, r.costCents)
 
-    private suspend fun save(d: JournalDraft, reverses: Long = 0L) {
-        check(d.isBalanced) { "Entry ${d.sourceType}#${d.sourceId} does not balance" }
+    /** The first moment still open for posting: nothing is ever booked into a closed month. */
+    private suspend fun openFrom(zone: ZoneId): Long = PeriodClose.openFrom(db.closedPeriodDao().months(), zone)
+
+    private suspend fun save(d0: JournalDraft, reverses: Long = 0L, openFrom: Long = 0L, zone: ZoneId = ZoneId.systemDefault()) {
+        check(d0.isBalanced) { "Entry ${d0.sourceType}#${d0.sourceId} does not balance" }
+        // A record dated inside a closed month is booked on the first open day, with its real date in the memo.
+        val d = if (d0.at < openFrom) d0.copy(at = PeriodClose.bookedAt(d0.at, openFrom), memo = PeriodClose.lateMemo(d0.memo, d0.at, zone)) else d0
         val id = dao.insertEntry(JournalEntry(at = d.at, sourceType = d.sourceType, sourceId = d.sourceId, memo = d.memo, reversesId = reverses))
         dao.insertLines(d.lines.map { JournalLineRow(entryId = id, account = it.account, debit = it.debit, credit = it.credit) })
     }
@@ -33,7 +46,9 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
     /** Posts everything not yet posted. Returns how many entries were added. */
     suspend fun post(): Int = db.withTransaction {
         var n = 0
-        suspend fun add(d: JournalDraft?, reverses: Long = 0L) { if (d != null) { save(d, reverses); n++ } }
+        val zone = ZoneId.systemDefault()
+        val open = openFrom(zone)
+        suspend fun add(d: JournalDraft?, reverses: Long = 0L) { if (d != null) { save(d, reverses, open, zone); n++ } }
 
         for (r in dao.unpostedBatches()) add(JournalBuilder.stockIn(r.id, r.at, "Stock in: ${r.product}${if (r.source.isBlank()) "" else " (${r.source})"}", r.cents, r.source.startsWith("PO #")))
         for (r in dao.unpostedSales()) add(JournalBuilder.sale(facts(r)))
@@ -60,7 +75,41 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
         val entries = dao.entries(start, end, limit)
         if (entries.isEmpty()) return emptyList()
         val lines = dao.linesFor(entries.map { it.id }).groupBy { it.entryId }
-        return entries.map { e -> JournalView(e, (lines[e.id] ?: emptyList()).map { PostingLine(it.account, it.debit, it.credit) }) }
+        val reversed = dao.reversedAmong(entries.map { it.id }).toSet()
+        return entries.map { e -> JournalView(e, (lines[e.id] ?: emptyList()).map { PostingLine(it.account, it.debit, it.credit) }, e.id in reversed) }
+    }
+
+    suspend fun closedMonths(): List<ClosedPeriod> = db.closedPeriodDao().all()
+
+    /** The month that may be closed next, or null when there is nothing to close yet. */
+    suspend fun nextToClose(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String? =
+        PeriodClose.nextToClose(db.closedPeriodDao().months(), dao.firstEntryAt(), now, zone)
+
+    /**
+     * Closes the next month: posts everything first, refuses while the ledger disagrees with the stock, customer or supplier
+     * records (a month should not be locked on figures that do not hold together), then records the month as closed for good.
+     */
+    suspend fun closeNextMonth(by: String, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): LedgerAction {
+        post()
+        val month = nextToClose(now, zone) ?: return LedgerAction.Refused("There is no finished month left to close.")
+        val bad = checks().filter { !it.matches }
+        if (bad.isNotEmpty()) return LedgerAction.Refused("The books do not agree with your records yet (${bad.joinToString { it.title }}). Open the Checks tab, fix the difference, then close the month.")
+        val start = PeriodClose.startOf(month, zone); val end = PeriodClose.endOf(month, zone)
+        val tb = trialBalance(start, end)
+        val row = ClosedPeriod(month = month, closedAt = now, closedBy = by, netProfitCents = TrialBalance.profit(tb), debitsCents = tb.sumOf { it.debit })
+        return try {
+            db.closedPeriodDao().insert(row)
+            LedgerAction.Done("$month is closed. Nothing new can be booked into it.")
+        } catch (e: android.database.sqlite.SQLiteConstraintException) { LedgerAction.Refused("That month is already closed.") }
+    }
+
+    /** Reverses one posted entry, dated now, with the reason in its memo. The original is never touched. */
+    suspend fun reverseEntry(entryId: Long, reason: String, now: Long = System.currentTimeMillis()): LedgerAction = db.withTransaction {
+        val entry = dao.entryById(entryId) ?: return@withTransaction LedgerAction.Refused("That entry no longer exists.")
+        ManualReversal.refusal(entry.sourceType, entry.reversesId, dao.reversalsOf(entryId) > 0, reason)?.let { return@withTransaction LedgerAction.Refused(it) }
+        val lines = dao.linesFor(listOf(entryId)).map { PostingLine(it.account, it.debit, it.credit) }
+        save(ManualReversal.draft(entryId, entry.memo, lines, now, reason), reverses = entryId, openFrom = openFrom(ZoneId.systemDefault()))
+        LedgerAction.Done("Entry #$entryId reversed. Enter the corrected record in the app and it will be posted as a new entry.")
     }
 
     /** The ledger compared with the stock batches, customer accounts and supplier balances. */

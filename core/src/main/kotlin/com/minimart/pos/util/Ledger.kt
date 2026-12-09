@@ -84,6 +84,7 @@ object JournalBuilder {
     const val SALE = "SALE"; const val SALE_REVERSAL = "SALE_REVERSAL"; const val EXPENSE = "EXPENSE"; const val STOCK_IN = "STOCK_IN"
     const val SUPPLIER_PAYMENT = "SUPPLIER_PAYMENT"; const val CUSTOMER_PAYMENT = "CUSTOMER_PAYMENT"; const val STOCK_LOSS = "STOCK_LOSS"
     const val ACCOUNT_ADJUSTMENT = "ACCOUNT_ADJUSTMENT"; const val MPESA_SETTLEMENT = "MPESA_SETTLEMENT"
+    const val MANUAL_REVERSAL = "MANUAL_REVERSAL"
 
     private fun d(a: String, c: Long) = if (c > 0) PostingLine(a, debit = c) else null
     private fun k(a: String, c: Long) = if (c > 0) PostingLine(a, credit = c) else null

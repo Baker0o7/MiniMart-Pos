@@ -441,7 +441,7 @@ fun MiniMartNavGraph(
                     AccessGuard(hasAccess = RoleManager.canAddProducts(authState.currentUser?.role), onBack = guardBack) { ProductImportScreen(onBack = { navController.popBackStack() }, userName = authState.currentUser?.displayName ?: "") }
                 }
                 composable(Routes.ACCOUNTS) {
-                    AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { AccountingScreen(onBack = { navController.popBackStack() }) }
+                    AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { AccountingScreen(onBack = { navController.popBackStack() }, userName = authState.currentUser?.displayName ?: authState.currentUser?.username ?: "", isOwner = RoleManager.canManageUsers(authState.currentUser?.role)) }
                 }
                 composable(Routes.CASH_FLOW) {
                     AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { CashFlowScreen(onBack = { navController.popBackStack() }) }

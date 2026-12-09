@@ -61,10 +61,18 @@ object AccountingFiles {
         AcctExpense(it.createdAt, it.category.name, it.title, Money.fromDouble(it.amount), it.receiptRef, it.supplierName)
     }
 
-    fun share(context: Context, files: List<File>, subject: String) {
+    /** One Excel workbook in the shared exports folder; [name] is made file-safe. */
+    fun writeXlsx(context: Context, name: String, bytes: ByteArray, now: Long = System.currentTimeMillis()): File {
+        val dir = File(context.filesDir, "archives/exports").apply { mkdirs() }
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(now))
+        val safe = name.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "_").trim('_').take(40).ifEmpty { "file" }
+        return File(dir, "${safe}_$stamp.xlsx").also { it.writeBytes(bytes) }
+    }
+
+    fun share(context: Context, files: List<File>, subject: String, mime: String = "text/csv") {
         val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) })
         val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "text/csv"; putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            type = mime; putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             putExtra(Intent.EXTRA_SUBJECT, subject); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, Lang.t("Send to your accountant", "إرسال إلى المحاسب")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

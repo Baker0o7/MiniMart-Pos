@@ -2,7 +2,9 @@ package com.minimart.pos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.minimart.pos.data.entity.ClosedPeriod
 import com.minimart.pos.data.repository.JournalView
+import com.minimart.pos.data.repository.LedgerAction
 import com.minimart.pos.data.repository.LedgerRepository
 import com.minimart.pos.data.repository.SettingsRepository
 import com.minimart.pos.util.*
@@ -24,7 +26,8 @@ data class AccountingState(
     val loading: Boolean = true, val currency: String = "KES", val period: CashierPeriod = CashierPeriod.MONTH,
     val accounts: List<AccountBalance> = emptyList(), val journal: List<JournalView> = emptyList(),
     val checks: List<LedgerCheck> = emptyList(), val posted: Int = 0, val error: String? = null,
-    val income: IncomeStatement? = null, val sheet: BalanceSheet? = null
+    val income: IncomeStatement? = null, val sheet: BalanceSheet? = null,
+    val closed: List<ClosedPeriod> = emptyList(), val nextClose: String? = null, val message: String? = null
 )
 
 /** Posts anything new into the ledger, then reads the trial balance, journal and checks. Nothing here edits an entry. */
@@ -33,6 +36,10 @@ class AccountingViewModel @Inject constructor(
     private val ledger: LedgerRepository,
     private val settings: SettingsRepository
 ) : ViewModel() {
+    private var actor = ""
+    fun setActor(name: String) { actor = name }
+    fun clearMessage() { _state.value = _state.value.copy(message = null) }
+
     private val _state = MutableStateFlow(AccountingState())
     val state: StateFlow<AccountingState> = _state.asStateFlow()
 
@@ -62,10 +69,51 @@ class AccountingViewModel @Inject constructor(
                 val periodBooks = _state.value.accounts
                 _state.value = _state.value.copy(
                     income = FinancialStatements.income(periodBooks),
-                    sheet = FinancialStatements.balanceSheet(ledger.trialBalance(0L, e))
+                    sheet = FinancialStatements.balanceSheet(ledger.trialBalance(0L, e)),
+                    closed = ledger.closedMonths(), nextClose = ledger.nextToClose()
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(loading = false, error = ErrorAdvice.explain(e, Lang.t("opening the accounts", "فتح الحسابات")))
+            }
+        }
+    }
+
+    /** Closes the next finished month (owner only: the screen hides the button for others, and the note says who closed it). */
+    fun closeMonth() {
+        viewModelScope.launch {
+            val r = try { ledger.closeNextMonth(actor.ifBlank { "owner" }) } catch (e: Exception) { LedgerAction.Refused(ErrorAdvice.explain(e, Lang.t("closing the month", "إقفال الشهر"))) }
+            _state.value = _state.value.copy(message = when (r) { is LedgerAction.Done -> r.message; is LedgerAction.Refused -> r.message })
+            load(_state.value.period)
+        }
+    }
+
+    fun reverse(entryId: Long, reason: String) {
+        viewModelScope.launch {
+            val r = try { ledger.reverseEntry(entryId, reason) } catch (e: Exception) { LedgerAction.Refused(ErrorAdvice.explain(e, Lang.t("reversing the entry", "عكس القيد"))) }
+            _state.value = _state.value.copy(message = when (r) { is LedgerAction.Done -> r.message; is LedgerAction.Refused -> r.message })
+            load(_state.value.period)
+        }
+    }
+
+    /** One Excel workbook for the accountant: summary, trial balance, statements, the whole journal for the period and the closed months. */
+    fun exportWorkbook(context: android.content.Context, onReady: (File) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val s = _state.value
+                val income = s.income ?: return@launch
+                val sheet = s.sheet ?: return@launch
+                val (from, to) = range(s.period)
+                val day = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                val lines = ledger.journal(from, to, 100_000).flatMap { j ->
+                    val note = when { j.entry.reversesId > 0 -> "Reversal"; j.reversed -> "Reversed"; else -> "" }
+                    j.lines.map { WorkbookJournalLine(j.entry.id, day.format(Date(j.entry.at)), j.entry.sourceType, j.entry.memo, Accounts.name(it.account), it.debit, it.credit, note) }
+                }
+                val closes = ledger.closedMonths().sortedBy { it.month }.map { WorkbookClose(it.month, day.format(Date(it.closedAt)), it.closedBy, it.netProfitCents) }
+                val label = when (s.period) { CashierPeriod.TODAY -> "Today"; CashierPeriod.YESTERDAY -> "Yesterday"; CashierPeriod.WEEK -> "Last 7 days"; CashierPeriod.MONTH -> "Last 30 days" }
+                val bytes = XlsxWriter.build(AccountantWorkbook.sheets(settings.storeName.first(), label, s.currency, s.accounts, income, sheet, lines, closes))
+                onReady(AccountingFiles.writeXlsx(context, "accountant_workbook", bytes))
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(message = ErrorAdvice.explain(e, Lang.t("making the Excel file", "إنشاء ملف Excel")))
             }
         }
     }
