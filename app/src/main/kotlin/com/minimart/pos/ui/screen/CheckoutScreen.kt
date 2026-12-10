@@ -848,7 +848,7 @@ private fun CustomerSearchSheet(
                         contactsPermission.launchPermissionRequest()
                     }
                 }) {
-                    Icon(Icons.Default.ImportContacts, null, tint = DT.Teal, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.ImportContacts, Lang.t("Import from contacts", "استيراد من جهات الاتصال"), tint = DT.Teal, modifier = Modifier.size(22.dp))
                 }
                 // Quick add new
                 Box(modifier = Modifier.size(48.dp).clip(CircleShape)
