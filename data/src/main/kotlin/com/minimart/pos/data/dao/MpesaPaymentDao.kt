@@ -44,4 +44,8 @@ interface MpesaPaymentDao {
     /** A Safaricom report outranks an SMS for the same code: take its amount and mark it confirmed. */
     @Query("UPDATE mpesa_payments SET source = 'SAFARICOM', amount = :amount WHERE code = :code COLLATE NOCASE AND source <> 'SAFARICOM'")
     suspend fun confirm(code: String, amount: Double): Int
+
+    /** The owner's statement check found this exact code and amount on Safaricom's own statement, so the SMS is now confirmed. */
+    @Query("UPDATE mpesa_payments SET source = 'SAFARICOM' WHERE code = :code COLLATE NOCASE AND source <> 'SAFARICOM'")
+    suspend fun confirmByStatement(code: String): Int
 }

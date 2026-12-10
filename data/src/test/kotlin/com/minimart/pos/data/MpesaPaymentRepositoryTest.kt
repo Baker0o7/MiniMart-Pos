@@ -35,4 +35,12 @@ class MpesaPaymentRepositoryTest : DbTestBase() {
         assertEquals(70.0, repo.totalSince(1_000).first(), 1e-9)
         assertEquals(1, repo.countSince(1_000).first())
     }
+
+    @Test fun aStatementMatchTurnsAnSmsIntoAConfirmedPayment() = runBlocking {
+        repo.record(pay("C00000001C"))
+        assertEquals(1, repo.confirmByStatement(listOf(" c00000001c ")))
+        assertEquals("SAFARICOM", repo.findByCode("C00000001C")!!.source)
+        assertEquals(100.0, repo.findByCode("C00000001C")!!.amount, 1e-9)   // the amount is never changed by this step
+        assertEquals(0, repo.confirmByStatement(listOf("C00000001C", "NOPE000000")))   // already confirmed, or unknown
+    }
 }

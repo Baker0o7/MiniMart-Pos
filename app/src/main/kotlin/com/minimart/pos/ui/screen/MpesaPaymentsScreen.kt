@@ -217,7 +217,7 @@ fun MpesaPaymentsScreen(
                     item { ReconciliationCard(recon, currency, period.label) }
                     if (refundList.isNotEmpty()) item { RefundCard(refundList, currency, canManage) { refundFor = it } }
                     item { PayoutCard(payouts, currency, period.label, canManage) { vm.clearPayoutError(); showPayout = true } }
-                    if (canManage) item { StatementCard(statement, currency, { statementPicker.launch("*/*") }, { vm.clearStatement() }) }
+                    if (canManage) item { StatementCard(statement, currency, { statementPicker.launch("*/*") }, { vm.clearStatement() }, { vm.confirmMatched(null) }) }
                     if (payments.isEmpty()) {
                         item {
                             Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -436,7 +436,7 @@ private fun PayoutCard(s: com.minimart.pos.util.SettlementSummary?, currency: St
  * but Safaricom never reported is the one to worry about: an SMS can be faked, the statement cannot.
  */
 @Composable
-private fun StatementCard(ui: StatementCheckUi?, currency: String, onPick: () -> Unit, onClear: () -> Unit) {
+private fun StatementCard(ui: StatementCheckUi?, currency: String, onPick: () -> Unit, onClear: () -> Unit, onConfirm: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
             .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp),
@@ -449,6 +449,10 @@ private fun StatementCard(ui: StatementCheckUi?, currency: String, onPick: () ->
         ui?.comparison?.let { c ->
             ReconLine(Lang.t("Matched", "مطابق"), "${c.matched} · ${cents(currency, c.matchedCents)}")
             if (c.clean) Text(Lang.t("Every payment on the statement is in the app, and nothing extra is in the app.", "كل دفعة في الكشف موجودة في التطبيق، ولا يوجد زائد في التطبيق."), color = DT.Green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (c.toConfirm.isNotEmpty()) {
+                ReconNote(Lang.t("${c.toConfirm.size} of these are still only a text message. Safaricom's own statement shows them, so they can be marked as confirmed.", "${c.toConfirm.size} منها ما زالت رسالة نصية فقط. كشف سفاري كوم يُظهرها، فيمكن تأكيدها."))
+                TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) { Text(Lang.t("Mark ${c.toConfirm.size} as confirmed", "تأكيد ${c.toConfirm.size}"), color = DT.Teal, fontWeight = FontWeight.Bold) }
+            }
             if (c.notOnStatement.isNotEmpty()) {
                 Text(Lang.t("In the app but NOT on the statement (${c.notOnStatement.size})", "في التطبيق وليس في الكشف (${c.notOnStatement.size})"), color = DT.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 c.notOnStatement.take(8).forEach { ReconLine(it.code, cents(currency, it.cents)) }

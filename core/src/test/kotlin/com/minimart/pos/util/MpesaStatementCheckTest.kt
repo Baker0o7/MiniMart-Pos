@@ -74,4 +74,10 @@ bad,2026-11-05 10:00:00,Funds received,Completed,50.00,,0
 
 private object StatementCheckFixtures {
     fun parse(text: String) = MpesaStatementCheck.parse(text, ZoneId.of("Africa/Nairobi"))
+
+    @Test fun `only exact matches that are still an sms are offered for confirmation`() {
+        val rows = listOf(StatementRow("AAA11111", 0, "x", 1000), StatementRow("BBB22222", 0, "x", 500), StatementRow("CCC33333", 0, "x", 700))
+        val rec = listOf(RecordedPayment("AAA11111", 1000, 0, false), RecordedPayment("BBB22222", 500, 0, true), RecordedPayment("CCC33333", 999, 0, false))
+        assertEquals(listOf("AAA11111"), MpesaStatementCheck.compare(rows, rec).toConfirm)
+    }
 }

@@ -114,6 +114,7 @@ class MpesaPaymentsViewModel @Inject constructor(
 
     /** [text] is the statement file, or null when it could not be read (too big, or not a text file). */
     fun checkStatement(text: String?) {
+        lastStatementText = text
         viewModelScope.launch {
             if (text == null) { _statement.value = StatementCheckUi(null, 0, com.minimart.pos.util.Lang.t("That file could not be read. Download the statement from M-Pesa as a CSV and try again.", "تعذر قراءة الملف. نزّل كشف الحساب من إم-بيسا بصيغة CSV وحاول مجددًا.")); return@launch }
             val parsed = com.minimart.pos.util.MpesaStatementCheck.parse(text)
@@ -128,6 +129,17 @@ class MpesaPaymentsViewModel @Inject constructor(
             _statement.value = StatementCheckUi(com.minimart.pos.util.MpesaStatementCheck.compare(parsed.rows, recorded), parsed.skipped)
         }
     }
+
+    /** Marks the payments the statement matched exactly as confirmed, then re-checks so the card shows the new state. */
+    fun confirmMatched(text: String?) {
+        val codes = _statement.value?.comparison?.toConfirm.orEmpty()
+        if (codes.isEmpty()) return
+        viewModelScope.launch {
+            repo.confirmByStatement(codes)
+            checkStatement(lastStatementText ?: text)
+        }
+    }
+    private var lastStatementText: String? = null
 
     private val _payoutError = MutableStateFlow<String?>(null)
     val payoutError: StateFlow<String?> = _payoutError.asStateFlow()

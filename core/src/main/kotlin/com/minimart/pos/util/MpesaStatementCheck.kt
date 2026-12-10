@@ -23,7 +23,9 @@ data class StatementComparison(
     val missingFromApp: List<StatementRow>,
     val notOnStatement: List<RecordedPayment>,
     val amountDiffers: List<Pair<StatementRow, RecordedPayment>>,
-    val coverageKnown: Boolean
+    val coverageKnown: Boolean,
+    /** Codes of payments that match the statement exactly but are still only an SMS: safe to mark as confirmed by Safaricom. */
+    val toConfirm: List<String> = emptyList()
 ) {
     val clean: Boolean get() = missingFromApp.isEmpty() && notOnStatement.isEmpty() && amountDiffers.isEmpty()
 }
@@ -99,6 +101,7 @@ object MpesaStatementCheck {
             val to = java.time.Instant.ofEpochMilli(dated.maxOf { it.at }).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
             recorded.filter { it.at in from until to && it.code.uppercase() !in onStatement }
         }
-        return StatementComparison(matched.size, matched.sumOf { it.paidInCents }, missing, notOn, differs, known)
+        val toConfirm = matched.filter { byCode[it.code]?.confirmed == false }.map { it.code }
+        return StatementComparison(matched.size, matched.sumOf { it.paidInCents }, missing, notOn, differs, known, toConfirm)
     }
 }

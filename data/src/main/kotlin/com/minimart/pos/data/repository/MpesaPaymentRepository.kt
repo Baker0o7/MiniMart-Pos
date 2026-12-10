@@ -41,6 +41,9 @@ class MpesaPaymentRepository @Inject constructor(
     fun getByRange(start: Long, end: Long): Flow<List<MpesaPayment>> = dao.getByRange(start, end).map { l -> l.map(::open) }
     fun totalSince(start: Long): Flow<Double> = dao.totalSince(start)
     fun countSince(start: Long): Flow<Int> = dao.countSince(start)
+    /** Marks SMS payments that the Safaricom statement confirmed. Returns how many changed. */
+    suspend fun confirmByStatement(codes: List<String>): Int = codes.sumOf { dao.confirmByStatement(it.trim().uppercase()) }
+
     suspend fun between(start: Long, end: Long): List<MpesaPayment> = dao.between(start, end).map(::open)
     suspend fun findByCode(code: String): MpesaPayment? = dao.findByCode(code.trim().uppercase())?.let(::open)
 
