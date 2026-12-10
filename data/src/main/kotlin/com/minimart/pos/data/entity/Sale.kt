@@ -87,7 +87,9 @@ data class SaleItem(
     // Units actually taken off the shelf count for this line. -1 means "all of [quantity]" (every normal sale and every
     // sale from before this column). A till's sale applied here when stock was short takes off less than it sold, and a
     // refund must give back only what was taken, or the stock count grows out of thin air.
-    @androidx.room.ColumnInfo(defaultValue = "-1") val stockApplied: Int = -1
+    @androidx.room.ColumnInfo(defaultValue = "-1") val stockApplied: Int = -1,
+    // The same for weighed lines, in kg: how much really came off exact stock. -1 means "all of [weightKg]".
+    @androidx.room.ColumnInfo(defaultValue = "-1.0") val stockAppliedKg: Double = -1.0
 )
 
 // ─── Sale with items (Room relation) ─────────────────────────────────────────

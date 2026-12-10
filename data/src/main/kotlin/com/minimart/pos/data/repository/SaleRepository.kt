@@ -141,6 +141,7 @@ class SaleRepository @Inject constructor(
 
         // Stock left per product while this sale's lines are applied one by one (two lines can share a product).
         val stockLeft = HashMap<Long, Int>()
+        val kgLeft = HashMap<Long, Double>()
         val mapped = items.map { item ->
             val product = productRepository.getAnyByBarcode(item.productBarcode)
                 ?: Product(
@@ -150,20 +151,27 @@ class SaleRepository @Inject constructor(
                 ).let { stub -> stub.copy(id = productRepository.insert(stub)) }
             // The goods already left the shop, so stock is never pushed below zero; remember how many units that really
             // took off so a refund gives back exactly those.
+            var appliedKg = -1.0
+            if (item.weightKg > 0.0) {
+                val left = kgLeft.getOrPut(product.id) { product.stockKg.coerceAtLeast(0.0) }
+                val taken = minOf(left, item.weightKg)
+                kgLeft[product.id] = left - taken
+                appliedKg = taken
+            }
             val applied = if (item.weightKg > 0.0) -1 else {
                 val left = stockLeft.getOrPut(product.id) { product.stock.coerceAtLeast(0) }
                 val taken = minOf(left, item.quantity.coerceAtLeast(0))
                 stockLeft[product.id] = left - taken
                 taken
             }
-            item.copy(productId = product.id, stockApplied = applied)
+            item.copy(productId = product.id, stockApplied = applied, stockAppliedKg = appliedKg)
         }
         // The main device does the costing, from its own batches (a till's own figure is not trusted).
         val (costedMapped, allocations) = batches.costLines(mapped)
         val saleId = saleDao.insertSaleWithItems(sale, costedMapped)
         batches.saveAllocations(saleDao.getItemIds(saleId), allocations)
         mapped.forEach { item ->
-            if (item.weightKg > 0.0) productRepository.decrementStockKg(item.productId, item.weightKg)
+            if (item.weightKg > 0.0) { if (item.stockAppliedKg > 0.0) productRepository.decrementStockKg(item.productId, item.stockAppliedKg) }
             else if (item.stockApplied > 0) productRepository.decrementStockClamped(item.productId, item.stockApplied)
         }
 
@@ -207,7 +215,10 @@ class SaleRepository @Inject constructor(
         if (changed == 0) return@withTransaction
         db.tagStock(if (refund) com.minimart.pos.data.entity.StockMovement.Reasons.REFUND else com.minimart.pos.data.entity.StockMovement.Reasons.VOID, saleId) {
           saleWithItems.items.forEach { item ->
-            if (item.weightKg > 0.0) productRepository.incrementStockKg(item.productId, item.weightKg)
+            if (item.weightKg > 0.0) {
+                val backKg = if (item.stockAppliedKg >= 0.0) item.stockAppliedKg else item.weightKg
+                if (backKg > 0.0) productRepository.incrementStockKg(item.productId, backKg)
+            }
             else {
                 val back = if (item.stockApplied >= 0) item.stockApplied else item.quantity
                 if (back > 0) productRepository.incrementStock(item.productId, back)

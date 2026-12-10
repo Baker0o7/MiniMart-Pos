@@ -94,3 +94,23 @@ class Migration32To33Test : DbTestBase() {
         helper.close()
     }
 }
+
+class Migration33To34Test : DbTestBase() {
+    @Test fun addsTheKilosColumnAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(33) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE sale_items (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, weightKg REAL NOT NULL)")
+                        db.execSQL("INSERT INTO sale_items (weightKg) VALUES (2.5)")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_33_34.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_33_34.migrate(sdb)
+        sdb.query("SELECT stockAppliedKg FROM sale_items").use { c -> c.moveToFirst(); assertEquals(-1.0, c.getDouble(0), 1e-9) }
+        helper.close()
+    }
+}
