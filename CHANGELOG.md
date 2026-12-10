@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.48.0] - 2026-12-10
 
 - **Close the month.** On Accounts, Checks tab, the owner can close each finished month, oldest first. A closed month is locked for good: nothing new can be booked into it, and it cannot be reopened. A record that turns up late (an October bill found in November) is booked on the first open day, with its real date written in the note, so the figures you already gave your accountant never change. Closing is refused while the books disagree with your stock, customer or supplier records.
 - **Reverse an entry.** The owner can reverse an expense or an M-Pesa payout entry from the Journal, with a reason. The original stays exactly as it was and a new entry with debits and credits swapped is added today. Entries that come from a sale, delivery, payment or loss are corrected where they were made (refund, void, adjust) and the books follow.
