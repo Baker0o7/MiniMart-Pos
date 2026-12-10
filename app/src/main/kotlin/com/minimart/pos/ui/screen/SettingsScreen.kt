@@ -800,6 +800,7 @@ fun SettingsScreen(
                         pendingRestoreFile?.let { f ->
                             val encrypted = f.name.endsWith(".mmbak")
                             var restorePass by remember(f) { mutableStateOf("") }
+                            var peek by remember(f) { mutableStateOf<com.minimart.pos.util.BackupManager.PreviewResult?>(null) }
                             AlertDialog(
                                 onDismissRequest = { pendingRestoreFile = null },
                                 containerColor = DT.Surface,
@@ -810,6 +811,18 @@ fun SettingsScreen(
                                         if (encrypted) OutlinedTextField(restorePass, { restorePass = it }, label = { Text(tr(com.minimart.pos.R.string.backup_pass)) }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password, autoCorrectEnabled = false),
                                             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                                             colors = dColors(), modifier = Modifier.fillMaxWidth())
+                                        TextButton(
+                                            enabled = !encrypted || restorePass.isNotEmpty(),
+                                            onClick = { scope.launch { peek = com.minimart.pos.util.BackupManager.preview(context, f, restorePass.ifEmpty { null }) } }
+                                        ) { Text(Lang.t("Look inside this backup", "اعرض محتوى هذه النسخة"), color = DT.TealLight) }
+                                        when (val p = peek) {
+                                            is com.minimart.pos.util.BackupManager.PreviewResult.Ready -> {
+                                                p.lines.forEach { Text(it, color = DT.SubText, style = MaterialTheme.typography.bodySmall) }
+                                                if (p.losesNewerData) Text(Lang.t("This backup is older than your current data.", "هذه النسخة أقدم من بياناتك الحالية."), color = DT.Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            is com.minimart.pos.util.BackupManager.PreviewResult.Failed -> Text(p.message, color = DT.Red, style = MaterialTheme.typography.bodySmall)
+                                            null -> {}
+                                        }
                                     }
                                 },
                                 confirmButton = {

@@ -228,6 +228,17 @@ object DbEncryption {
         } finally { db.close() }
     }
 
+    /** The few counts an owner recognises (see [BackupCompare]), read from [file] without changing it. */
+    fun facts(context: Context, file: File): BackupFacts {
+        val pass = if (kind(file) == DbFormat.Kind.PLAIN) "" else keyPassphrase(context) ?: error("this backup is locked to another phone")
+        val db = open(file, pass, RO)
+        try {
+            fun count(sql: String) = scalarText(db, sql)?.toLongOrNull() ?: 0L
+            return BackupFacts(count("SELECT COUNT(*) FROM sales"), count("SELECT COUNT(*) FROM products"),
+                count("SELECT COUNT(*) FROM customers"), count("SELECT COALESCE(MAX(createdAt), 0) FROM sales"))
+        } finally { db.close() }
+    }
+
     /** Folds the write-ahead log into the main file of the live database, so a plain file copy is complete. */
     fun checkpoint(context: Context, name: String = AppDatabase.DATABASE_NAME) {
         val file = context.getDatabasePath(name)

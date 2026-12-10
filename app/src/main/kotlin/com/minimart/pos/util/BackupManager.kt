@@ -59,12 +59,67 @@ object BackupManager {
                 return@withContext BackupResult.Error("Backup was not saved: $problem")
             }
             snapshot.inputStream().use { ins -> enc.outputStream().use { outs -> BackupCrypto.encrypt(ins, outs, passphrase) } }
+            // Open the finished file again with the passphrase and compare it with the snapshot, so a copy cut short by a
+            // full phone or a bad write is caught now, not on the day it is needed.
+            roundTripProblem(context, enc, snapshot, passphrase)?.let { problem ->
+                enc.delete()
+                recordFailure(context, problem)
+                return@withContext BackupResult.Error("Backup was not saved: $problem")
+            }
             recordSuccess(context)
             return@withContext BackupResult.Success(enc, "Encrypted backup saved: ${enc.name}\nKeep the passphrase — it cannot be recovered.")
             } finally { snapshot.delete() }
         } catch (e: Exception) {
             BackupResult.Error(com.minimart.pos.util.ErrorAdvice.explain(e, "Backup"))
         }
+    }
+
+    /** Decrypts [enc] to a scratch file and checks it is byte for byte the [original]; returns the problem, or null. */
+    private fun roundTripProblem(context: Context, enc: File, original: File, passphrase: String): String? {
+        val tmp = File(context.cacheDir, "backup_roundtrip.db")
+        return try {
+            enc.inputStream().use { ins -> tmp.outputStream().use { outs -> BackupCrypto.decrypt(ins, outs, passphrase) } }
+            if (tmp.length() != original.length() || sha256(tmp) != sha256(original)) "the saved copy did not match the original"
+            else null
+        } catch (e: Exception) {
+            "the saved copy could not be opened again (${e.message})"
+        } finally { tmp.delete() }
+    }
+
+    private fun sha256(file: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { ins -> val buf = ByteArray(64 * 1024); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { b -> String.format(Locale.ROOT, "%02x", b) }
+    }
+
+    /**
+     * Opens [backupFile] (decrypting a .mmbak with [passphrase] first) and says what restoring it would replace.
+     * Nothing is changed. Returns the lines to show, or an error message.
+     */
+    suspend fun preview(context: Context, backupFile: File, passphrase: String?): PreviewResult = withContext(Dispatchers.IO) {
+        val tmp = File(context.cacheDir, "preview_tmp.db")
+        try {
+            val readable = if (BackupCrypto.isEncrypted(backupFile)) {
+                if (passphrase.isNullOrEmpty()) return@withContext PreviewResult.Failed("Enter the passphrase to look inside this backup.")
+                try {
+                    backupFile.inputStream().use { ins -> tmp.outputStream().use { outs -> BackupCrypto.decrypt(ins, outs, passphrase) } }
+                } catch (_: BackupCrypto.WrongPassphraseException) {
+                    return@withContext PreviewResult.Failed("Wrong passphrase, or the backup is damaged.")
+                }
+                tmp
+            } else backupFile
+            val live = context.getDatabasePath(AppDatabase.DATABASE_NAME)
+            try { DbEncryption.checkpoint(context) } catch (_: Exception) { }
+            val verdict = BackupCompare.compare(DbEncryption.facts(context, readable), DbEncryption.facts(context, live), System.currentTimeMillis())
+            PreviewResult.Ready(verdict.lines, verdict.losesNewerData)
+        } catch (e: Exception) {
+            PreviewResult.Failed("Could not look inside this backup (${e.message}).")
+        } finally { tmp.delete() }
+    }
+
+    sealed class PreviewResult {
+        data class Ready(val lines: List<String>, val losesNewerData: Boolean) : PreviewResult()
+        data class Failed(val message: String) : PreviewResult()
     }
 
     // ── Verification, automatic backups and status ───────────────────────────────
