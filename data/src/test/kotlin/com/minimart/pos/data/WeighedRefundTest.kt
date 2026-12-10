@@ -31,7 +31,7 @@ class WeighedRefundTest : DbTestBase() {
 
     @Test fun refundGivesBackOnlyTheKilosThatCameOffStock() = runBlocking {
         val pid = db.productDao().insertProduct(Product(barcode = "RICE", name = "Rice", price = 100.0, pricePerKg = 100.0, isWeighed = true, stockKg = 2.0, stock = 2))
-        val id = repo.completeSale(sale("W-1", 500.0), listOf(kgLine(pid, 5.0)))   // sold 5 kg with only 2 kg on record
+        val id = repo.applyRemoteSale(sale("W-1", 500.0), listOf(kgLine(pid, 5.0)), null, null, 0.0, 0.0)   // sold 5 kg with only 2 kg on record
         assertEquals(0.0, stockKg(pid), 1e-9)
         repo.refundSale(id, "returned")
         assertEquals(2.0, stockKg(pid), 1e-9)   // not 5
@@ -39,7 +39,7 @@ class WeighedRefundTest : DbTestBase() {
 
     @Test fun anOrdinaryWeighedRefundGivesBackEverything() = runBlocking {
         val pid = db.productDao().insertProduct(Product(barcode = "RICE", name = "Rice", price = 100.0, pricePerKg = 100.0, isWeighed = true, stockKg = 10.0, stock = 10))
-        val id = repo.completeSale(sale("W-1", 300.0), listOf(kgLine(pid, 3.0)))
+        val id = repo.applyRemoteSale(sale("W-1", 300.0), listOf(kgLine(pid, 3.0)), null, null, 0.0, 0.0)
         assertEquals(7.0, stockKg(pid), 1e-9)
         repo.refundSale(id, "returned")
         assertEquals(10.0, stockKg(pid), 1e-9)
@@ -47,7 +47,7 @@ class WeighedRefundTest : DbTestBase() {
 
     @Test fun twoLinesOfTheSameProductShareTheStockThatIsLeft() = runBlocking {
         val pid = db.productDao().insertProduct(Product(barcode = "RICE", name = "Rice", price = 100.0, pricePerKg = 100.0, isWeighed = true, stockKg = 3.0, stock = 3))
-        val id = repo.completeSale(sale("W-1", 400.0), listOf(kgLine(pid, 2.0), kgLine(pid, 2.0)))
+        val id = repo.applyRemoteSale(sale("W-1", 400.0), listOf(kgLine(pid, 2.0), kgLine(pid, 2.0)), null, null, 0.0, 0.0)
         assertEquals(0.0, stockKg(pid), 1e-9)
         repo.voidSale(id, "rung wrong")
         assertEquals(3.0, stockKg(pid), 1e-9)
