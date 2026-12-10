@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.49.0] - 2026-12-11
 
 - **Confirm M-Pesa payments from the statement.** After you check a Safaricom statement, payments that match it exactly but were only a text message can be marked as confirmed with one tap. A forged text can never be matched, so it stays unconfirmed.
 - **Screen readers.** The "import from contacts" button on the customer picker now has a spoken name.
