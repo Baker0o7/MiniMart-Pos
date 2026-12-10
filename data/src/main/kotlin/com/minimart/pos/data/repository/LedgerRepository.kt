@@ -82,8 +82,10 @@ class LedgerRepository @Inject constructor(private val db: AppDatabase) {
     suspend fun closedMonths(): List<ClosedPeriod> = db.closedPeriodDao().all()
 
     /** The month that may be closed next, or null when there is nothing to close yet. */
-    suspend fun nextToClose(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String? =
-        PeriodClose.nextToClose(db.closedPeriodDao().months(), dao.firstEntryAt(), now, zone)
+    suspend fun nextToClose(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String? {
+        post() // the first entry date is only known once records have been posted
+        return PeriodClose.nextToClose(db.closedPeriodDao().months(), dao.firstEntryAt(), now, zone)
+    }
 
     /**
      * Closes the next month: posts everything first, refuses while the ledger disagrees with the stock, customer or supplier
