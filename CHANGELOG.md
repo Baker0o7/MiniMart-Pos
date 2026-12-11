@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Sacks for goods sold by weight.** A product sold by the kilo can now have a purchase pack, such as 1 sack = 50 kg, with an optional sack cost. Ordering a sack adds its kilos to the purchase order and works out the cost per kilo. Sacks are only for buying; customers still buy by the kilo.
+
 ## [1.50.0] - 2026-12-11
 
 - **Refunds of weighed goods give back only what came off stock.** If a till sold, say, 5 kg of rice while the main phone only had 2 kg on record, a refund now returns 2 kg to stock, not 5, so the stock count does not grow out of nothing. Goods sold by the piece already worked this way.

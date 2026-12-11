@@ -134,6 +134,7 @@ internal fun PackSizesSection(productId: Long, baseUnit: String, isWeighed: Bool
     val s by vm.state.collectAsStateWithLifecycle()
     val allPacks by vm.packs.collectAsStateWithLifecycle()
     val packs = allPacks[productId].orEmpty()
+    val baseUnit = if (isWeighed) "kg" else baseUnit
     val scope = rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
     var factor by remember { mutableStateOf("") }
@@ -146,10 +147,7 @@ internal fun PackSizesSection(productId: Long, baseUnit: String, isWeighed: Bool
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(Lang.t("Pack sizes", "أحجام العبوات"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        if (isWeighed) {
-            Text(Lang.t("Weighed products are sold by the kilogram and take no pack sizes.", "المنتجات الموزونة تُباع بالكيلوغرام ولا تأخذ أحجام عبوات."), color = DT.SubText, fontSize = 11.sp)
-            return@Column
-        }
+        if (isWeighed) Text(Lang.t("Sacks and bags you BUY, such as 1 sack = 50 kg. Ordering a sack adds its kilos to the order. Customers still buy by the kilo.", "أكياس تشتريها أنت، مثل كيس = 50 كجم. طلب كيس يضيف كيلوغراماته إلى الطلب. يبقى الزبائن يشترون بالكيلوغرام."), color = DT.SubText, fontSize = 11.sp)
         packs.forEach { p ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) {
@@ -192,15 +190,18 @@ internal fun PackSizesSection(productId: Long, baseUnit: String, isWeighed: Bool
                     }
                 }) { Text(Lang.t("Save pack", "حفظ العبوة"), fontSize = 12.sp) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (isWeighed) {
+            UomTextField(cost, { cost = it.filter { c -> c.isDigit() || c == '.' }.take(12); error = null }, Lang.t("Sack cost (optional)", "تكلفة الكيس (اختياري)"),
+                Modifier.fillMaxWidth(), androidx.compose.ui.text.input.KeyboardType.Decimal)
+        } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             UomTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' }.take(12); error = null }, Lang.t("Pack price (optional)", "سعر العبوة (اختياري)"),
                 Modifier.weight(1f), androidx.compose.ui.text.input.KeyboardType.Decimal)
             UomTextField(cost, { cost = it.filter { c -> c.isDigit() || c == '.' }.take(12); error = null }, Lang.t("Pack cost (optional)", "تكلفة العبوة (اختياري)"),
                 Modifier.weight(1f), androidx.compose.ui.text.input.KeyboardType.Decimal)
         }
-        UomTextField(barcode, { barcode = it.filter { c -> c.code < 128 && !c.isWhitespace() }.take(40); error = null }, Lang.t("Pack barcode (optional)", "باركود العبوة (اختياري)"),
+        if (!isWeighed) UomTextField(barcode, { barcode = it.filter { c -> c.code < 128 && !c.isWhitespace() }.take(40); error = null }, Lang.t("Pack barcode (optional)", "باركود العبوة (اختياري)"),
             Modifier.fillMaxWidth(), androidx.compose.ui.text.input.KeyboardType.Ascii)
-        Text(Lang.t("Leave the price empty to charge the unit price × the pack size. A lower pack price gives a discount for every full pack in the sale.",
+        if (!isWeighed) Text(Lang.t("Leave the price empty to charge the unit price × the pack size. A lower pack price gives a discount for every full pack in the sale.",
             "اترك السعر فارغًا لاحتساب سعر الوحدة × حجم العبوة. السعر الأقل للعبوة يمنح خصمًا لكل عبوة كاملة في البيع."), color = DT.SubText, fontSize = 11.sp)
         error?.let { Text(it, color = DT.Red, fontSize = 12.sp) }
     }

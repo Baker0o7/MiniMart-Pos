@@ -85,17 +85,21 @@ class UomRepository @Inject constructor(private val dao: UomDao, private val db:
 
     suspend fun packsFor(productId: Long): List<ProductUnit> = dao.packsFor(productId)
 
-    /** Adds or changes one pack size of a product ("carton = 24"). Weighed products are counted in kg and take no packs. */
+    /** Adds or changes one pack size of a product ("carton = 24"). Weighed products take purchase-only packs: 1 sack = 50 kg (the factor is kilograms). */
     suspend fun savePack(
         productId: Long, code: String, factor: Int, sellable: Boolean = true, purchasable: Boolean = true,
         price: Double = 0.0, barcode: String = "", cost: Double = 0.0
     ): UomResult = db.withTransaction {
         val product = db.productDao().getProductById(productId) ?: return@withTransaction UomResult.Refused(UomError.NO_PRODUCT)
-        if (product.isWeighed) return@withTransaction UomResult.Refused(UomError.WEIGHED_PRODUCT)
+        // A sack of rice is bought whole but sold by the kilo: it can be ordered, never rung up as a pack, so no price or barcode.
+        val weighed = product.isWeighed
+        val sellable = sellable && !weighed
+        val price = if (weighed) 0.0 else price
+        val barcode = if (weighed) "" else barcode
         if (!UnitMath.validFactor(factor)) return@withTransaction UomResult.Refused(UomError.BAD_FACTOR)
         val c = UnitMath.normalizeCode(code) ?: return@withTransaction UomResult.Refused(UomError.BAD_NAME)
         if (dao.getByCode(c) == null) return@withTransaction UomResult.Refused(UomError.UNKNOWN_UNIT)
-        if (c == UnitMath.normalizeCode(product.unit)) return@withTransaction UomResult.Refused(UomError.SAME_AS_BASE)
+        if (c == UnitMath.normalizeCode(if (weighed) "kg" else product.unit)) return@withTransaction UomResult.Refused(UomError.SAME_AS_BASE)
         if (price.isNaN() || cost.isNaN() || price < 0.0 || cost < 0.0 || price > MAX_MONEY || cost > MAX_MONEY) return@withTransaction UomResult.Refused(UomError.BAD_PRICE)
         val bc = UnitMath.normalizeBarcode(barcode) ?: return@withTransaction UomResult.Refused(UomError.BAD_BARCODE)
         val existing = dao.packsFor(productId).firstOrNull { it.unitCode == c }

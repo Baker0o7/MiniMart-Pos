@@ -69,7 +69,7 @@ class UomTest : DbTestBase() {
         assertEquals(UomError.UNKNOWN_UNIT, refused(r.savePack(p, "pallet", 10)))
         assertEquals(UomError.SAME_AS_BASE, refused(r.savePack(p, "pcs", 10)))
         assertEquals(UomError.NO_PRODUCT, refused(r.savePack(9999, "carton", 10)))
-        assertEquals(UomError.WEIGHED_PRODUCT, refused(r.savePack(product(unit = "kg", weighed = true, name = "Rice"), "bag", 25)))
+        assertEquals(UomResult.Ok, r.savePack(product(unit = "kg", weighed = true, name = "Rice"), "bag", 25))
         assertEquals(UomResult.Ok, r.savePack(p, "carton", 24))
         assertEquals(UomResult.Ok, r.savePack(p, "carton", 12))   // same unit again changes the size, no duplicate row
         assertEquals(12, r.packsFor(p).single().factor)
@@ -158,9 +158,16 @@ class UomPackPricingTest : DbTestBase() {
         assertTrue(db.uomDao().packsFor(id).isEmpty())
     }
 
-    @Test fun weighedProductsStillTakeNoPacks() = runBlocking {
+    @Test fun weighedProductsTakePurchaseOnlySacks() = runBlocking {
         val r = repo(); r.ensureDefaults(); val id = product("Rice", weighed = true)
-        assertEquals(UomError.WEIGHED_PRODUCT, refused(r.savePack(id, "bag", 50, barcode = "BAG-0001")))
+        assertEquals(UomResult.Ok, r.savePack(id, "bag", 50, sellable = true, price = 4000.0, barcode = "BAG-0001", cost = 5500.0))
+        val pack = db.uomDao().packsFor(id).single()
+        assertEquals(50, pack.factor)
+        assertFalse(pack.sellable)            // never rung up as a pack
+        assertEquals(0.0, pack.price, 1e-9)   // customers pay by the kilo
+        assertEquals("", pack.barcode)
+        assertEquals(5500.0, pack.cost, 1e-9) // what a sack costs when bought
+        assertEquals(UomError.SAME_AS_BASE, refused(r.savePack(id, "kg", 10)))
     }
 }
 
