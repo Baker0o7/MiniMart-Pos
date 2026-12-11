@@ -116,7 +116,7 @@ fun ProductListScreen(
                 singleLine = true,
                 keyboardOptions = searchKeyboardOptions(),
                 keyboardActions = searchKeyboardActions(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                     focusedTextColor = DT.OnSurface, unfocusedTextColor = DT.OnSurface,
@@ -244,7 +244,7 @@ private fun ProductRow(product: Product, currency: String, canEdit: Boolean, onE
             .then(if (canEdit) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onEdit) else Modifier)
     ) {
         Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(DT.TealDim),
+            Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(DT.TealDim),
                 contentAlignment = Alignment.Center) {
                 Text(product.name.firstOrNull()?.uppercase() ?: "?",
                     color = DT.TealLight, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -467,7 +467,7 @@ fun AddEditProductDialog(
                         }
                     }
                     if (showScanner && cameraPermission.status.isGranted) {
-                        Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp))) {
+                        Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp))) {
                             BarcodeScannerView(modifier = Modifier.fillMaxSize(), lifecycleOwner = lifecycleOwner,
                                 onBarcodeDetected = { barcode = it; showScanner = false })
                             ScannerOverlay(modifier = Modifier.fillMaxSize())
@@ -480,7 +480,7 @@ fun AddEditProductDialog(
 
                     // Sold by weight: fruit, grain, meat... priced per kg and weighed at the till or on a scale
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface2)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface2)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) {
                                 isWeighed = !isWeighed
                                 if (isWeighed && unit == "pcs") unit = "kg"

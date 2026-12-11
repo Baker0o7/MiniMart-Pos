@@ -59,8 +59,8 @@ fun LabelPrintScreen(onBack: () -> Unit, vm: LabelPrintViewModel = hiltViewModel
             items(s.visible, key = { it.id }) { p ->
                 val n = s.copies[p.id] ?: 0
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-                        .border(1.dp, if (n > 0) DT.Teal else DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                        .border(1.dp, if (n > 0) DT.Teal else DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -83,7 +83,7 @@ fun LabelPrintScreen(onBack: () -> Unit, vm: LabelPrintViewModel = hiltViewModel
                 onClick = vm::print,
                 enabled = s.totalLabels > 0 && !s.printing,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = DT.Teal)
             ) {
                 Icon(Icons.Default.Print, null, tint = DT.Ink)

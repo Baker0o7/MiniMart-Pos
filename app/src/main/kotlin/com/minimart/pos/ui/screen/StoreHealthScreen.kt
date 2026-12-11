@@ -150,8 +150,8 @@ private fun ProblemListCard(problems: List<com.minimart.pos.util.ProblemEntry>, 
 private fun OverallBanner(level: HealthLevel, headline: String, checkedAt: Long) {
     val tone = healthColor(level)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tone.copy(0.14f))
-            .border(1.dp, tone.copy(0.6f), RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tone.copy(0.14f))
+            .border(1.dp, tone.copy(0.6f), RoundedCornerShape(16.dp)).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(if (level == HealthLevel.GOOD) Icons.Default.CheckCircle else if (level == HealthLevel.WARN) Icons.Default.WarningAmber else Icons.Default.ErrorOutline,
@@ -183,7 +183,7 @@ private fun HealthRow(check: HealthCheck, extra: List<String>, onAction: () -> U
         extra.forEach { Text("• $it", color = DT.Red, fontSize = 12.sp) }
         actionLabel(check.action)?.let { label ->
             if (check.level != HealthLevel.GOOD) {
-                OutlinedButton(onClick = onAction, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, tone.copy(0.7f))) {
+                OutlinedButton(onClick = onAction, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, tone.copy(0.7f))) {
                     Text(label, color = tone, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }

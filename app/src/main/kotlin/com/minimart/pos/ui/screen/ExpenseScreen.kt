@@ -189,9 +189,9 @@ private fun PLTab(revenue: Double, expenses: Double, netProfit: Double,
         // Revenue + Expenses side by side
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(DT.tone(Color(0xFF0B2210), DT.Green), DT.tone(Color(0xFF060E08), DT.Green, .04f))))
-                    .border(1.dp, DT.Green.copy(0.25f), RoundedCornerShape(18.dp)).padding(14.dp)) {
+                    .border(1.dp, DT.Green.copy(0.25f), RoundedCornerShape(16.dp)).padding(14.dp)) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.TrendingUp, null, tint = DT.Green, modifier = Modifier.size(16.dp))
@@ -206,9 +206,9 @@ private fun PLTab(revenue: Double, expenses: Double, netProfit: Double,
                         ShareBar((revenue / scale).toFloat().coerceIn(0f, 1f), DT.Green)
                     }
                 }
-                Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(DT.tone(Color(0xFF220B0B), DT.Red), DT.tone(Color(0xFF0E0606), DT.Red, .04f))))
-                    .border(1.dp, DT.Red.copy(0.25f), RoundedCornerShape(18.dp)).padding(14.dp)) {
+                    .border(1.dp, DT.Red.copy(0.25f), RoundedCornerShape(16.dp)).padding(14.dp)) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.TrendingDown, null, tint = DT.Red, modifier = Modifier.size(16.dp))
@@ -229,9 +229,9 @@ private fun PLTab(revenue: Double, expenses: Double, netProfit: Double,
         item {
             val profitColor = if (netProfit >= 0) DT.Green else DT.Red
             val profitBg = if (netProfit >= 0) DT.tone(Color(0xFF0B2210), DT.Green) else DT.tone(Color(0xFF220B0B), DT.Red)
-            Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .background(Brush.horizontalGradient(listOf(profitBg, DT.Surface)))
-                .border(1.dp, profitColor.copy(0.25f), RoundedCornerShape(18.dp)).padding(18.dp)) {
+                .border(1.dp, profitColor.copy(0.25f), RoundedCornerShape(16.dp)).padding(18.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
@@ -271,8 +271,8 @@ private fun PLTab(revenue: Double, expenses: Double, netProfit: Double,
             items(sortedCategories, key = { it.key.name }) { (cat, amount) ->
                 // Share of total spend (0/0 guarded: NaN would crash fillMaxWidth).
                 val share = if (expenses > 0) (amount / expenses).toFloat().coerceIn(0f, 1f) else 0f
-                Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                    .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(14.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -352,7 +352,7 @@ private fun ExpenseListTab(
         ) {
             item(key = "summary") {
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(DT.Red.copy(0.10f))
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -417,8 +417,8 @@ private fun ExpenseRow(expense: Expense, currency: String, time: String, onDelet
         time
     ).joinToString(" • ")
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -249,7 +249,7 @@ fun ScannerCartScreen(
                                     Button(
                                         enabled = state.items.isEmpty(),
                                         onClick = { vm.resumeHeld(h.id); showHeld = false },
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = DT.Teal, contentColor = Color.White)
                                     ) { Text(tr(com.minimart.pos.R.string.resume)) }
                                 }
@@ -337,7 +337,7 @@ fun ScannerCartScreen(
                                 .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = !soldOut) { context.vibrateShort(); vm.addToCart(product); searchText = ""; searchVm.clear() }
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
+                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp))
                                     .background(DT.TealDim), contentAlignment = Alignment.Center) {
                                     Icon(Icons.Default.Inventory2, null, tint = DT.Teal, modifier = Modifier.size(18.dp))
                                 }
@@ -404,7 +404,7 @@ fun ScannerCartScreen(
                     // Scan count badge
                     if (scanCount > 0)
                         Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(DT.Teal.copy(0.85f))
                             .padding(horizontal = 8.dp, vertical = 3.dp)) {
                             Text("$scanCount scanned", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -642,15 +642,15 @@ private fun CartItemCard(
 ) {
     val byWeight = item.product.isWeighed && item.weightKg > 0
     Box(modifier = Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(18.dp))
+        .clip(RoundedCornerShape(16.dp))
         .background(DT.Surface)
-        .border(1.dp, DT.Border, RoundedCornerShape(18.dp))
+        .border(1.dp, DT.Border, RoundedCornerShape(16.dp))
         .padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Product badge: first letter reads faster than a generic box icon
             Box(modifier = Modifier.size(50.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(listOf(DT.Teal.copy(0.3f), DT.TealDim))),
                 contentAlignment = Alignment.Center) {
                 Text(item.product.name.firstOrNull()?.uppercase() ?: "?",
@@ -823,8 +823,8 @@ private fun WeightDialog(product: Product, initialKg: Double, currency: String,
 @Composable
 private fun CartChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.clip(RoundedCornerShape(10.dp))
-            .border(1.dp, tint.copy(0.55f), RoundedCornerShape(10.dp))
+        modifier = Modifier.clip(RoundedCornerShape(12.dp))
+            .border(1.dp, tint.copy(0.55f), RoundedCornerShape(12.dp))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically

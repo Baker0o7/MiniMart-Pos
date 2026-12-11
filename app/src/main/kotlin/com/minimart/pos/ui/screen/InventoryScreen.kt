@@ -235,8 +235,8 @@ fun InventoryScreen(
 @Composable
 private fun SummaryTile(label: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Text(label, color = DT.SubText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
@@ -284,7 +284,7 @@ private fun InventoryRow(
             .padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(DT.TealDim),
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(DT.TealDim),
                 contentAlignment = Alignment.Center) {
                 Text(product.name.firstOrNull()?.uppercase() ?: "?",
                     color = DT.TealLight, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)

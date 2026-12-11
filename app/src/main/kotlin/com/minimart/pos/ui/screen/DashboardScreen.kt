@@ -152,9 +152,9 @@ fun DashboardScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Avatar: glowing rounded tile with the flag and an "online" dot
                         Box(modifier = Modifier.size(56.dp)) {
-                            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))
                                 .background(Brush.linearGradient(listOf(DT.CardTop, DT.CardBottom)))
-                                .border(2.dp, TealGlow.copy(0.55f), RoundedCornerShape(18.dp)),
+                                .border(2.dp, TealGlow.copy(0.55f), RoundedCornerShape(16.dp)),
                                 contentAlignment = Alignment.Center) {
                                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(DT.Bg),
                                     contentAlignment = Alignment.Center) {
@@ -222,8 +222,8 @@ fun DashboardScreen(
                 ).joinToString("\n").ifBlank { null }
                 if (warn != null && rm.canAccessSettings(currentRole)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(14.dp)).background(AmberGlow.copy(0.14f))
-                        .border(1.dp, AmberGlow.copy(0.6f), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp)).background(AmberGlow.copy(0.14f))
+                        .border(1.dp, AmberGlow.copy(0.6f), RoundedCornerShape(16.dp))
                         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { onNavigateToSettings() }
                         .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Warning, null, tint = AmberGlow, modifier = Modifier.size(20.dp))
@@ -450,9 +450,9 @@ fun DashboardScreen(
                 item { Spacer(Modifier.height(8.dp)) }
                 item {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(Brush.verticalGradient(listOf(DT.Surface, DT.Surface2)))
-                        .border(1.dp, DT.Border, RoundedCornerShape(18.dp))) {
+                        .border(1.dp, DT.Border, RoundedCornerShape(16.dp))) {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
                             state.topSellers.take(5).forEachIndexed { i, s ->
                                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -465,7 +465,7 @@ fun DashboardScreen(
                                             fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Spacer(Modifier.width(10.dp))
-                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
+                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(12.dp))
                                         .background(TealGlow.copy(0.1f)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Default.Inventory2, null, tint = TealGlow, modifier = Modifier.size(16.dp))
                                     }
@@ -541,7 +541,7 @@ internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: C
         val badgeLabel = com.minimart.pos.util.ActionOrder.badgeText(badge)
         if (badgeLabel.isNotEmpty() && !editing) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 2.dp)
             .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
-            .clip(RoundedCornerShape(10.dp)).background(glow)
+            .clip(RoundedCornerShape(12.dp)).background(glow)
             .padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
             Text(badgeLabel, color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
@@ -679,7 +679,7 @@ private fun SummaryStat(icon: ImageVector, glow: Color, label: String, value: St
     Row(modifier = Modifier.fillMaxWidth()
         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = interaction, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(glow.copy(0.3f)),
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(12.dp)).background(glow.copy(0.3f)),
             contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = glow, modifier = Modifier.size(18.dp))
         }
@@ -700,7 +700,7 @@ private fun DashAlert(icon: ImageVector, glow: Color, bg: Color,
         .clip(RoundedCornerShape(16.dp)).background(DT.tone(bg, glow))
         .border(1.dp, glow.copy(0.25f), RoundedCornerShape(16.dp)).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(glow.copy(0.15f)),
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(glow.copy(0.15f)),
                 contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = if (DT.light) androidx.compose.ui.graphics.lerp(glow, Color.Black, 0.45f) else glow, modifier = Modifier.size(18.dp))
             }
@@ -709,7 +709,7 @@ private fun DashAlert(icon: ImageVector, glow: Color, bg: Color,
                 Text(title, color = White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 Text(sub, color = Sub, fontSize = 11.sp)
             }
-            Box(modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(glow.copy(0.15f))
+            Box(modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(glow.copy(0.15f))
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = action)
                 .padding(horizontal = 12.dp, vertical = 7.dp)) {
                 Text(tr(com.minimart.pos.R.string.view), color = if (DT.light) androidx.compose.ui.graphics.lerp(glow, Color.Black, 0.5f) else glow, fontWeight = FontWeight.Bold, fontSize = 12.sp)

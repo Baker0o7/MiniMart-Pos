@@ -75,8 +75,8 @@ internal fun DSection(
     if (!SettingsSearch.matches(title, summary)) return
     // While searching, a match is shown open; the saved open/closed choice comes back when the search is cleared.
     val expanded = openByHand || searching
-    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-        .border(1.dp, DT.Border, RoundedCornerShape(18.dp))) {
+    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+        .border(1.dp, DT.Border, RoundedCornerShape(16.dp))) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -123,7 +123,7 @@ internal fun SettingsSearchBar() {
         },
         singleLine = true, modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-        shape = RoundedCornerShape(14.dp), colors = dColors()
+        shape = RoundedCornerShape(16.dp), colors = dColors()
     )
 }
 
@@ -176,7 +176,7 @@ internal fun SaveButton(label: String, enabled: Boolean, color: Color, icon: Ima
 @Composable internal fun DMenuRow(label: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 12.dp)
     ) {

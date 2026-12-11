@@ -276,7 +276,7 @@ private fun CategoryRow(c: CategoryMargin, currency: String) = RowCard {
 /** One day or shift: list price down to gross profit, with discounts and returns on their own lines. */
 @Composable
 private fun BucketCard(b: ProfitBucket, currency: String, showExpenses: Boolean) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(b.label, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Line(Lang.t("Sales (${b.sales}) at list price", "المبيعات (${b.sales}) بالسعر الأصلي"), b.listPrice, currency)
@@ -317,6 +317,6 @@ private fun Empty(text: String) = Box(Modifier.fillMaxWidth().padding(vertical =
 
 @Composable
 private fun RowCard(content: @Composable RowScope.() -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
     verticalAlignment = Alignment.CenterVertically, content = content
 )

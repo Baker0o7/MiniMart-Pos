@@ -118,11 +118,11 @@ fun SettingsScreen(
 
                 // Who is signed in
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-                        .border(1.dp, DT.Border, RoundedCornerShape(18.dp)).padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                        .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(DT.TealDim), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(16.dp)).background(DT.TealDim), contentAlignment = Alignment.Center) {
                         Text(currentUserName?.trim()?.firstOrNull()?.uppercase() ?: "?",
                             color = DT.TealLight, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                     }
@@ -151,8 +151,8 @@ fun SettingsScreen(
 
                 // Cashier restriction notice
                 if (!isAdmin) {
-                    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                        .background(DT.Amber.copy(0.12f)).border(1.dp, DT.Amber.copy(0.3f), RoundedCornerShape(14.dp)).padding(14.dp)) {
+                    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .background(DT.Amber.copy(0.12f)).border(1.dp, DT.Amber.copy(0.3f), RoundedCornerShape(16.dp)).padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Lock, null, tint = DT.Amber, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
@@ -172,7 +172,7 @@ fun SettingsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                             Text(tr(com.minimart.pos.R.string.currency), color = DT.OnSurface, modifier = Modifier.weight(1f))
                             OutlinedTextField(currencyInput, { currencyInput = it }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-                                modifier = Modifier.width(90.dp), shape = RoundedCornerShape(10.dp), colors = dColors())
+                                modifier = Modifier.width(90.dp), shape = RoundedCornerShape(12.dp), colors = dColors())
                         }
                         Spacer(Modifier.height(8.dp))
                         DField(footerInput, { footerInput = it }, Lang.t("Receipt Footer Message", "رسالة ذيل الإيصال"), isText = true)
@@ -187,7 +187,7 @@ fun SettingsScreen(
                         // Live preview of how the top of the receipt will look.
                         val previewLines = com.minimart.pos.util.ReceiptLayout.headerLines(
                             com.minimart.pos.util.ReceiptProfile(addressInput, phoneInput, taxPinInput, noteInput))
-                        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(DT.Surface2).padding(10.dp),
+                        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).background(DT.Surface2).padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(storeNameInput.ifBlank { "MiniMart POS" }.uppercase(), color = DT.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             previewLines.forEach { Text(it, color = DT.SubText, fontSize = 11.sp) }
@@ -585,7 +585,7 @@ fun SettingsScreen(
                                     color = DT.SubText, fontSize = 11.sp)
                                 OutlinedButton(onClick = { syncVm.retryRefused() },
                                     enabled = !syncState.isSyncing && syncState.peerIp.isNotBlank() && syncState.peerKey.isNotBlank(),
-                                    shape = RoundedCornerShape(10.dp)) { Text(tr(com.minimart.pos.R.string.retry_refused), color = DT.Red, fontSize = 12.sp) }
+                                    shape = RoundedCornerShape(12.dp)) { Text(tr(com.minimart.pos.R.string.retry_refused), color = DT.Red, fontSize = 12.sp) }
                             }
                         }
                     }
@@ -703,13 +703,13 @@ fun SettingsScreen(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(onClick = { showBackupDialog = true }, modifier = Modifier.weight(1f), enabled = !isBackingUp,
-                                shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = DT.Teal)) {
+                                shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = DT.Teal)) {
                                 if (isBackingUp) CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
                                 else Icon(Icons.Default.Backup, null, tint = DT.Ink, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp)); Text(tr(com.minimart.pos.R.string.backup), color = DT.Ink)
                             }
                             OutlinedButton(onClick = { backupFiles = com.minimart.pos.util.BackupManager.listBackups(context); showRestore = true },
-                                modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, DT.Border)) {
                                 Icon(Icons.Default.Restore, null, tint = DT.OnSurface, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp)); Text(tr(com.minimart.pos.R.string.restore), color = DT.OnSurface)
@@ -722,7 +722,7 @@ fun SettingsScreen(
                                 if (!com.minimart.pos.util.BackupManager.shareBackup(context, f))
                                     backupStatus = Lang.t("Only passphrase-protected backups can be shared. Make a new backup with a passphrase.", "يمكن مشاركة النسخ المحمية بعبارة مرور فقط. أنشئ نسخة جديدة بعبارة مرور.")
                             },
-                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = DT.Green.copy(0.85f))) {
                                 Icon(Icons.Default.Share, null, tint = DT.Ink, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp)); Text(tr(com.minimart.pos.R.string.save_copy_off), color = DT.Ink, fontWeight = FontWeight.Bold)

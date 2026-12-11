@@ -99,7 +99,7 @@ private fun DiagRow(check: HealthCheck, testing: Boolean, button: () -> DiagButt
         }
         Text(check.detail, color = DT.SubText, fontSize = 13.sp)
         if (action != null) {
-            OutlinedButton(onClick = action.onClick, enabled = !testing, shape = RoundedCornerShape(10.dp),
+            OutlinedButton(onClick = action.onClick, enabled = !testing, shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, tone.copy(0.7f)), modifier = Modifier.heightIn(min = 48.dp)) {
                 if (testing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = tone)
                 else Text(action.label, color = tone, fontWeight = FontWeight.Bold, fontSize = 13.sp)

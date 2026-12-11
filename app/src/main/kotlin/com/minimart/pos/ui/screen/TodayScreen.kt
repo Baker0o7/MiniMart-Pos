@@ -68,8 +68,8 @@ fun TodayScreen(onBack: () -> Unit, onOpenHealth: () -> Unit, onOpenShifts: () -
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp), content = content
     )
 }
@@ -109,8 +109,8 @@ private fun Stat(label: String, value: String, tone: Color, modifier: Modifier) 
 @Composable
 private fun Alerts(alerts: List<String>, onOpenHealth: () -> Unit, onOpenShifts: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Amber.copy(0.12f))
-            .border(1.dp, DT.Amber.copy(0.5f), RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Amber.copy(0.12f))
+            .border(1.dp, DT.Amber.copy(0.5f), RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

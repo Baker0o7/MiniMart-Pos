@@ -197,7 +197,7 @@ fun UserManagementScreen(
             // Feedback
             state.success?.let { msg ->
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(DT.Green.copy(0.15f)).padding(12.dp)) {
+                    .clip(RoundedCornerShape(12.dp)).background(DT.Green.copy(0.15f)).padding(12.dp)) {
                     Icon(Icons.Default.CheckCircle, null, tint = DT.Green, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(msg, color = DT.Green, style = MaterialTheme.typography.bodySmall)
@@ -205,7 +205,7 @@ fun UserManagementScreen(
             }
             state.error?.let { err ->
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(DT.Red.copy(0.15f)).padding(12.dp)) {
+                    .clip(RoundedCornerShape(12.dp)).background(DT.Red.copy(0.15f)).padding(12.dp)) {
                     Icon(Icons.Default.Error, null, tint = DT.Red, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(err, color = DT.Red, style = MaterialTheme.typography.bodySmall)
@@ -284,8 +284,8 @@ private fun DarkSection(title: String, content: @Composable ColumnScope.() -> Un
 private fun DarkUserRow(user: User, isMe: Boolean, onChangePin: () -> Unit, onRemove: (() -> Unit)?) {
     var showConfirm by remember { mutableStateOf(false) }
     Box(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(14.dp)
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Avatar

@@ -48,7 +48,7 @@ private enum class AcctTab(val en: String, val ar: String) { ACCOUNTS("Accounts"
 
 @Composable
 private fun Box1(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 
 @Composable
 private fun Row2(label: String, left: String, right: String, bold: Boolean = false, color: Color = DT.OnSurface) =

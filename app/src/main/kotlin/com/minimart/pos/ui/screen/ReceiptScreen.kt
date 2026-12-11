@@ -145,9 +145,9 @@ fun ReceiptScreen(
                 // ── Receipt card ─────────────────────────────────────────────
                 if (items.isNotEmpty()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                             .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(DT.Surface, DT.Surface2)))
-                            .border(1.dp, DT.Border, RoundedCornerShape(18.dp))
+                            .border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -300,7 +300,7 @@ fun ReceiptScreen(
         ) {
             OutlinedButton(onClick = onDashboard,
                 modifier = Modifier.weight(1f).height(50.dp).semantics { contentDescription = Lang.t("Dashboard", "الرئيسية") },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, DT.Border)) {
                 Icon(Icons.Default.Home, null, tint = DT.SubText, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
@@ -308,7 +308,7 @@ fun ReceiptScreen(
             }
             Button(onClick = onNewSale,
                 modifier = Modifier.weight(1.6f).height(50.dp).semantics { contentDescription = Lang.t("New sale", "عملية بيع جديدة") },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = DT.Teal)) {
                 Icon(Icons.Default.QrCode, null, tint = DT.Ink, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
@@ -352,7 +352,7 @@ internal fun ReasonDialog(title: String, subtitle: String, color: Color,
                 OutlinedTextField(value = reason, onValueChange = { reason = it },
                     label = { Text(tr(com.minimart.pos.R.string.reason_required), color = DT.SubText) },
                     singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences, imeAction = androidx.compose.ui.text.input.ImeAction.Done), modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = color, unfocusedBorderColor = DT.Border,
                         focusedTextColor = DT.OnSurface, unfocusedTextColor = DT.OnSurface,

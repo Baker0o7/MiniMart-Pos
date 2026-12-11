@@ -125,9 +125,9 @@ private fun LowStockCard(
                         color = DT.SubText, style = MaterialTheme.typography.labelSmall)
                 }
                 Box(
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp))
                         .background(urgencyColor.copy(0.15f))
-                        .border(1.dp, urgencyColor.copy(0.4f), RoundedCornerShape(10.dp))
+                        .border(1.dp, urgencyColor.copy(0.4f), RoundedCornerShape(12.dp))
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text("${product.stock} / ${product.lowStockThreshold}",
@@ -186,12 +186,12 @@ private fun LowStockCard(
                     if (product.supplierPhone.isNotBlank()) {
                         // Call button
                         IconButton(onClick = { onCall(product.supplierPhone) },
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(DT.TealDim)) {
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(DT.TealDim)) {
                             Icon(Icons.Default.Phone, Lang.t("Call supplier", "اتصال بالمورّد"), tint = DT.Teal, modifier = Modifier.size(18.dp))
                         }
                         // WhatsApp button
                         IconButton(onClick = { onWhatsApp(product.supplierPhone) },
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background((if (DT.light) Color(0xFF0B7A3E) else Color(0xFF25D366)).copy(0.15f))) {
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background((if (DT.light) Color(0xFF0B7A3E) else Color(0xFF25D366)).copy(0.15f))) {
                             Icon(Icons.AutoMirrored.Filled.Chat, Lang.t("Message supplier on WhatsApp", "مراسلة المورّد عبر واتساب"), tint = (if (DT.light) Color(0xFF0B7A3E) else Color(0xFF25D366)), modifier = Modifier.size(18.dp))
                         }
                     }

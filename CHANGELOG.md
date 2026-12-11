@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **A calmer, more even look.** Cards, buttons and chips now share one set of corner roundings across every screen, instead of five slightly different ones.
+
 ## [1.51.0] - 2026-12-11
 
 - **Sacks for goods sold by weight.** A product sold by the kilo can now have a purchase pack, such as 1 sack = 50 kg, with an optional sack cost. Ordering a sack adds its kilos to the purchase order and works out the cost per kilo. Sacks are only for buying; customers still buy by the kilo.

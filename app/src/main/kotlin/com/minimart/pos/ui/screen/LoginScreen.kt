@@ -190,9 +190,9 @@ fun LoginScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             repeat(6) { i ->
                                 val filled = i < pin.length
-                                Box(modifier = Modifier.weight(1f).aspectRatio(1.05f).clip(RoundedCornerShape(14.dp))
+                                Box(modifier = Modifier.weight(1f).aspectRatio(1.05f).clip(RoundedCornerShape(16.dp))
                                     .background(if (filled) emerald.copy(0.18f) else emptyBox)
-                                    .border(1.5.dp, if (filled) emerald else glassBd, RoundedCornerShape(14.dp)),
+                                    .border(1.5.dp, if (filled) emerald else glassBd, RoundedCornerShape(16.dp)),
                                     contentAlignment = Alignment.Center) {
                                     if (showPin && filled) {
                                         Text(pin[i].toString(), color = emerald,
@@ -306,9 +306,9 @@ private fun LoginKeypad(
                             else -> glassBd
                         }
                         Box(modifier = Modifier.weight(1f).aspectRatio(2.2f)
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(brushes[key] ?: brushes.getValue(""))
-                            .border(1.2.dp, keyBorder.copy(0.8f), RoundedCornerShape(18.dp))
+                            .border(1.2.dp, keyBorder.copy(0.8f), RoundedCornerShape(16.dp))
                             .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                                 indication = null, interactionSource = remember { MutableInteractionSource() }) {
                                 haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)

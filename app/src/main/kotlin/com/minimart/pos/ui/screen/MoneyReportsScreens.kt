@@ -47,7 +47,7 @@ private fun dayText(ms: Long) = SimpleDateFormat("d MMM yyyy", Locale.US).format
 
 @Composable
 private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 
 @Composable
 private fun Line(label: String, value: String, color: Color = DT.OnSurface, bold: Boolean = false) =
@@ -187,7 +187,7 @@ fun SupplierLedgerScreen(onBack: () -> Unit, vm: MoneyReportsViewModel = hiltVie
             else -> LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
                 item { Text(Lang.t("Total owed: $c ${amt(ui.balances.map { it.owed }.fold(Money.ZERO) { a, b -> a + b })}", "إجمالي المستحق: $c ${amt(ui.balances.map { it.owed }.fold(Money.ZERO) { a, b -> a + b })}"), color = DT.Amber, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                 items(ui.balances, key = { it.supplierId }) { b ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                         .clickable(role = Role.Button) { vm.openAccount(b.supplierId) }.heightIn(min = 56.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(b.name, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -211,7 +211,7 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                     .border(1.dp, DT.Border, RoundedCornerShape(20.dp)).padding(20.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(DT.TealDim),
+                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(DT.TealDim),
                                 contentAlignment = Alignment.Center) {
                                 Icon(Icons.Default.Receipt, null, tint = DT.Teal, modifier = Modifier.size(20.dp))
                             }
@@ -243,8 +243,8 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                 Row(Modifier.height(IntrinsicSize.Min).fillMaxWidth().padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Avg basket
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
-                        .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(18.dp))
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
+                        .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                         .padding(16.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -264,8 +264,8 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                             "${c.get(java.util.Calendar.YEAR)}-${c.get(java.util.Calendar.DAY_OF_YEAR)}"
                         }.toSet().size
                     }
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
-                        .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(18.dp))
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
+                        .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                         .padding(16.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -292,8 +292,8 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                     }
                     Spacer(Modifier.height(8.dp))
                     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-                        .border(1.dp, DT.Border, RoundedCornerShape(18.dp)).padding(16.dp)) {
+                        .clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                        .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(16.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             val total = paymentTotals.values.sum().coerceAtLeast(0.01)
                             paymentTotals.entries.sortedByDescending { it.value }.forEach { (method, amount) ->
@@ -340,8 +340,8 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                 items(state.topSellers.take(8), key = { it.productId }) { seller ->
                     val rank = state.topSellers.indexOf(seller) + 1
                     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)
-                        .clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-                        .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp)) {
+                        .clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                        .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Rank badge
                             Box(modifier = Modifier.size(28.dp).clip(CircleShape)

@@ -35,7 +35,7 @@ import java.io.ByteArrayOutputStream
 
 @Composable
 private fun Panel(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 
 @Composable
 private fun Btn(label: String, color: Color, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) =
@@ -110,7 +110,7 @@ fun ProductImportScreen(onBack: () -> Unit, userName: String = "", vm: ProductIm
                     item { Text(Lang.t("Problems (first 50)", "المشاكل (أول 50)"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                     items(preview.parse.problems.take(50)) { p ->
                         Text((if (p.row > 0) Lang.t("Line ${p.row}: ", "السطر ${p.row}: ") else "") + p.message, color = DT.Amber, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(DT.Surface).padding(10.dp))
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(DT.Surface).padding(10.dp))
                     }
                 }
             }

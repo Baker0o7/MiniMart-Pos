@@ -142,7 +142,7 @@ fun SalesHistoryScreen(
                 singleLine = true,
                 keyboardOptions = searchKeyboardOptions(),
                 keyboardActions = searchKeyboardActions(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                     focusedTextColor = DT.OnSurface, unfocusedTextColor = DT.OnSurface,
@@ -224,9 +224,9 @@ private fun SaleHistoryRow(
 
     Box(
         modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onClick)
             .padding(14.dp)
     ) {

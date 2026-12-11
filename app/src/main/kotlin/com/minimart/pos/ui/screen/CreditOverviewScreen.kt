@@ -92,9 +92,9 @@ fun CreditOverviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Total owed (buy-on-account / negative balances)
                     val debtors = creditCustomers.count { it.creditBalance < 0 }
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
                         .background(Brush.verticalGradient(listOf(DT.tone(Color(0xFF1F0A0A), DT.Red), DT.tone(Color(0xFF0F0505), DT.Red, .04f))))
-                        .border(1.dp, DT.Red.copy(0.3f), RoundedCornerShape(18.dp)).padding(14.dp)) {
+                        .border(1.dp, DT.Red.copy(0.3f), RoundedCornerShape(16.dp)).padding(14.dp)) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.AccountBalanceWallet, null, tint = DT.Red, modifier = Modifier.size(16.dp))
@@ -108,9 +108,9 @@ fun CreditOverviewScreen(
                         }
                     }
                     // All customers stats
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
                         .background(Brush.verticalGradient(listOf(DT.tone(Color(0xFF0B2822), DT.Teal), DT.tone(Color(0xFF061210), DT.Teal, .04f))))
-                        .border(1.dp, DT.Teal.copy(0.3f), RoundedCornerShape(18.dp)).padding(14.dp)) {
+                        .border(1.dp, DT.Teal.copy(0.3f), RoundedCornerShape(16.dp)).padding(14.dp)) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.People, null, tint = DT.Teal, modifier = Modifier.size(16.dp))
@@ -189,9 +189,9 @@ fun CreditOverviewScreen(
                                     "OWES $currency ${String.format(java.util.Locale.US, "%,.2f", -customer.creditBalance)}"
                                 else
                                     "$currency ${String.format(java.util.Locale.US, "%,.2f", customer.creditBalance)}"
-                                Box(Modifier.clip(RoundedCornerShape(10.dp))
+                                Box(Modifier.clip(RoundedCornerShape(12.dp))
                                     .background(balanceColor.copy(0.15f))
-                                    .border(1.dp, balanceColor.copy(0.4f), RoundedCornerShape(10.dp))
+                                    .border(1.dp, balanceColor.copy(0.4f), RoundedCornerShape(12.dp))
                                     .padding(horizontal = 10.dp, vertical = 5.dp)) {
                                     Text(balanceLabel,
                                         color = balanceColor, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
@@ -253,8 +253,8 @@ fun CreditOverviewScreen(
 private fun CreditTxRow(tx: CreditTransaction, currency: String) {
     val df = SimpleDateFormat("dd/MM HH:mm", androidx.compose.ui.text.intl.Locale.current.platformLocale)
     Row(modifier = Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(10.dp)).background(DT.Bg)
-        .border(1.dp, DT.Border, RoundedCornerShape(10.dp)).padding(10.dp),
+        .clip(RoundedCornerShape(12.dp)).background(DT.Bg)
+        .border(1.dp, DT.Border, RoundedCornerShape(12.dp)).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(32.dp).clip(CircleShape)
             .background(if (tx.amount > 0) DT.Green.copy(0.15f) else DT.Red.copy(0.12f)),

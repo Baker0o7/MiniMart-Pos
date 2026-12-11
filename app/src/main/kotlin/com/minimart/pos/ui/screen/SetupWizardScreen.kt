@@ -147,7 +147,7 @@ fun SetupWizardScreen(onFinished: (openProducts: Boolean) -> Unit, vm: SetupView
                                 working = false
                             }
                         }, enabled = !working && (backupFile != null || passProblem == null),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = DT.Teal, contentColor = Color.White)
                         ) {
                             Text(when {
@@ -188,16 +188,16 @@ fun SetupWizardScreen(onFinished: (openProducts: Boolean) -> Unit, vm: SetupView
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (step < 3) {
                 Button(onClick = { step++ }, enabled = (step != 0 || nameOk) && (step != 2 || backupDone),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = DT.Teal, contentColor = Color.White)
                 ) { Text(tr(R.string.next), fontWeight = FontWeight.Bold) }
             } else {
                 Button(onClick = { vm.finish(name, currency, paper) { onFinished(true) } },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = DT.Teal, contentColor = Color.White)
                 ) { Text(tr(R.string.wiz_add_products), fontWeight = FontWeight.Bold) }
                 OutlinedButton(onClick = { vm.finish(name, currency, paper) { onFinished(false) } },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)
                 ) { Text(tr(R.string.wiz_go_home), color = DT.Teal) }
             }
         }
@@ -207,7 +207,7 @@ fun SetupWizardScreen(onFinished: (openProducts: Boolean) -> Unit, vm: SetupView
 /** A rounded outlined card with an icon and title: the same look as a Settings section, always open. */
 @Composable
 private fun WizCard(icon: ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(18.dp))) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, tint = DT.Teal, modifier = Modifier.size(20.dp))

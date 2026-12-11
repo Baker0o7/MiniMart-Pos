@@ -100,7 +100,7 @@ fun CustomerScreen(
                 singleLine = true,
                 keyboardOptions = searchKeyboardOptions(),
                 keyboardActions = searchKeyboardActions(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                     focusedTextColor = DT.OnSurface, unfocusedTextColor = DT.OnSurface,
@@ -175,9 +175,9 @@ fun CustomerScreen(
 @Composable
 private fun CustomerCard(customer: Customer, currency: String, onSelect: () -> Unit, onAddCredit: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(18.dp))
+        .clip(RoundedCornerShape(16.dp))
         .background(Brush.horizontalGradient(listOf(DT.Surface, DT.Surface2)))
-        .border(1.dp, DT.Border, RoundedCornerShape(18.dp))
+        .border(1.dp, DT.Border, RoundedCornerShape(16.dp))
         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onSelect)
         .padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -208,9 +208,9 @@ private fun CustomerCard(customer: Customer, currency: String, onSelect: () -> U
                 }
                 val balBg = if (customer.creditBalance != 0.0) balColor.copy(0.15f) else DT.Surface2
                 val balBorder = if (customer.creditBalance != 0.0) balColor.copy(0.4f) else DT.Border
-                Box(modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                Box(modifier = Modifier.clip(RoundedCornerShape(12.dp))
                     .background(balBg)
-                    .border(1.dp, balBorder, RoundedCornerShape(10.dp))
+                    .border(1.dp, balBorder, RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 5.dp)) {
                     Text(
                         if (customer.creditBalance < 0)
@@ -309,7 +309,7 @@ private fun CustomerDetailSheet(
             // Add credit button
             item {
                 Button(onClick = onAddCredit, modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = DT.Teal)) {
                     Icon(Icons.Default.AddCard, null, tint = DT.Ink, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
@@ -354,8 +354,8 @@ private fun CustomerDetailSheet(
 
 @Composable
 private fun StatChip(modifier: Modifier, label: String, value: String, color: Color) {
-    Box(modifier = modifier.clip(RoundedCornerShape(14.dp))
-        .background(color.copy(0.08f)).border(1.dp, color.copy(0.25f), RoundedCornerShape(14.dp))
+    Box(modifier = modifier.clip(RoundedCornerShape(16.dp))
+        .background(color.copy(0.08f)).border(1.dp, color.copy(0.25f), RoundedCornerShape(16.dp))
         .padding(horizontal = 10.dp, vertical = 10.dp)) {
         Column {
             Text(label, color = DT.SubText, fontSize = 11.sp)
@@ -436,7 +436,7 @@ internal fun AddCreditDialog(customer: Customer, currency: String = "KES", onDis
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(100, 200, 500, 1000).forEach { amt ->
                         OutlinedButton(onClick = { amount = amt.toString() },
-                            shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f).height(40.dp),
+                            shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f).height(40.dp),
                             // Default button padding (24dp each side) left too little room, so "1000" wrapped digit by digit.
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, if (amount == amt.toString()) DT.Teal else DT.Border),

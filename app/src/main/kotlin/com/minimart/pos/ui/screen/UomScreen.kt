@@ -49,8 +49,8 @@ fun UomScreen(onBack: () -> Unit, vm: UomViewModel = hiltViewModel()) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(s.units, key = { it.id }) { u ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-                        .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                        .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {

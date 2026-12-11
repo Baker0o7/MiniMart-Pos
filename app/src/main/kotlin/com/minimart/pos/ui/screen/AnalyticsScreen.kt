@@ -412,8 +412,8 @@ private fun KpiTile(label: String, value: String, valueColor: Color, modifier: M
 @Composable
 private fun AnalyticsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(18.dp)).padding(14.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(14.dp)
     ) {
         Text(title, color = DT.Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))

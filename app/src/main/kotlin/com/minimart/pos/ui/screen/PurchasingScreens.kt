@@ -81,8 +81,8 @@ private fun PoField(
 @Composable
 private fun PoButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, color: Color = DT.Teal) {
     Box(
-        modifier = modifier.height(48.dp).clip(RoundedCornerShape(14.dp))
-            .then(if (filled) Modifier.background(color) else Modifier.border(1.dp, color.copy(0.6f), RoundedCornerShape(14.dp)))
+        modifier = modifier.height(48.dp).clip(RoundedCornerShape(16.dp))
+            .then(if (filled) Modifier.background(color) else Modifier.border(1.dp, color.copy(0.6f), RoundedCornerShape(16.dp)))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -175,7 +175,7 @@ fun SuppliersScreen(onBack: () -> Unit, currency: String, vm: PurchasingViewMode
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.importableSuppliers > 0) item {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Teal.copy(0.14f))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Teal.copy(0.14f))
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) { vm.importFromProducts() }.padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -316,8 +316,8 @@ fun PurchaseOrderEditorScreen(onBack: () -> Unit, currency: String, vm: Purchase
                     var open by remember { mutableStateOf(false) }
                     Box {
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-                                .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { open = true }.padding(14.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                                .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { open = true }.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.Store, null, tint = DT.TealLight)
@@ -334,7 +334,7 @@ fun PurchaseOrderEditorScreen(onBack: () -> Unit, currency: String, vm: Purchase
                         }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(s.supplier?.name ?: Lang.t("Supplier", "المورد"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             if (s.orderedAt > 0) Text(tr(com.minimart.pos.R.string.po_sent_fmt, dateFmt.format(Date(s.orderedAt))), color = DT.SubText, fontSize = 12.sp)
@@ -356,7 +356,7 @@ fun PurchaseOrderEditorScreen(onBack: () -> Unit, currency: String, vm: Purchase
             if (s.lines.isEmpty()) item { Text(tr(com.minimart.pos.R.string.no_items_yet), color = DT.SubText, fontSize = 13.sp) }
 
             itemsIndexed(s.lines, key = { _, l -> l.productId }) { i, l ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(l.name, color = DT.OnSurface, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (s.editable) IconButton(onClick = { vm.removeLine(i) }, modifier = Modifier.size(48.dp)) {
@@ -409,7 +409,7 @@ fun PurchaseOrderEditorScreen(onBack: () -> Unit, currency: String, vm: Purchase
             }
 
             item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row { Text(tr(com.minimart.pos.R.string.order_total), color = DT.SubText, modifier = Modifier.weight(1f)); Text("$currency ${formatPrice(s.total)}", color = DT.OnSurface, fontWeight = FontWeight.ExtraBold) }
                     if (!s.editable && s.status != PurchaseOrderStatus.CANCELLED) {
                         Row { Text(tr(com.minimart.pos.R.string.paid), color = DT.SubText, modifier = Modifier.weight(1f)); Text("$currency ${formatPrice(s.amountPaid)}", color = DT.Green) }

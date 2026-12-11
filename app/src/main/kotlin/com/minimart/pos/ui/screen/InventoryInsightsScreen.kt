@@ -140,8 +140,8 @@ fun InventoryInsightsScreen(onBack: () -> Unit, vm: InventoryInsightsViewModel =
                     item { Hint(Lang.t("Value of the stock you hold in each category.", "قيمة المخزون الذي تملكه في كل فئة.")) }
                     items(ins.categories, key = { it.category }) { c ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-                                .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+                                .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
@@ -198,8 +198,8 @@ private fun Empty(text: String) = Box(Modifier.fillMaxWidth().padding(vertical =
 
 @Composable
 private fun RowCard(content: @Composable RowScope.() -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-        .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+        .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
     verticalAlignment = Alignment.CenterVertically, content = content
 )
 

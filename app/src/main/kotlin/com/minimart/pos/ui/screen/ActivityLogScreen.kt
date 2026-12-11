@@ -87,8 +87,8 @@ private fun ActivityRow(e: ActivityEntry) {
         else -> DT.Teal
     }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp)
             .semantics(mergeDescendants = true) {}   // one TalkBack stop per entry, not four
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

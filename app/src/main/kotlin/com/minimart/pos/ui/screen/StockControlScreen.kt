@@ -147,7 +147,7 @@ private fun Tile(label: String, value: String, color: Color, modifier: Modifier)
 
 @Composable
 private fun RowCard(onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
-    val base = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+    val base = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
     Row(
         (if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base).heightIn(min = 48.dp).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, content = content
@@ -505,7 +505,7 @@ private fun LossesTab(vm: StockControlViewModel, canReview: Boolean) {
         item { ActionButton(Lang.t("Record a loss", "سجّل خسارة"), DT.Teal, modifier = Modifier.fillMaxWidth()) { recording = true } }
         if (expired.isNotEmpty()) item {
             val total = expired.sumOf { it.value }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Red.copy(0.5f), RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Red.copy(0.5f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(Lang.t("${expired.size} products have expired stock worth about $c ${fmt(Money.fromDouble(total))}", "${expired.size} منتجات لديها مخزون منتهي بقيمة $c ${fmt(Money.fromDouble(total))} تقريبًا"), color = DT.Red, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text(expired.take(5).joinToString(", ") { "${it.productName} (${qty(it.quantity)})" }, color = DT.SubText, fontSize = 11.sp)
                 ActionButton(Lang.t("Write off all expired", "اشطب كل المنتهي"), DT.Red, modifier = Modifier.fillMaxWidth()) { vm.writeOffExpired() }
@@ -699,7 +699,7 @@ private fun PricesTab(vm: StockControlViewModel) {
         item { Heading(Lang.t("Compare suppliers", "قارن الموردين")) }
         if (byProduct.isEmpty()) item { Empty(Lang.t("No priced deliveries yet. Receive a purchase order to start the history.", "لا توجد توريدات مسعّرة بعد. استلم أمر شراء لبدء السجل.")) }
         items(byProduct.take(60), key = { it.first }) { (name, quotes, saving) ->
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(name, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 quotes.forEachIndexed { i, q ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

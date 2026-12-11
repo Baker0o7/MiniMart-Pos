@@ -204,9 +204,9 @@ fun MpesaPaymentsScreen(
                             MpesaPeriod.entries.forEach { p ->
                                 val sel = p == period
                                 Box(
-                                    Modifier.height(48.dp).clip(RoundedCornerShape(18.dp))
+                                    Modifier.height(48.dp).clip(RoundedCornerShape(16.dp))
                                         .background(if (sel) DT.Teal else DT.Surface)
-                                        .border(1.dp, if (sel) DT.Teal else DT.Border, RoundedCornerShape(18.dp))
+                                        .border(1.dp, if (sel) DT.Teal else DT.Border, RoundedCornerShape(16.dp))
                                         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { vm.setPeriod(p) }
                                         .padding(horizontal = 16.dp),
                                     contentAlignment = Alignment.Center
@@ -244,8 +244,8 @@ private fun ReconciliationCard(recon: com.minimart.pos.util.MpesaReconciliation?
     val tone = if (ok) DT.Green else DT.Amber
     var open by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-            .border(1.dp, tone.copy(0.6f), RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, tone.copy(0.6f), RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -319,8 +319,8 @@ private fun ReconciliationCard(recon: com.minimart.pos.util.MpesaReconciliation?
 private fun VerifyCard(check: MpesaCheck?, currency: String, onVerify: (String) -> Unit, onClear: () -> Unit) {
     var code by remember { mutableStateOf("") }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -381,8 +381,8 @@ private fun TotalCard(period: MpesaPeriod, totals: com.minimart.pos.ui.viewmodel
 @Composable
 private fun PaymentRow(p: MpesaPayment, currency: String, claimed: Boolean) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface)
-            .border(1.dp, DT.Border, RoundedCornerShape(14.dp)).padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
+            .border(1.dp, DT.Border, RoundedCornerShape(16.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(DT.Green.copy(0.15f)), contentAlignment = Alignment.Center) {

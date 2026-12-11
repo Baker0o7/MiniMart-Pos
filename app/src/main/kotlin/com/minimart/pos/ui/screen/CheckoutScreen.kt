@@ -222,7 +222,7 @@ fun CheckoutScreen(
                     state.items.forEach { item ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
                                 .background(Brush.linearGradient(listOf(DT.Teal.copy(0.2f), DT.TealDim))),
                                 contentAlignment = Alignment.Center) {
                                 Icon(Icons.Default.Inventory2, null, tint = DT.Teal, modifier = Modifier.size(20.dp))
@@ -234,8 +234,8 @@ fun CheckoutScreen(
                                 Text("$currency ${String.format(java.util.Locale.US, "%,.2f", item.product.price)} × ${item.quantity}",
                                     color = DT.SubText, style = MaterialTheme.typography.labelSmall)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(DT.Teal.copy(0.12f))
-                                .border(1.dp, DT.Teal.copy(0.3f), RoundedCornerShape(10.dp))
+                            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(DT.Teal.copy(0.12f))
+                                .border(1.dp, DT.Teal.copy(0.3f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 10.dp, vertical = 5.dp)) {
                                 Text("$currency ${String.format(java.util.Locale.US, "%,.2f", item.lineTotal)}",
                                     color = DT.TealLight, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -367,7 +367,7 @@ fun CheckoutScreen(
                                 leadingIcon = { Icon(Icons.Default.Money, null, tint = DT.SubText) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                                     focusedTextColor = DT.Ink, unfocusedTextColor = DT.Ink,
@@ -508,7 +508,7 @@ fun CheckoutScreen(
                                     label = { Text(tr(com.minimart.pos.R.string.mpesa_ref_opt), color = DT.SubText) },
                                     leadingIcon = { Icon(Icons.Default.ConfirmationNumber, null, tint = DT.SubText) },
                                     singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = androidx.compose.ui.text.input.ImeAction.Done), modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                                         focusedTextColor = DT.Ink, unfocusedTextColor = DT.Ink,
@@ -536,8 +536,8 @@ fun CheckoutScreen(
                                 }
 
                                 // ── Amount due ────────────────────────────────────────────
-                                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                    .background(DT.Teal.copy(0.1f)).border(1.dp, DT.Teal.copy(0.25f), RoundedCornerShape(14.dp))
+                                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                    .background(DT.Teal.copy(0.1f)).border(1.dp, DT.Teal.copy(0.25f), RoundedCornerShape(16.dp))
                                     .padding(horizontal = 16.dp, vertical = 14.dp)) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically) {
@@ -585,8 +585,8 @@ fun CheckoutScreen(
                                         }
                                         // Insufficient warning
                                         if (creditBalance < state.total && !useSplitPayment) {
-                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                                .background(DT.Amber.copy(0.1f)).border(1.dp, DT.Amber.copy(0.3f), RoundedCornerShape(10.dp))
+                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                .background(DT.Amber.copy(0.1f)).border(1.dp, DT.Amber.copy(0.3f), RoundedCornerShape(12.dp))
                                                 .padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(Icons.Default.Warning, null, tint = DT.Amber, modifier = Modifier.size(16.dp))
                                                 Spacer(Modifier.width(8.dp))
@@ -600,8 +600,8 @@ fun CheckoutScreen(
                                 }
 
                                 // Split payment toggle
-                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                    .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                    .background(DT.Surface).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                                     .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { useSplitPayment = !useSplitPayment; splitCreditInput = "" }
                                     .padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
@@ -622,7 +622,7 @@ fun CheckoutScreen(
                                             leadingIcon = { Icon(Icons.Default.AccountBalanceWallet, null, tint = DT.Teal) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(16.dp),
                                             colors = OutlinedTextFieldDefaults.colors(
                                                 focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                                                 focusedTextColor = DT.Ink, unfocusedTextColor = DT.Ink,
@@ -645,7 +645,7 @@ fun CheckoutScreen(
                                             leadingIcon = { Icon(Icons.Default.Money, null, tint = DT.SubText) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(16.dp),
                                             colors = OutlinedTextFieldDefaults.colors(
                                                 focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                                                 focusedTextColor = DT.Ink, unfocusedTextColor = DT.Ink,
@@ -683,7 +683,7 @@ fun CheckoutScreen(
                 },
                 modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 16.dp),
                 enabled = canComplete && !state.isLoading,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (selectedMethod == PaymentMethod.CREDIT) DT.Teal else DT.Green,
                     disabledContainerColor = DT.Surface2),
@@ -749,7 +749,7 @@ fun CheckoutScreen(
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp)
         ) {
             Box(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(DT.Red)
                 .padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -920,7 +920,7 @@ private fun CustomerSearchSheet(
                 },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = searchKeyboardOptions(), keyboardActions = searchKeyboardActions(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DT.Teal, unfocusedBorderColor = DT.Border,
                     focusedTextColor = DT.Ink, unfocusedTextColor = DT.Ink,
@@ -955,8 +955,8 @@ private fun CustomerSearchSheet(
                 }
                 items(customers, key = { it.id }) { cust ->
                     Box(modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(DT.Surface2).border(1.dp, DT.Border, RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(DT.Surface2).border(1.dp, DT.Border, RoundedCornerShape(16.dp))
                         .clickable(role = androidx.compose.ui.semantics.Role.Button, indication = null, interactionSource = remember { MutableInteractionSource() }) { onSelect(cust) }
                         .padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

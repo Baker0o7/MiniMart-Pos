@@ -371,7 +371,7 @@ private fun ClockInDialog(currency: String, suggestedFloat: Double?, onDismiss: 
         confirmButton = {
             Button(onClick = { onClockIn((openingFloat.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)) },
                 colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Login, null, tint = DT.Ink)
                 Spacer(Modifier.width(6.dp))
@@ -433,7 +433,7 @@ private fun ClockOutDialog(currency: String, blind: Boolean, onOpenDrawer: () ->
                 enabled = closingValue != null && closingValue >= 0.0,
                 colors = ButtonDefaults.buttonColors(containerColor = ErrorRed,
                     disabledContainerColor = ErrorRed.copy(0.4f), disabledContentColor = DT.Ink.copy(0.7f)),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
             ) { Icon(Icons.AutoMirrored.Filled.Logout, null, tint = DT.Ink, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr(com.minimart.pos.R.string.end_shift), color = DT.Ink, fontWeight = FontWeight.Bold) }
         },
         dismissButton = { OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(12.dp), border = androidx.compose.foundation.BorderStroke(1.dp, DT.Border)) { Text(tr(com.minimart.pos.R.string.cancel), color = DT.SubText) } }

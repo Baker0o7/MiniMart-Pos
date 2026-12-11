@@ -90,7 +90,7 @@ fun CashierReportScreen(onBack: () -> Unit, vm: CashierReportViewModel = hiltVie
 @Composable
 private fun CashierCard(p: CashierPerformance, currency: String) {
     val i = p.input
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DT.Surface).border(1.dp, if (p.flags.isEmpty()) DT.Border else DT.Amber.copy(0.6f), RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface).border(1.dp, if (p.flags.isEmpty()) DT.Border else DT.Amber.copy(0.6f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(i.name, color = DT.OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("$currency ${money(i.salesTotal)}", color = DT.TealLight, fontSize = 15.sp, fontWeight = FontWeight.Bold)
