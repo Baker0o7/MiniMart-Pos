@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Backups check there is room first.** Before a backup or a restore the app checks the phone has enough free space and, if not, says how much to free instead of failing halfway. Nothing is changed when it refuses.
+
 ## [1.52.0] - 2026-12-11
 
 - **A calmer, more even look.** Cards, buttons and chips now share one set of corner roundings across every screen, instead of five slightly different ones.

@@ -30,6 +30,8 @@ object BackupManager {
         try {
             val dbFile = context.getDatabasePath(AppDatabase.DATABASE_NAME)
             if (!dbFile.exists()) return@withContext BackupResult.Error("Database file not found")
+            StorageGuard.problem(dbFile.length(), minOf(context.cacheDir.usableSpace, backupDir(context).usableSpace), StorageGuard.Job.BACKUP)
+                ?.let { return@withContext BackupResult.Error(it) }
 
             // The shop database is encrypted on the phone, and an encrypted file only opens with this phone's key.
             // A manual backup is meant to be restorable anywhere, so it is written from a complete plain snapshot.
@@ -262,6 +264,8 @@ object BackupManager {
         if (!backupFile.exists()) return@withContext BackupResult.Error("Backup file not found")
         if (!BackupCrypto.isEncrypted(backupFile)) return@withContext restorePlain(context, backupFile)
         if (passphrase.isNullOrEmpty()) return@withContext BackupResult.Error("This backup is encrypted — enter its passphrase")
+        StorageGuard.problem(backupFile.length(), minOf(context.cacheDir.usableSpace, context.getDatabasePath(AppDatabase.DATABASE_NAME).parentFile?.usableSpace ?: 0L), StorageGuard.Job.RESTORE)
+            ?.let { return@withContext BackupResult.Error(it) }
         val tmp = File(context.cacheDir, "restore_tmp.db")
         try {
             try {
