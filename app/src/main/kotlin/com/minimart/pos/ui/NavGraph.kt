@@ -263,6 +263,7 @@ fun MiniMartNavGraph(
                         onNavigateToCreditOverview = { navController.navigate(Routes.CREDIT_OVERVIEW) { launchSingleTop = true } },
                         onNavigateToMpesa        = { navController.navigate(Routes.MPESA) { launchSingleTop = true } },
                         onNavigateToAnalytics    = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } },
+                        onNavigateToAssistant    = { navController.navigate(Routes.ASSISTANT) { launchSingleTop = true } },
                         onNavigateToStockInsights = { navController.navigate(Routes.STOCK_INSIGHTS) { launchSingleTop = true } },
                         onNavigateToPurchasing   = { navController.navigate(Routes.PURCHASING) { launchSingleTop = true } },
                         onNavigateToLabels       = { navController.navigate(Routes.LABELS) { launchSingleTop = true } },

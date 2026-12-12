@@ -66,6 +66,8 @@
     <string name="card_reports_s">المبيعات وملف PDF</string>
     <string name="card_analytics">التحليلات</string>
     <string name="card_analytics_s">الاتجاهات والربح</string>
+    <string name="card_assistant">اسأل متجرك</string>
+    <string name="card_assistant_s">ذكاء اصطناعي على الهاتف</string>
     <string name="card_insights">رؤى</string>
     <string name="card_insights_s">إعادة الطلب والقيمة</string>
     <string name="card_purchasing">المشتريات</string>

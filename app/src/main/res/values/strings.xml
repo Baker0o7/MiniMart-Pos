@@ -58,6 +58,8 @@
     <string name="card_reports_s">Sales &amp; PDF</string>
     <string name="card_analytics">Analytics</string>
     <string name="card_analytics_s">Trends &amp; profit</string>
+    <string name="card_assistant">Ask your shop</string>
+    <string name="card_assistant_s">AI on this phone</string>
     <string name="card_insights">Insights</string>
     <string name="card_insights_s">Reorder &amp; value</string>
     <string name="card_purchasing">Purchasing</string>

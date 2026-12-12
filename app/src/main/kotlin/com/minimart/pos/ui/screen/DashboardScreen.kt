@@ -95,6 +95,7 @@ fun DashboardScreen(
     onNavigateToCreditOverview: () -> Unit = {},
     onNavigateToMpesa: () -> Unit = {},
     onNavigateToAnalytics: () -> Unit = {},
+    onNavigateToAssistant: () -> Unit = {},
     onNavigateToStockInsights: () -> Unit = {},
     onNavigateToPurchasing: () -> Unit = {},
     onNavigateToLabels: () -> Unit = {},
@@ -405,6 +406,8 @@ fun DashboardScreen(
                         add(DashCard_("reports",tr(com.minimart.pos.R.string.card_reports),tr(com.minimart.pos.R.string.card_reports_s),Icons.Default.BarChart,Color(0xFF160B2C),PurpleGlow,onNavigateToReports))
                     if (rm.canViewReports(currentRole) && "analytics" !in hidden)
                         add(DashCard_("analytics",tr(com.minimart.pos.R.string.card_analytics),tr(com.minimart.pos.R.string.card_analytics_s),Icons.Default.Insights,Color(0xFF0B1F2C),BlueGlow,onNavigateToAnalytics))
+                    if (rm.canViewReports(currentRole) && "assistant" !in hidden)
+                        add(DashCard_("assistant",tr(com.minimart.pos.R.string.card_assistant),tr(com.minimart.pos.R.string.card_assistant_s),Icons.Default.AutoAwesome,Color(0xFF160B2C),PurpleGlow,onNavigateToAssistant))
                     if (rm.canEditPrices(currentRole) && "stockinsights" !in hidden)
                         add(DashCard_("stockinsights",tr(com.minimart.pos.R.string.card_insights),tr(com.minimart.pos.R.string.card_insights_s),Icons.Default.Inventory2,Color(0xFF1E1708),AmberGlow,onNavigateToStockInsights))
                     if (rm.canEditPrices(currentRole) && "purchasing" !in hidden)
