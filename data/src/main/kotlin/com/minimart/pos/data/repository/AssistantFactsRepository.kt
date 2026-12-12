@@ -17,7 +17,7 @@ class AssistantFactsRepository @Inject constructor(
     private val profit: ProfitBreakdownRepository
 ) {
     suspend fun gather(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): ShopFacts {
-        val today = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(now), zone)
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         fun startOf(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
         val lines = mutableListOf<String>()
         for ((label, from) in listOf("today" to today, "the last 7 days" to today.minusDays(6), "the last 30 days" to today.minusDays(29))) {
