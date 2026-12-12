@@ -1,0 +1,63 @@
+package com.minimart.pos.util
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ShopAssistantTest {
+    private val facts = ShopFacts(listOf("Sales this week: 1,250,000 (KES 12,500.00)", "Best seller: Sugar 1kg, 84 sold", "Low stock: Milk 500ml (3 left)"))
+
+    @Test fun `an answer built only from the facts passes`() {
+        val v = AnswerGuard.check("Sugar 1kg sold best with 84 sold. Sales were KES 12,500.00 this week.", facts)
+        assertTrue(v is AnswerGuard.Verdict.Ok)
+    }
+
+    @Test fun `a number the app never supplied is rejected`() {
+        val v = AnswerGuard.check("You sold 90 sugar and made 12,500.00.", facts) as AnswerGuard.Verdict.Rejected
+        assertEquals(listOf("90"), v.stray)
+    }
+
+    @Test fun `a sum the model did itself is rejected`() {
+        val v = AnswerGuard.check("Sugar plus milk is 87 items.", facts)
+        assertTrue(v is AnswerGuard.Verdict.Rejected)
+    }
+
+    @Test fun `commas and trailing zeros do not matter`() {
+        assertTrue(AnswerGuard.check("Sales were 12500.0 shillings, or 1250000 cents.", facts) is AnswerGuard.Verdict.Ok)
+    }
+
+    @Test fun `numbers the owner typed may be repeated`() {
+        assertTrue(AnswerGuard.check("Over the last 7 days: sugar sold 84.", facts, "show the last 7 days") is AnswerGuard.Verdict.Ok)
+    }
+
+    @Test fun `an empty answer is rejected`() = assertTrue(AnswerGuard.check("   ", facts) is AnswerGuard.Verdict.Rejected)
+
+    @Test fun `an answer with no numbers at all passes`() = assertTrue(AnswerGuard.check("I do not have that information.", facts) is AnswerGuard.Verdict.Ok)
+
+    @Test fun `plain answer is the facts and never invents`() {
+        assertEquals(facts.lines.joinToString("\n"), AnswerGuard.plainAnswer(facts))
+        assertEquals("There is nothing recorded yet to answer that.", AnswerGuard.plainAnswer(ShopFacts(emptyList())))
+    }
+
+    @Test fun `facts are cut on a line boundary`() {
+        val big = ShopFacts((1..500).map { "Line number $it with some padding text" })
+        val t = big.asText(1_000)
+        assertTrue(t.length <= 1_000)
+        assertTrue(t.lines().all { it.startsWith("Line number ") && it.endsWith("padding text") })
+    }
+
+    @Test fun `prompt carries the rules the facts and the question`() {
+        val p = AssistantPrompt.build("  what sold best?  ", facts, "2026-12-12")
+        assertTrue(p.contains("ONLY from the facts"))
+        assertTrue(p.contains("Best seller: Sugar 1kg"))
+        assertTrue(p.endsWith("Question: what sold best?"))
+    }
+
+    @Test fun `a small phone is told so and an adequate one is not`() {
+        assertTrue(AssistantReadiness.problem(2_000, 800, 4_000)!!.contains("too little memory"))
+        assertEquals("No assistant model has been added yet.", AssistantReadiness.problem(6_000, 0, 4_000))
+        assertTrue(AssistantReadiness.problem(6_000, 800, 100)!!.contains("space"))
+        assertNull(AssistantReadiness.problem(6_000, 800, 4_000))
+    }
+}
