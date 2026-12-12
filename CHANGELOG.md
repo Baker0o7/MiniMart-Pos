@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.53.0] - 2026-12-13
 
 - **Backups check there is room first.** Before a backup or a restore the app checks the phone has enough free space and, if not, says how much to free instead of failing halfway. Nothing is changed when it refuses.
 
