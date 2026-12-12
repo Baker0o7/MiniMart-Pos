@@ -62,3 +62,7 @@
 # ── SQLCipher (native library calls back into these classes) ─────────────────
 -keep class net.zetetic.database.** { *; }
 -keep interface net.zetetic.database.** { *; }
+
+# LiteRT-LM talks to its native library by Java class and method name, so R8 must not rename or remove them.
+-keep class com.google.ai.edge.litertlm.** { *; }
+-dontwarn com.google.ai.edge.litertlm.**

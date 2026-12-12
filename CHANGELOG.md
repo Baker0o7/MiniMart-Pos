@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Ask your shop (new, needs a model file).** In Reports, the menu has "Ask your shop". Add a language-model file once (a .litertlm file, several hundred MB, copied from the phone), then ask things like "what sold best this week?". The assistant runs on the phone with no internet. The app works out every figure from your records; if the assistant quotes a number that is not in your records, its answer is dropped and the plain facts are shown. It will not start on phones with under about 3.5 GB of memory. It is slow on a mid-range phone (up to a minute per answer).
+
 ## [1.53.0] - 2026-12-13
 
 - **Backups check there is room first.** Before a backup or a restore the app checks the phone has enough free space and, if not, says how much to free instead of failing halfway. Nothing is changed when it refuses.

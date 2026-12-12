@@ -149,6 +149,8 @@ dependencies {
     implementation(libs.datastore.preferences)
     // ML Kit + CameraX
     implementation(libs.mlkit.barcode)
+    // On-device language model for the "Ask your shop" assistant (reads a .litertlm file the owner adds; nothing leaves the phone).
+    implementation(libs.litertlm.android)
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
