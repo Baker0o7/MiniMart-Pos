@@ -498,7 +498,7 @@ fun DashboardScreen(
 @Composable
 internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: Color, glow: Color,
     editing: Boolean, dragging: Boolean, selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit,
-    roomy: Boolean = false, badge: Int = 0) {
+    roomy: Boolean = false, badge: Int = 0, stretch: Boolean = false) {
     // A press-scale animation gives the tap visible feedback during the screen transition.
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -506,7 +506,7 @@ internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: C
     val scale by animateFloatAsState(if (lifted) 1.08f else if (isPressed) 0.95f else 1f, label = "cardPress")
 
     // fillMaxHeight: when a longer name wraps to two lines, the tiles beside it stretch to the same height.
-    Box(modifier = Modifier.fillMaxWidth().fillMaxHeight()
+    Box(modifier = Modifier.fillMaxWidth().then(if (stretch) Modifier.fillMaxHeight() else Modifier)
         .defaultMinSize(minHeight = if (roomy) 82.dp else 58.dp)
         .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (dragging) 0.85f else 1f }
         .clip(RoundedCornerShape(16.dp))
@@ -667,7 +667,7 @@ internal fun QuickActionGrid(
                     ) {
                         DashActionCard(c.title, c.sub, c.icon, c.bg, c.glow, editing,
                             dragging = dragId == c.id, selected = pickedId == c.id,
-                            onClick = c.action, onLongClick = onStartEditing, roomy = cols <= 2, badge = badges[c.id] ?: 0)
+                            onClick = c.action, onLongClick = onStartEditing, roomy = cols <= 2, badge = badges[c.id] ?: 0, stretch = true)
                         if (editing) DashBadge { onHide(c.id) }
                     }
                 }
