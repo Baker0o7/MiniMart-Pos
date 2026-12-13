@@ -131,6 +131,35 @@ class CartViewModel @Inject constructor(
                 )
             }
         }
+        // Rescue a sale that was in progress when the phone died: put it on hold, then keep saving the live cart.
+        viewModelScope.launch {
+            try {
+                val draft = com.minimart.pos.util.HeldCarts.decode(settingsRepo.cartDraftJson.first()).firstOrNull()
+                if (draft != null) {
+                    if (com.minimart.pos.util.CartRecovery.shouldRecover(draft.createdAt, draft.lines.size, System.currentTimeMillis())) {
+                        heldMutex.withLock {
+                            val current = com.minimart.pos.util.HeldCarts.decode(settingsRepo.heldCartsJson.first())
+                            if (current.none { it.id == draft.id })
+                                settingsRepo.setHeldCartsJson(com.minimart.pos.util.HeldCarts.encode(com.minimart.pos.util.HeldCarts.add(current, draft)))
+                        }
+                    }
+                    settingsRepo.setCartDraftJson("")
+                }
+                _uiState.map { st -> st.items.map { Triple(it.product.id, it.quantity, it.weightKg) } to st.discount }
+                    .distinctUntilChanged()
+                    .collectLatest { (lines, _) ->
+                        if (lines.isEmpty()) { settingsRepo.setCartDraftJson(""); return@collectLatest }
+                        kotlinx.coroutines.delay(com.minimart.pos.util.CartRecovery.SAVE_DELAY_MS)
+                        val st = _uiState.value
+                        if (st.items.isEmpty()) return@collectLatest
+                        val now = System.currentTimeMillis()
+                        settingsRepo.setCartDraftJson(com.minimart.pos.util.HeldCarts.encode(listOf(com.minimart.pos.util.HeldCart(
+                            id = now, createdAt = now, discount = st.discount, total = st.total, itemCount = st.itemCount,
+                            lines = st.items.map { com.minimart.pos.util.HeldLine(it.product.id, it.quantity, it.weightKg, it.discount) }))))
+                    }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { /* recovery is a safety net: never let it break selling */ }
+        }
         // Listen to keyboard/HID scanner events
         viewModelScope.launch {
             keyboardScanner.barcodeFlow

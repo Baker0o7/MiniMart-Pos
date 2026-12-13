@@ -34,7 +34,8 @@ data class AccountingState(
 @HiltViewModel
 class AccountingViewModel @Inject constructor(
     private val ledger: LedgerRepository,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val salesRepo: com.minimart.pos.data.repository.SaleRepository
 ) : ViewModel() {
     private var actor = ""
     fun setActor(name: String) { actor = name }
@@ -109,8 +110,13 @@ class AccountingViewModel @Inject constructor(
                     j.lines.map { WorkbookJournalLine(j.entry.id, day.format(Date(j.entry.at)), j.entry.sourceType, j.entry.memo, Accounts.name(it.account), it.debit, it.credit, note) }
                 }
                 val closes = ledger.closedMonths().sortedBy { it.month }.map { WorkbookClose(it.month, day.format(Date(it.closedAt)), it.closedBy, it.netProfitCents) }
+                val vat = com.minimart.pos.util.VatSummary.byMonth(
+                    salesRepo.getSalesByDateRange(from, to).first()
+                        .filter { it.status == com.minimart.pos.data.entity.SaleStatus.COMPLETED }
+                        .map { com.minimart.pos.util.VatSale(it.createdAt, com.minimart.pos.util.Money.fromDouble(it.totalAmount).cents, com.minimart.pos.util.Money.fromDouble(it.taxAmount).cents) },
+                    java.time.ZoneId.systemDefault())
                 val label = when (s.period) { CashierPeriod.TODAY -> "Today"; CashierPeriod.YESTERDAY -> "Yesterday"; CashierPeriod.WEEK -> "Last 7 days"; CashierPeriod.MONTH -> "Last 30 days" }
-                val bytes = XlsxWriter.build(AccountantWorkbook.sheets(settings.storeName.first(), label, s.currency, s.accounts, income, sheet, lines, closes))
+                val bytes = XlsxWriter.build(AccountantWorkbook.sheets(settings.storeName.first(), label, s.currency, s.accounts, income, sheet, lines, closes, vat))
                 onReady(AccountingFiles.writeXlsx(context, "accountant_workbook", bytes))
             } catch (e: Exception) {
                 _state.value = _state.value.copy(message = ErrorAdvice.explain(e, Lang.t("making the Excel file", "إنشاء ملف Excel")))

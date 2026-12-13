@@ -5,6 +5,12 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Your sale survives a dead battery.** The sale you are ringing up is saved as you go. If the phone switches off or the app is closed, it comes back as a held sale next time you open the app.
+- **Unusual stock losses are flagged.** Store Health now warns when a single write-off is much bigger than usual, when one product is losing far more than normal this week, or when theft or missing stock has not been looked at.
+- **VAT sheet for your accountant.** The Excel workbook now has a VAT sheet: sales including VAT, the VAT inside them and sales without VAT, month by month.
+
 ## [1.55.0] - 2026-12-13
 
 - **"Ask your shop" on Home.** The assistant now has its own tile among the quick actions, for owners and managers. Like any tile it can be moved or hidden.

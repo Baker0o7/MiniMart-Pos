@@ -38,6 +38,7 @@ class SettingsRepository @Inject constructor(
         val KEY_MPESA_SAFARICOM_ONLY = booleanPreferencesKey("mpesa_safaricom_only")
         val KEY_SYNC_SERVER = booleanPreferencesKey("sync_server_enabled")
         val KEY_HELD_CARTS = stringPreferencesKey("held_carts")
+        val KEY_CART_DRAFT = stringPreferencesKey("cart_draft")
         val KEY_ACCENT = stringPreferencesKey("accent")
         val KEY_BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
         val KEY_TELEMETRY = booleanPreferencesKey("telemetry_opt_in")
@@ -183,6 +184,10 @@ class SettingsRepository @Inject constructor(
     /** Parked sales as JSON; the format lives in the app module (HeldCarts). */
     val heldCartsJson: Flow<String> = context.dataStore.data.map { it[KEY_HELD_CARTS] ?: "" }
     suspend fun setHeldCartsJson(json: String) = context.dataStore.edit { it[KEY_HELD_CARTS] = json }
+
+    /** The sale being rung right now, saved as it changes so a dead battery does not lose it (see CartRecovery). */
+    val cartDraftJson: Flow<String> = context.dataStore.data.map { it[KEY_CART_DRAFT] ?: "" }
+    suspend fun setCartDraftJson(json: String) = context.dataStore.edit { if (json.isEmpty()) it.remove(KEY_CART_DRAFT) else it[KEY_CART_DRAFT] = json }
     /** When on, an M-Pesa sale needs a code that matches a payment this phone received. */
     val mpesaStrict: Flow<Boolean> = context.dataStore.data.map { it[KEY_MPESA_STRICT] ?: true }
     suspend fun setMpesaStrict(v: Boolean) = context.dataStore.edit { it[KEY_MPESA_STRICT] = v }

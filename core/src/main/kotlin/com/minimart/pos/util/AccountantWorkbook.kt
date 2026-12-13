@@ -6,6 +6,19 @@ data class WorkbookJournalLine(
     val account: String, val debit: Long, val credit: Long, val note: String
 )
 
+/** A completed sale as the VAT sheet needs it: when, what the customer paid, and the VAT that was inside that price. */
+data class VatSale(val at: Long, val grossCents: Long, val vatCents: Long)
+
+data class VatMonth(val month: String, val sales: Int, val grossCents: Long, val vatCents: Long) { val netCents: Long get() = grossCents - vatCents }
+
+object VatSummary {
+    /** Output VAT by month. Selling prices include VAT, so the VAT is read out of the price, never added on top. */
+    fun byMonth(sales: List<VatSale>, zone: java.time.ZoneId): List<VatMonth> =
+        sales.groupBy { java.time.Instant.ofEpochMilli(it.at).atZone(zone).let { z -> String.format(java.util.Locale.ROOT, "%04d-%02d", z.year, z.monthValue) } }
+            .map { (m, l) -> VatMonth(m, l.size, l.sumOf { it.grossCents }, l.sumOf { it.vatCents }) }
+            .sortedBy { it.month }
+}
+
 data class WorkbookClose(val month: String, val closedOn: String, val closedBy: String, val netProfitCents: Long)
 
 /**
@@ -19,7 +32,8 @@ object AccountantWorkbook {
     fun sheets(
         store: String, period: String, currency: String,
         accounts: List<AccountBalance>, income: IncomeStatement, sheet: BalanceSheet,
-        journal: List<WorkbookJournalLine>, closes: List<WorkbookClose>
+        journal: List<WorkbookJournalLine>, closes: List<WorkbookClose>,
+        vat: List<VatMonth> = emptyList()
     ): List<XlsxSheet> {
         val summary = XlsxSheet("Summary", listOf(
             listOf(t(store, true)),
@@ -69,6 +83,13 @@ object AccountantWorkbook {
             add(listOf(t("Month", true), t("Closed on", true), t("Closed by", true), t("Net profit", true)))
             closes.forEach { add(listOf(t(it.month), t(it.closedOn), t(it.closedBy), m(it.netProfitCents))) }
         })
-        return listOf(summary, tb, inc, bs, jr, cl)
+        if (vat.isEmpty()) return listOf(summary, tb, inc, bs, jr, cl)
+        val vs = XlsxSheet("VAT (output)", buildList {
+            add(listOf(t("Month", true), t("Sales", true), t("Sales incl. VAT", true), t("VAT included", true), t("Sales excl. VAT", true)))
+            vat.forEach { add(listOf(t(it.month), XlsxCell.Num(it.sales.toDouble()), m(it.grossCents), m(it.vatCents), m(it.netCents))) }
+            add(listOf(t("Total", true), XlsxCell.Num(vat.sumOf { it.sales }.toDouble(), true), m(vat.sumOf { it.grossCents }, true), m(vat.sumOf { it.vatCents }, true), m(vat.sumOf { it.netCents }, true)))
+            add(listOf(t("Output VAT only: VAT collected on completed sales, from the VAT rate set on each product. VAT paid on purchases is not recorded, so the VAT to pay is for your accountant to work out.")))
+        })
+        return listOf(summary, tb, inc, bs, jr, cl, vs)
     }
 }

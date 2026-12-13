@@ -63,7 +63,8 @@ class StoreHealthViewModel @Inject constructor(
     private val shifts: ShiftRepository,
     private val pinHasher: PinHasher,
     private val prefs: SharedPreferences,
-    private val audit: com.minimart.pos.util.AuditLogger
+    private val audit: com.minimart.pos.util.AuditLogger,
+    private val db: com.minimart.pos.data.db.AppDatabase
 ) : ViewModel() {
     private val _state = MutableStateFlow(StoreHealthState())
     val state: StateFlow<StoreHealthState> = _state.asStateFlow()
@@ -142,6 +143,13 @@ class StoreHealthViewModel @Inject constructor(
         val stale = runCatching { shifts.openShifts().count { now - it.clockIn > 16L * 60 * 60 * 1000 } }.getOrDefault(0)
         val freeMb = runCatching { StatFs(context.filesDir.path).availableBytes / (1024 * 1024) }.getOrNull()
 
+        val lossAlerts = runCatching {
+            val entries = db.stockControlDao().lossesSince(now - 35 * dayMs).first().mapNotNull { l ->
+                com.minimart.pos.util.LossReason.from(l.reason)?.let { com.minimart.pos.util.LossEntry(l.productName, it, l.quantity, com.minimart.pos.util.Money.fromDouble(l.costValue), l.at, l.reviewed) }
+            }
+            com.minimart.pos.util.LossWatch.detect(entries, now)
+        }.getOrDefault(emptyList())
+
         val inputs = HealthInputs(
             dataProblems = report?.issues?.size,
             lastBackupAgeDays = if (lastBackup > 0) ((now - lastBackup) / dayMs).toInt() else null,
@@ -163,7 +171,8 @@ class StoreHealthViewModel @Inject constructor(
             lastSyncAgeHours = prefs.getLong("last_sync_at", 0L).takeIf { it > 0 }?.let { ((now - it).coerceAtLeast(0L)) / 3_600_000L },
             syncConflicts = runCatching { audit.countOf(com.minimart.pos.util.AuditEvent.SYNC_CONFLICT) }.getOrDefault(0),
             crashLoop = com.minimart.pos.util.StartupGuard.isInLoop(context, now),
-            centRepairs = com.minimart.pos.util.CentRepairLog.recent(context, now)
+            centRepairs = com.minimart.pos.util.CentRepairLog.recent(context, now),
+            lossAlerts = lossAlerts
         )
         return inputs to (report?.issues.orEmpty().take(10))
     }

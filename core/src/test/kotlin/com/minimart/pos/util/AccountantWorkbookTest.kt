@@ -44,4 +44,16 @@ class AccountantWorkbookTest {
         assertTrue(names.contains("xl/worksheets/sheet6.xml"))
         assertTrue(journalXml.contains("=Rent") && !journalXml.contains("<f>"))
     }
+
+    @Test fun `vat is read out of the price and grouped by month`() {
+        val z = java.time.ZoneId.of("UTC")
+        fun at(y: Int, mo: Int, d: Int) = java.time.LocalDate.of(y, mo, d).atStartOfDay(z).toInstant().toEpochMilli()
+        val m = VatSummary.byMonth(listOf(
+            VatSale(at(2026, 11, 3), 11_600, 1_600), VatSale(at(2026, 11, 20), 5_800, 800), VatSale(at(2026, 12, 1), 1_160, 160)), z)
+        assertEquals(listOf("2026-11", "2026-12"), m.map { it.month })
+        assertEquals(2, m[0].sales)
+        assertEquals(17_400L, m[0].grossCents)
+        assertEquals(2_400L, m[0].vatCents)
+        assertEquals(15_000L, m[0].netCents)
+    }
 }

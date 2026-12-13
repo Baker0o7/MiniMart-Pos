@@ -41,7 +41,9 @@ data class HealthInputs(
     /** The app has been closing again and again right after opening (see [CrashLoopGuard]). */
     val crashLoop: Boolean = false,
     /** Sales whose saved cents had to be corrected at start-up in the last two weeks. Should always be 0. */
-    val centRepairs: Int = 0
+    val centRepairs: Int = 0,
+    /** Stock write-offs that are out of the ordinary this week (see [LossWatch]). */
+    val lossAlerts: List<LossAlert> = emptyList()
 )
 
 /** Turns raw numbers into plain-language checks, worst problems first. Pure, so it can be tested. */
@@ -98,6 +100,9 @@ object StoreHealth {
         // During the pilot any single one of these is a stop sign.
         if (i.centRepairs > 0) out += HealthCheck("cent_repair", Lang.t("Sale totals were corrected", "تم تصحيح إجماليات مبيعات"), HealthLevel.BAD,
             Lang.t("${i.centRepairs} sale(s) had a wrong stored total and were corrected when the app started. This should never happen: share the problem report from this screen.", "تم تصحيح إجمالي ${i.centRepairs} عملية بيع كان مخزّنًا بشكل خاطئ عند بدء التطبيق. يجب ألا يحدث هذا: شارك تقرير المشكلة من هذه الشاشة."), HealthAction.DATA_CHECK)
+
+        if (i.lossAlerts.isNotEmpty()) out += HealthCheck("loss_watch", Lang.t("Unusual stock losses", "خسائر مخزون غير معتادة"), HealthLevel.WARN,
+            i.lossAlerts.take(3).joinToString(" ") { "${it.title}. ${it.detail}" })
 
         i.freeStorageMb?.let { mb ->
             out += when {
