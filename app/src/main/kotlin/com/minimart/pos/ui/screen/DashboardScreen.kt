@@ -505,7 +505,8 @@ internal fun DashActionCard(title: String, sub: String, icon: ImageVector, bg: C
     val lifted = dragging || selected
     val scale by animateFloatAsState(if (lifted) 1.08f else if (isPressed) 0.95f else 1f, label = "cardPress")
 
-    Box(modifier = Modifier.fillMaxWidth()
+    // fillMaxHeight: when a longer name wraps to two lines, the tiles beside it stretch to the same height.
+    Box(modifier = Modifier.fillMaxWidth().fillMaxHeight()
         .defaultMinSize(minHeight = if (roomy) 82.dp else 58.dp)
         .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (dragging) 0.85f else 1f }
         .clip(RoundedCornerShape(16.dp))
@@ -620,7 +621,7 @@ internal fun QuickActionGrid(
             verticalArrangement = Arrangement.spacedBy(gap), maxItemsInEachRow = cols) {
             order.mapNotNull { id -> cards.firstOrNull { it.id == id } }.forEach { c ->
                 key(c.id) {
-                    Box(Modifier.width(tileWidth)
+                    Box(Modifier.width(tileWidth).fillMaxRowHeight()
                         .onGloballyPositioned { bounds[c.id] = it.boundsInRoot() }
                         // Screen-reader users cannot drag: give them the same moves as actions while arranging.
                         .semantics(mergeDescendants = true) {

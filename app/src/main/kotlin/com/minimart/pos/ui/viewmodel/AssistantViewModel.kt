@@ -10,6 +10,7 @@ import com.minimart.pos.ai.LiteRtAnswerer
 import com.minimart.pos.data.repository.AssistantFactsRepository
 import com.minimart.pos.util.AnswerGuard
 import com.minimart.pos.util.AssistantPrompt
+import com.minimart.pos.util.FactPicker
 import com.minimart.pos.util.AssistantReadiness
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,6 +28,7 @@ data class AssistantUi(
     val modelMb: Long = 0,
     val blocker: String? = null,
     val busy: Boolean = false,
+    val asked: String? = null,
     val answer: String? = null,
     /** True when the model's own wording was kept; false when the plain facts were shown instead. */
     val fromModel: Boolean = false,
@@ -69,18 +71,18 @@ class AssistantViewModel @Inject constructor(
     fun ask(question: String) {
         val q = question.trim()
         if (q.isEmpty() || _ui.value.busy || _ui.value.blocker != null) return
-        _ui.update { it.copy(busy = true, answer = null, note = null) }
+        _ui.update { it.copy(busy = true, asked = q, answer = null, note = null) }
         viewModelScope.launch {
             val facts = factsRepo.gather()
-            val prompt = AssistantPrompt.build(q, facts, LocalDate.now().toString())
+            val prompt = AssistantPrompt.build(q, FactPicker.prioritise(q, facts), LocalDate.now().toString())
             when (val reply = answerer.ask(prompt)) {
                 is LiteRtAnswerer.Reply.Failed -> _ui.update {
-                    it.copy(busy = false, answer = AnswerGuard.plainAnswer(facts), fromModel = false, note = reply.why)
+                    it.copy(busy = false, answer = AnswerGuard.plainAnswer(facts, question = q), fromModel = false, note = reply.why)
                 }
                 is LiteRtAnswerer.Reply.Text -> when (val v = AnswerGuard.check(reply.text, facts, q)) {
                     is AnswerGuard.Verdict.Ok -> _ui.update { it.copy(busy = false, answer = v.text, fromModel = true) }
                     is AnswerGuard.Verdict.Rejected -> _ui.update {
-                        it.copy(busy = false, answer = AnswerGuard.plainAnswer(facts), fromModel = false,
+                        it.copy(busy = false, answer = AnswerGuard.plainAnswer(facts, question = q), fromModel = false,
                             note = "The assistant's answer used a figure that is not in your records, so it was not shown. Here are the facts instead.")
                     }
                 }

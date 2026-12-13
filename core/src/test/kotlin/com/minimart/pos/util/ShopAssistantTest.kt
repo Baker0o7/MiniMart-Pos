@@ -60,4 +60,32 @@ class ShopAssistantTest {
         assertTrue(AssistantReadiness.problem(6_000, 800, 100)!!.contains("space"))
         assertNull(AssistantReadiness.problem(6_000, 800, 4_000))
     }
+
+    private val picked = ShopFacts(listOf(
+        "Sales today: 3 sales, takings KES 900", "Gross profit today: KES 200", "Expenses today: KES 50",
+        "Sales in the last 7 days: 20 sales, takings KES 6,000", "Gross profit in the last 7 days: KES 1,500",
+        "Best sellers in the last 30 days: Milk (40 sold)", "Running low on stock: Sugar (2 left)"))
+
+    @Test fun `a profit question this week shows only the weekly profit line`() {
+        assertEquals(listOf("Gross profit in the last 7 days: KES 1,500"), FactPicker.relevant("What is my profit this week?", picked))
+    }
+
+    @Test fun `a stock question shows the low stock line`() {
+        assertEquals(listOf("Running low on stock: Sugar (2 left)"), FactPicker.relevant("what is running low?", picked))
+    }
+
+    @Test fun `a question that matches nothing falls back to the first lines`() {
+        assertEquals(picked.lines.take(3), FactPicker.relevant("hello there", picked, 3))
+    }
+
+    @Test fun `relevant facts go first and nothing is lost`() {
+        val p = FactPicker.prioritise("any expenses today", picked)
+        assertEquals("Expenses today: KES 50", p.lines.first())
+        assertEquals(picked.lines.toSet(), p.lines.toSet())
+        assertEquals(picked.lines.size, p.lines.size)
+    }
+
+    @Test fun `plain answer follows the question`() {
+        assertEquals("Expenses today: KES 50", AnswerGuard.plainAnswer(picked, question = "How much did I spend today?"))
+    }
 }

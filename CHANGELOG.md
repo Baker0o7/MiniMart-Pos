@@ -10,6 +10,8 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 - **Your sale survives a dead battery.** The sale you are ringing up is saved as you go. If the phone switches off or the app is closed, it comes back as a held sale next time you open the app.
 - **Unusual stock losses are flagged.** Store Health now warns when a single write-off is much bigger than usual, when one product is losing far more than normal this week, or when theft or missing stock has not been looked at.
 - **VAT sheet for your accountant.** The Excel workbook now has a VAT sheet: sales including VAT, the VAT inside them and sales without VAT, month by month.
+- **A smarter, tidier "Ask your shop".** Tap a suggested question instead of typing, and ask about yesterday as well. When the assistant shows plain facts it now shows only the ones that answer your question, and the model sees those first. It tells you when it is ready.
+- **Home tiles stay level.** When a long tile name wraps to two lines (like "Ask your shop"), the tiles beside it grow to the same height.
 
 ## [1.55.0] - 2026-12-13
 

@@ -32,6 +32,55 @@ object AssistantPrompt {
     }
 }
 
+/**
+ * Picks the facts that answer THIS question. A small model reads better when the relevant lines come first, and when no
+ * model is available the owner should see only the lines they asked about, not the first eight lines of everything.
+ */
+object FactPicker {
+    private val topicWords = mapOf(
+        "sales" to listOf("sale", "sold", "takings", "revenue", "income", "turnover", "مبيعات", "بعت", "إيراد", "دخل"),
+        "profit" to listOf("profit", "margin", "earn", "ربح", "أرباح"),
+        "expenses" to listOf("expense", "spent", "spend", "cost", "مصروف", "مصاريف", "أنفقت"),
+        "best" to listOf("best", "top", "most", "popular", "selling", "الأكثر", "أفضل"),
+        "stock" to listOf("stock", "low", "running out", "reorder", "restock", "left", "مخزون", "ينفد", "النفاد", "منخفض")
+    )
+    private val topicPrefix = mapOf("sales" to "Sales ", "profit" to "Gross profit ", "expenses" to "Expenses ", "best" to "Best sellers ", "stock" to "Running low")
+    private val periodWords = mapOf(
+        "today" to listOf("today", "اليوم"),
+        "yesterday" to listOf("yesterday", "أمس", "امس"),
+        "the last 7 days" to listOf("week", "7 day", "الأسبوع", "اسبوع"),
+        "the last 30 days" to listOf("month", "30 day", "الشهر")
+    )
+
+    /** The lines that answer [question], best match first; the first [limit] lines when the question matches no topic. */
+    fun relevant(question: String, facts: ShopFacts, limit: Int = 8): List<String> {
+        val q = question.lowercase()
+        val topics = topicWords.filter { (_, w) -> w.any { q.contains(it) } }.keys
+        val onTopic = facts.lines.filter { l -> topics.any { l.startsWith(topicPrefix.getValue(it)) } }
+        if (onTopic.isEmpty()) return facts.lines.take(limit)
+        val periods = periodWords.filter { (_, w) -> w.any { q.contains(it) } }.keys
+        val onPeriod = if (periods.isEmpty()) onTopic else onTopic.filter { l -> periods.any { l.contains(it) } }
+        return onPeriod.ifEmpty { onTopic }.take(limit)
+    }
+
+    /** All facts, with the relevant ones first so a context cut never drops them. */
+    fun prioritise(question: String, facts: ShopFacts): ShopFacts {
+        val first = relevant(question, facts, Int.MAX_VALUE).let { if (it.size == facts.lines.size) emptyList() else it }
+        return ShopFacts(first + facts.lines.filter { it !in first })
+    }
+}
+
+/** Questions the owner can tap instead of typing. Each one is answerable from the facts the app gathers. */
+object AssistantSuggestions {
+    val all: List<Pair<String, String>> = listOf(
+        "How much did I sell today?" to "كم بعت اليوم؟",
+        "What is my profit this week?" to "كم ربحي هذا الأسبوع؟",
+        "What are my best sellers this month?" to "ما الأكثر مبيعاً هذا الشهر؟",
+        "What is running low on stock?" to "ما الذي على وشك النفاد؟",
+        "What did I spend this month?" to "كم أنفقت هذا الشهر؟"
+    )
+}
+
 object AnswerGuard {
     sealed class Verdict {
         data class Ok(val text: String) : Verdict()
@@ -55,9 +104,9 @@ object AnswerGuard {
     }
 
     /** What to show when the model is unavailable or its answer was rejected: the facts themselves, never a guess. */
-    fun plainAnswer(facts: ShopFacts, limit: Int = 8): String =
+    fun plainAnswer(facts: ShopFacts, limit: Int = 8, question: String = ""): String =
         if (facts.lines.isEmpty()) "There is nothing recorded yet to answer that."
-        else facts.lines.take(limit).joinToString("\n")
+        else FactPicker.relevant(question, facts, limit).joinToString("\n")
 }
 
 /** Whether a phone can be asked to run a language model at all. Below the floor the app should not even try. */
