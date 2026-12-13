@@ -87,7 +87,7 @@ object AccountantWorkbook {
         val vs = XlsxSheet("VAT (output)", buildList {
             add(listOf(t("Month", true), t("Sales", true), t("Sales incl. VAT", true), t("VAT included", true), t("Sales excl. VAT", true)))
             vat.forEach { add(listOf(t(it.month), XlsxCell.Num(it.sales.toDouble()), m(it.grossCents), m(it.vatCents), m(it.netCents))) }
-            add(listOf(t("Total", true), XlsxCell.Num(vat.sumOf { it.sales }.toDouble(), true), m(vat.sumOf { it.grossCents }, true), m(vat.sumOf { it.vatCents }, true), m(vat.sumOf { it.netCents }, true)))
+            add(listOf(t("Total", true), XlsxCell.Num(vat.sumOf { it.sales }.toDouble()), m(vat.sumOf { it.grossCents }, true), m(vat.sumOf { it.vatCents }, true), m(vat.sumOf { it.netCents }, true)))
             add(listOf(t("Output VAT only: VAT collected on completed sales, from the VAT rate set on each product. VAT paid on purchases is not recorded, so the VAT to pay is for your accountant to work out.")))
         })
         return listOf(summary, tb, inc, bs, jr, cl, vs)
