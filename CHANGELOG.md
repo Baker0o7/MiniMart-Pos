@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.55.0] - 2026-12-13
 
 - **"Ask your shop" on Home.** The assistant now has its own tile among the quick actions, for owners and managers. Like any tile it can be moved or hidden.
 
