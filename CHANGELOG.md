@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **"Ask your shop" looks and feels like a chat.** Your questions appear on the right and the answers on the left, with the newest next to the keyboard. The input is a rounded box with a send button, suggested questions slide along above it, and the model shows as one calm "Assistant ready" line that opens only when you need to change it.
+
 ## [1.57.0] - 2026-12-15
 
 - **Branches, without internet.** Under Reports there is now a Branches screen. Each branch taps Send my summary after closing (a small file of totals: no customers, products or staff) and sends it to the owner by WhatsApp or email. The owner opens the files and sees every shop side by side for 7 or 30 days: takings, profit, expenses and how old each branch's latest report is. Damaged, cut-off or edited files are refused, and a branch using a different currency is not mixed in.
