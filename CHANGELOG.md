@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.56.0] - 2026-12-14
 
 - **Your sale survives a dead battery.** The sale you are ringing up is saved as you go. If the phone switches off or the app is closed, it comes back as a held sale next time you open the app.
 - **Unusual stock losses are flagged.** Store Health now warns when a single write-off is much bigger than usual, when one product is losing far more than normal this week, or when theft or missing stock has not been looked at.
