@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.57.0] - 2026-12-15
 
 - **Branches, without internet.** Under Reports there is now a Branches screen. Each branch taps Send my summary after closing (a small file of totals: no customers, products or staff) and sends it to the owner by WhatsApp or email. The owner opens the files and sees every shop side by side for 7 or 30 days: takings, profit, expenses and how old each branch's latest report is. Damaged, cut-off or edited files are refused, and a branch using a different currency is not mixed in.
 - **Cash-flow forecast.** The Cash flow report now shows the next 14 days: expected takings, expenses and what should be left over, with a usual range and a split by week. It learns each weekday's pattern from the last 8 weeks, reminds you what you owe suppliers, and stays blank until the shop has about two weeks of sales.
