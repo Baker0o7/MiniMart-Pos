@@ -41,7 +41,7 @@ import com.minimart.pos.ui.viewmodel.ReportsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers: () -> Unit = {}, onCashFlow: () -> Unit = {}, onAccounts: () -> Unit = {}, onAssistant: () -> Unit = {}, onSupplierBalances: () -> Unit = {}, vm: ReportsViewModel = hiltViewModel()) {
+fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers: () -> Unit = {}, onCashFlow: () -> Unit = {}, onAccounts: () -> Unit = {}, onAssistant: () -> Unit = {}, onBranches: () -> Unit = {}, onSupplierBalances: () -> Unit = {}, vm: ReportsViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val period by vm.period.collectAsStateWithLifecycle()
     val customRange by vm.customRange.collectAsStateWithLifecycle()
@@ -115,6 +115,7 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                             androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Cash flow", "التدفق النقدي")) }, onClick = { moreOpen = false; onCashFlow() })
                             androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Accounts (ledger)", "الحسابات (الدفتر)")) }, onClick = { moreOpen = false; onAccounts() })
                             androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Ask your shop", "اسأل متجرك")) }, onClick = { moreOpen = false; onAssistant() })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Branches", "الفروع")) }, onClick = { moreOpen = false; onBranches() })
                             androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Supplier balances", "أرصدة الموردين")) }, onClick = { moreOpen = false; onSupplierBalances() })
                         }
                     }

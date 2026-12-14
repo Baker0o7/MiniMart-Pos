@@ -98,6 +98,22 @@ fun CashFlowScreen(onBack: () -> Unit, vm: MoneyReportsViewModel = hiltViewModel
                     }
                 }
                 item {
+                    val f = ui.forecast
+                    Card {
+                        Text(Lang.t("Next 14 days (estimate)", "الأيام الـ14 القادمة (تقدير)"), color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        if (f == null) Text(Lang.t("Not enough history yet. The forecast appears after about two weeks of sales.", "لا يوجد سجل كافٍ بعد. يظهر التوقع بعد نحو أسبوعين من المبيعات."), color = DT.SubText, fontSize = 12.sp)
+                        else {
+                            Line(Lang.t("Expected takings", "المقبوضات المتوقعة"), "$c ${amt(Money.fromCents(f.expectedTakingsCents))}")
+                            Line(Lang.t("Expected expenses", "المصروفات المتوقعة"), "$c ${amt(Money.fromCents(f.expectedExpensesCents))}")
+                            Line(Lang.t("Expected left over", "المتوقع أن يتبقى"), "$c ${amt(Money.fromCents(f.expectedNetCents))}", if (f.expectedNetCents < 0) DT.Red else DT.Green, bold = true)
+                            Text(Lang.t("Usual range: ${amt(Money.fromCents(f.lowNetCents))} to ${amt(Money.fromCents(f.highNetCents))}", "النطاق المعتاد: ${amt(Money.fromCents(f.lowNetCents))} إلى ${amt(Money.fromCents(f.highNetCents))}"), color = DT.SubText, fontSize = 12.sp)
+                            f.weeks.forEachIndexed { i, w -> Line("   " + Lang.t("Week ${i + 1}", "الأسبوع ${i + 1}"), amt(Money.fromCents(w.netCents))) }
+                            if (r.owedToSuppliers.isPositive()) Text(Lang.t("You also owe suppliers $c ${amt(r.owedToSuppliers)} right now. Plan for it.", "كما أنك مدين للموردين بمبلغ $c ${amt(r.owedToSuppliers)} الآن. خطط له."), color = DT.Amber, fontSize = 12.sp)
+                            Text(Lang.t("Based on the last ${f.basedOnDays} days: each weekday sells what it usually does, expenses at the daily average. Takings include sales on account until customers pay. It does not know about holidays or a big purchase coming.", "مبني على آخر ${f.basedOnDays} يومًا: كل يوم من الأسبوع يبيع كعادته والمصروفات بمتوسطها اليومي. تشمل المقبوضات البيع الآجل حتى يدفع العملاء. لا يعرف العطلات أو مشتريات كبيرة قادمة."), color = DT.SubText, fontSize = 11.sp)
+                        }
+                    }
+                }
+                item {
                     Card {
                         Line(Lang.t("Money in", "الداخل"), "$c ${amt(r.moneyIn)}", DT.Green, bold = true)
                         r.salesIn.forEach { Line("   ${methodName(it.method)}", amt(it.net)) }

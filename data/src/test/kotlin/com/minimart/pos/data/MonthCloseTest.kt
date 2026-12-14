@@ -114,3 +114,37 @@ class Migration33To34Test : DbTestBase() {
         helper.close()
     }
 }
+
+
+class Migration34To35Test : DbTestBase() {
+    @Test fun createsTheBranchTableAndRunsTwice() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(ctx).name(null)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(34) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {}
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build())
+        val sdb = helper.writableDatabase
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_34_35.migrate(sdb)
+        com.minimart.pos.data.db.AppMigrations.MIGRATION_34_35.migrate(sdb)
+        sdb.execSQL("INSERT INTO branch_days VALUES ('b1','2026-12-14','Mombasa',3,1000,200,1,50,10,1)")
+        sdb.execSQL("INSERT OR REPLACE INTO branch_days VALUES ('b1','2026-12-14','Mombasa',4,2000,300,1,60,20,2)")
+        sdb.query("SELECT COUNT(*), MAX(takingsCents) FROM branch_days").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals(2000L, c.getLong(1)) }
+        helper.close()
+    }
+
+    @Test fun importingTheSameDayAgainReplacesIt() = kotlinx.coroutines.runBlocking {
+        val dao = db.branchDayDao()
+        fun row(takings: Long) = com.minimart.pos.data.entity.BranchDay("b1", "2026-12-14", "Mombasa", 3, takings, 200, true, 50, 10, 1)
+        dao.upsert(listOf(row(1000), com.minimart.pos.data.entity.BranchDay("b1", "2026-12-13", "Mombasa", 1, 500, 100, true, 0, 0, 1)))
+        dao.upsert(listOf(row(1500)))
+        val all = dao.between("2026-12-01", "2026-12-31")
+        assertEquals(2, all.size)
+        assertEquals(1500L, all.first { it.day == "2026-12-14" }.takingsCents)
+        dao.pruneBefore("2026-12-14")
+        assertEquals(1, dao.between("2026-12-01", "2026-12-31").size)
+        dao.removeBranch("b1")
+        assertEquals(0, dao.between("2026-12-01", "2026-12-31").size)
+    }
+}

@@ -25,6 +25,8 @@ import javax.inject.Inject
 data class MoneyReportsState(
     val loading: Boolean = true, val currency: String = "KES", val period: CashierPeriod = CashierPeriod.MONTH,
     val cashFlow: CashFlowReport? = null,
+    /** Null when the shop has under two weeks of history. [forecastChecked] tells "not enough yet" apart from "still loading". */
+    val forecast: com.minimart.pos.util.CashForecast? = null, val forecastChecked: Boolean = false,
     val balances: List<SupplierBalance> = emptyList(), val account: SupplierAccount? = null, val error: String? = null
 )
 
@@ -32,7 +34,8 @@ data class MoneyReportsState(
 @HiltViewModel
 class MoneyReportsViewModel @Inject constructor(
     private val repo: MoneyReportsRepository,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val profit: com.minimart.pos.data.repository.ProfitBreakdownRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(MoneyReportsState())
     val state: StateFlow<MoneyReportsState> = _state.asStateFlow()
@@ -54,9 +57,20 @@ class MoneyReportsViewModel @Inject constructor(
                     CashierPeriod.WEEK -> startOfDay(6) to Long.MAX_VALUE
                     CashierPeriod.MONTH -> startOfDay(29) to Long.MAX_VALUE
                 }
-                _state.value = _state.value.copy(loading = false, currency = settings.currency.first(), cashFlow = repo.cashFlow(s, e))
+                _state.value = _state.value.copy(loading = false, currency = settings.currency.first(), cashFlow = repo.cashFlow(s, e), forecast = forecast(), forecastChecked = true)
             } catch (e: Exception) { fail(Lang.t("loading the cash-flow report", "تحميل تقرير التدفق النقدي"), e) }
         }
+    }
+
+    /** Looks ahead from the last 8 weeks of the shop's own sales and expenses; see [com.minimart.pos.util.CashForecasts]. */
+    private suspend fun forecast(): com.minimart.pos.util.CashForecast? {
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        val start = today.minusDays(com.minimart.pos.util.CashForecasts.HISTORY_DAYS.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
+        val buckets = profit.byDay(start, System.currentTimeMillis(), zone).filter { it.key < today.toString() }
+        val first = buckets.minOfOrNull { it.key }?.let { java.time.LocalDate.parse(it) }
+        return com.minimart.pos.util.CashForecasts.project(
+            buckets.associate { it.key to it.takings.cents }, buckets.associate { it.key to it.expenses.cents }, first, today)
     }
 
     fun loadBalances() {

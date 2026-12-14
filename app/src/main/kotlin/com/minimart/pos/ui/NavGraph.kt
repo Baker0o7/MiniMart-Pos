@@ -60,6 +60,7 @@ object Routes {
     const val CASH_FLOW = "cash_flow"
     const val ACCOUNTS  = "accounts"
     const val ASSISTANT = "assistant"
+    const val BRANCHES  = "branches"
     const val PRODUCT_IMPORT = "product_import"
     const val SUPPLIER_LEDGER = "supplier_ledger"
     const val EXPENSES  = "expenses"
@@ -438,10 +439,14 @@ fun MiniMartNavGraph(
                         onCashFlow = { navController.navigate(Routes.CASH_FLOW) { launchSingleTop = true } },
                         onAccounts = { navController.navigate(Routes.ACCOUNTS) { launchSingleTop = true } },
                         onAssistant = { navController.navigate(Routes.ASSISTANT) { launchSingleTop = true } },
+                        onBranches = { navController.navigate(Routes.BRANCHES) { launchSingleTop = true } },
                         onSupplierBalances = { navController.navigate(Routes.SUPPLIER_LEDGER) { launchSingleTop = true } }) }
                 }
                 composable(Routes.PRODUCT_IMPORT) {
                     AccessGuard(hasAccess = RoleManager.canAddProducts(authState.currentUser?.role), onBack = guardBack) { ProductImportScreen(onBack = { navController.popBackStack() }, userName = authState.currentUser?.displayName ?: "") }
+                }
+                composable(Routes.BRANCHES) {
+                    AccessGuard(hasAccess = RoleManager.canManageUsers(authState.currentUser?.role), onBack = guardBack) { BranchesScreen(onBack = { navController.popBackStack() }) }
                 }
                 composable(Routes.ASSISTANT) {
                     AccessGuard(hasAccess = com.minimart.pos.util.RoleManager.canViewReports(authState.currentUser?.role), onBack = guardBack) { AssistantScreen(onBack = { navController.popBackStack() }) }

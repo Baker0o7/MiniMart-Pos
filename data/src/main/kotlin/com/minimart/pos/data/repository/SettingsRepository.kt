@@ -39,6 +39,8 @@ class SettingsRepository @Inject constructor(
         val KEY_SYNC_SERVER = booleanPreferencesKey("sync_server_enabled")
         val KEY_HELD_CARTS = stringPreferencesKey("held_carts")
         val KEY_CART_DRAFT = stringPreferencesKey("cart_draft")
+        val KEY_BRANCH_ID = stringPreferencesKey("branch_id")
+        val KEY_BRANCH_NAME = stringPreferencesKey("branch_name")
         val KEY_ACCENT = stringPreferencesKey("accent")
         val KEY_BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
         val KEY_TELEMETRY = booleanPreferencesKey("telemetry_opt_in")
@@ -187,6 +189,18 @@ class SettingsRepository @Inject constructor(
 
     /** The sale being rung right now, saved as it changes so a dead battery does not lose it (see CartRecovery). */
     val cartDraftJson: Flow<String> = context.dataStore.data.map { it[KEY_CART_DRAFT] ?: "" }
+    /** This shop's branch name for the summary files; empty means "use the store name". */
+    val branchName: Flow<String> = context.dataStore.data.map { it[KEY_BRANCH_NAME] ?: "" }
+    suspend fun setBranchName(name: String) = context.dataStore.edit { it[KEY_BRANCH_NAME] = name }
+
+    /** A random code that names this shop in the files it sends, made once and kept. */
+    suspend fun branchId(): String {
+        context.dataStore.data.first()[KEY_BRANCH_ID]?.let { return it }
+        val fresh = java.util.UUID.randomUUID().toString()
+        context.dataStore.edit { if (it[KEY_BRANCH_ID] == null) it[KEY_BRANCH_ID] = fresh }
+        return context.dataStore.data.first()[KEY_BRANCH_ID] ?: fresh
+    }
+
     suspend fun setCartDraftJson(json: String) = context.dataStore.edit { if (json.isEmpty()) it.remove(KEY_CART_DRAFT) else it[KEY_CART_DRAFT] = json }
     /** When on, an M-Pesa sale needs a code that matches a payment this phone received. */
     val mpesaStrict: Flow<Boolean> = context.dataStore.data.map { it[KEY_MPESA_STRICT] ?: true }

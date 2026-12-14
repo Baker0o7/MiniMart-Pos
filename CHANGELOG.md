@@ -7,6 +7,8 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Branches, without internet.** Under Reports there is now a Branches screen. Each branch taps Send my summary after closing (a small file of totals: no customers, products or staff) and sends it to the owner by WhatsApp or email. The owner opens the files and sees every shop side by side for 7 or 30 days: takings, profit, expenses and how old each branch's latest report is. Damaged, cut-off or edited files are refused, and a branch using a different currency is not mixed in.
+- **Cash-flow forecast.** The Cash flow report now shows the next 14 days: expected takings, expenses and what should be left over, with a usual range and a split by week. It learns each weekday's pattern from the last 8 weeks, reminds you what you owe suppliers, and stays blank until the shop has about two weeks of sales.
 - **"Ask your shop" is easier to read and use.** Facts are shown as a neat label and figure, earlier answers stay on screen (newest first) so you can compare them, and each answer can be copied or shared, for example to WhatsApp. After an answer it offers the next questions to ask, shows what it is working on while it thinks, and the first-time setup is spelled out in three steps.
 
 ## [1.56.0] - 2026-12-14
