@@ -88,4 +88,17 @@ class ShopAssistantTest {
     @Test fun `plain answer follows the question`() {
         assertEquals("Expenses today: KES 50", AnswerGuard.plainAnswer(picked, question = "How much did I spend today?"))
     }
+
+    @Test fun `answer rows split label and value`() {
+        val r = AnswerFormat.rows("Sales today: 3 sales, takings KES 900\nRunning low on stock: Sugar (2 left)\nNothing here")
+        assertEquals(AnswerRow("Sales today", "3 sales, takings KES 900"), r[0])
+        assertEquals(AnswerRow("Running low on stock", "Sugar (2 left)"), r[1])
+        assertEquals(AnswerRow("Nothing here", ""), r[2])
+    }
+
+    @Test fun `next questions skip the ones already asked`() {
+        val n = AnswerFormat.nextQuestions(listOf("How much did I sell today?"), 2)
+        assertEquals(2, n.size)
+        assertTrue(n.none { it.first == "How much did I sell today?" })
+    }
 }

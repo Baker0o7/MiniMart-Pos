@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **"Ask your shop" is easier to read and use.** Facts are shown as a neat label and figure, earlier answers stay on screen (newest first) so you can compare them, and each answer can be copied or shared, for example to WhatsApp. After an answer it offers the next questions to ask, shows what it is working on while it thinks, and the first-time setup is spelled out in three steps.
+
 ## [1.56.0] - 2026-12-14
 
 - **Your sale survives a dead battery.** The sale you are ringing up is saved as you go. If the phone switches off or the app is closed, it comes back as a held sale next time you open the app.

@@ -70,6 +70,23 @@ object FactPicker {
     }
 }
 
+/** One row of a plain-facts answer: "Sales today" / "3 sales, takings KES 900". */
+data class AnswerRow(val label: String, val value: String)
+
+object AnswerFormat {
+    /** Splits fact lines at the first ": " so the screen can show a label and a value instead of a wall of text. A line without one is all label. */
+    fun rows(text: String): List<AnswerRow> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { l ->
+        val i = l.indexOf(": ")
+        if (i in 1 until l.length - 2) AnswerRow(l.substring(0, i), l.substring(i + 2)) else AnswerRow(l, "")
+    }
+
+    /** Questions worth offering next: the suggestions not asked yet, in order, at most [max]. */
+    fun nextQuestions(asked: Collection<String>, max: Int = 3): List<Pair<String, String>> {
+        val done = asked.map { it.trim().lowercase() }.toSet()
+        return AssistantSuggestions.all.filter { it.first.lowercase() !in done && it.second.lowercase() !in done }.take(max)
+    }
+}
+
 /** Questions the owner can tap instead of typing. Each one is answerable from the facts the app gathers. */
 object AssistantSuggestions {
     val all: List<Pair<String, String>> = listOf(
