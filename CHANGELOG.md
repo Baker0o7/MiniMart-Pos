@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.59.0] - 2026-12-16
 
 - **"Ask your shop" knows more.** You can now ask who owes you money and how much you owe suppliers, what your biggest expenses are, what to expect over the next two weeks (the same forecast as the Cash flow report), and how your other branches are doing. Two new suggested questions cover debts and the forecast.
 
