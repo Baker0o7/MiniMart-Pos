@@ -24,6 +24,16 @@ class ProfitBreakdownRepository @Inject constructor(private val db: AppDatabase)
         reversedAt = if (r.status == "COMPLETED") 0L else if (r.statusChangedAt > 0) r.statusChangedAt else r.createdAt
     )
 
+    /** The 14-day look ahead used by the Cash flow report and the assistant; null with under two weeks of history. */
+    suspend fun cashForecast(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): com.minimart.pos.util.CashForecast? {
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val start = today.minusDays(com.minimart.pos.util.CashForecasts.HISTORY_DAYS.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
+        val buckets = byDay(start, now, zone).filter { it.key < today.toString() }
+        val first = buckets.minOfOrNull { it.key }?.let { java.time.LocalDate.parse(it) }
+        return com.minimart.pos.util.CashForecasts.project(
+            buckets.associate { it.key to it.takings.cents }, buckets.associate { it.key to it.expenses.cents }, first, today)
+    }
+
     suspend fun byDay(start: Long, end: Long, zone: ZoneId = ZoneId.systemDefault()): List<ProfitBucket> {
         val sales = db.saleDao().profitRows(start, end).map(::toSale)
         val expenses = db.expenseDao().getExpensesByDateRange(start, end).first().map { it.createdAt to Money.fromDouble(it.amount) }

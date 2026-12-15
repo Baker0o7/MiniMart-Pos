@@ -14,7 +14,9 @@ import javax.inject.Inject
  */
 class AssistantFactsRepository @Inject constructor(
     private val db: AppDatabase,
-    private val profit: ProfitBreakdownRepository
+    private val profit: ProfitBreakdownRepository,
+    private val money: MoneyReportsRepository,
+    private val branches: BranchRepository
 ) {
     suspend fun gather(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): ShopFacts {
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -38,6 +40,23 @@ class AssistantFactsRepository @Inject constructor(
         }
         val low = db.productDao().getLowStockProducts().first().take(10)
         if (low.isNotEmpty()) lines += "Running low on stock: " + low.joinToString("; ") { "${it.name} (${it.stock} left)" }
+        // What is owed, where the money went, what is coming and how the other branches are doing.
+        runCatching {
+            val cf = money.cashFlow(startOf(today.minusDays(29)), now)
+            lines += "Customers owe you: ${cf.owedByCustomers.format()}"
+            lines += "You owe suppliers: ${cf.owedToSuppliers.format()}"
+            if (cf.expensesByCategory.isNotEmpty()) lines += "Biggest expenses in the last 30 days: " + cf.expensesByCategory.take(4).joinToString("; ") { "${it.first} ${it.second.format()}" }
+        }
+        runCatching {
+            profit.cashForecast(now, zone)?.let { f ->
+                lines += "Expected takings over the next 14 days: ${Money.fromCents(f.expectedTakingsCents).format()}"
+                lines += "Expected money left over after expenses over the next 14 days: ${Money.fromCents(f.expectedNetCents).format()}, usual range ${Money.fromCents(f.lowNetCents).format()} to ${Money.fromCents(f.highNetCents).format()}"
+            }
+        }
+        runCatching {
+            val all = branches.report(7, now, zone)
+            if (all.size > 1) all.forEach { b -> lines += "Branch ${b.name} in the last 7 days: takings ${Money.fromCents(b.takingsCents).format()}, profit after expenses ${Money.fromCents(b.netProfitCents).format()}" }
+        }
         return ShopFacts(lines)
     }
 }

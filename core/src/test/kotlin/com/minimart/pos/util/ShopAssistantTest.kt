@@ -101,4 +101,24 @@ class ShopAssistantTest {
         assertEquals(2, n.size)
         assertTrue(n.none { it.first == "How much did I sell today?" })
     }
+
+    private val wide = ShopFacts(picked.lines + listOf(
+        "Customers owe you: KES 4,000", "You owe suppliers: KES 9,000",
+        "Biggest expenses in the last 30 days: Rent KES 5,000",
+        "Expected takings over the next 14 days: KES 40,000",
+        "Branch Mombasa in the last 7 days: takings KES 8,000, profit after expenses KES 1,000"))
+
+    @Test fun `debt questions find what is owed`() {
+        assertEquals(listOf("Customers owe you: KES 4,000", "You owe suppliers: KES 9,000"), FactPicker.relevant("who owes me money?", wide))
+    }
+
+    @Test fun `forecast and branch questions find their lines`() {
+        assertEquals(listOf("Expected takings over the next 14 days: KES 40,000"), FactPicker.relevant("what should I expect over the next 2 weeks?", wide))
+        assertEquals(1, FactPicker.relevant("how are my branches doing", wide).size)
+    }
+
+    @Test fun `an expense question also finds the biggest expenses`() {
+        val r = FactPicker.relevant("what did I spend this month?", wide)
+        assertTrue(r.any { it.startsWith("Biggest expenses") })
+    }
 }

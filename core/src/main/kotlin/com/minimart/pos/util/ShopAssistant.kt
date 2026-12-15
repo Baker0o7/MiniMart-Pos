@@ -42,9 +42,16 @@ object FactPicker {
         "profit" to listOf("profit", "margin", "earn", "ربح", "أرباح"),
         "expenses" to listOf("expense", "spent", "spend", "cost", "مصروف", "مصاريف", "أنفقت"),
         "best" to listOf("best", "top", "most", "popular", "selling", "الأكثر", "أفضل"),
-        "stock" to listOf("stock", "low", "running out", "reorder", "restock", "left", "مخزون", "ينفد", "النفاد", "منخفض")
+        "stock" to listOf("stock", "low", "running out", "reorder", "restock", "left", "مخزون", "ينفد", "النفاد", "منخفض"),
+        "owed" to listOf("owe", "debt", "unpaid", "credit", "supplier", "دين", "ديون", "مدين", "يدين", "مورد"),
+        "forecast" to listOf("forecast", "expect", "predict", "next 14", "next two", "coming", "tomorrow", "توقع", "القادم"),
+        "branch" to listOf("branch", "branches", "other shop", "فرع", "الفروع")
     )
-    private val topicPrefix = mapOf("sales" to "Sales ", "profit" to "Gross profit ", "expenses" to "Expenses ", "best" to "Best sellers ", "stock" to "Running low")
+    private val topicPrefix = mapOf(
+        "sales" to listOf("Sales "), "profit" to listOf("Gross profit "), "expenses" to listOf("Expenses ", "Biggest expenses"),
+        "best" to listOf("Best sellers "), "stock" to listOf("Running low"), "owed" to listOf("Customers owe", "You owe suppliers"),
+        "forecast" to listOf("Expected "), "branch" to listOf("Branch ")
+    )
     private val periodWords = mapOf(
         "today" to listOf("today", "اليوم"),
         "yesterday" to listOf("yesterday", "أمس", "امس"),
@@ -56,7 +63,7 @@ object FactPicker {
     fun relevant(question: String, facts: ShopFacts, limit: Int = 8): List<String> {
         val q = question.lowercase()
         val topics = topicWords.filter { (_, w) -> w.any { q.contains(it) } }.keys
-        val onTopic = facts.lines.filter { l -> topics.any { l.startsWith(topicPrefix.getValue(it)) } }
+        val onTopic = facts.lines.filter { l -> topics.any { topicPrefix.getValue(it).any { p -> l.startsWith(p) } } }
         if (onTopic.isEmpty()) return facts.lines.take(limit)
         val periods = periodWords.filter { (_, w) -> w.any { q.contains(it) } }.keys
         val onPeriod = if (periods.isEmpty()) onTopic else onTopic.filter { l -> periods.any { l.contains(it) } }
@@ -91,6 +98,8 @@ object AnswerFormat {
 object AssistantSuggestions {
     val all: List<Pair<String, String>> = listOf(
         "How much did I sell today?" to "كم بعت اليوم؟",
+        "Who owes me money?" to "من يدينني بالمال؟",
+        "What should I expect over the next 2 weeks?" to "ماذا أتوقع في الأسبوعين القادمين؟",
         "What is my profit this week?" to "كم ربحي هذا الأسبوع؟",
         "What are my best sellers this month?" to "ما الأكثر مبيعاً هذا الشهر؟",
         "What is running low on stock?" to "ما الذي على وشك النفاد؟",
