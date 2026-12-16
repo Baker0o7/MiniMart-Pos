@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +66,11 @@ fun LoginScreen(
         }
     }
     LaunchedEffect(lockedOut) { if (lockedOut) pin = "" }
+    // A wrong PIN gives a firm buzz as well as the message, so it is felt even when the screen is not being watched.
+    val errorHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    LaunchedEffect(state.failedAttempts) {
+        if (state.failedAttempts > 0) errorHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+    }
 
     // Biometric
     val bioTitle = tr(com.minimart.pos.R.string.login_bio_title)
@@ -248,7 +254,7 @@ fun LoginScreen(
                     }
                 }
             }
-            LoginKeypad(light = light, glassHi = glassHi, glassLo = glassLo, glassBd = glassBd, ink = ink, enabled = !lockedOut, onKey = onKey)
+            LoginKeypad(light = light, glassHi = glassHi, glassLo = glassLo, glassBd = glassBd, ink = ink, enabled = !lockedOut && !state.isLoading, onKey = onKey)
 
             Spacer(Modifier.height(8.dp))
 
@@ -305,7 +311,7 @@ private fun LoginKeypad(
                             "⌫" -> if (light) Color(0xFFB71C1C) else Color(0xFFE5484D)
                             else -> glassBd
                         }
-                        Box(modifier = Modifier.weight(1f).aspectRatio(2.2f)
+                        Box(modifier = Modifier.weight(1f).aspectRatio(2.2f).alpha(if (enabled) 1f else 0.45f)
                             .clip(RoundedCornerShape(16.dp))
                             .background(brushes[key] ?: brushes.getValue(""))
                             .border(1.2.dp, keyBorder.copy(0.8f), RoundedCornerShape(16.dp))
