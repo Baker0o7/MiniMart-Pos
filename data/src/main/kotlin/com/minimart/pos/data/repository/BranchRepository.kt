@@ -62,7 +62,9 @@ class BranchRepository @Inject constructor(
     suspend fun report(daysBack: Int, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): List<BranchTotals> {
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val from = today.minusDays((daysBack - 1).toLong()).toString()
-        val own = ownDays(daysBack, now, zone).map { BranchRow(settings.branchId(), branchName(), it) }
+        val ownId = settings.branchId()
+        val ownName = branchName()
+        val own = ownDays(daysBack, now, zone).map { BranchRow(ownId, ownName, it) }
         val others = db.branchDayDao().between(from, today.toString()).map {
             BranchRow(it.branchId, it.branchName, BranchDayFigures(it.day, it.sales, it.takingsCents, it.grossProfitCents, it.costKnown, it.expensesCents, it.vatCents))
         }

@@ -434,6 +434,9 @@ class CartViewModel @Inject constructor(
         }
     }
 
+    /** Forget the autosaved copy of the cart (best effort: it is only a safety net). */
+    private suspend fun dropDraft() { try { settingsRepo.setCartDraftJson("") } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {} }
+
     fun clearCart() {
         _uiState.update { CartUiState() }
     }
@@ -626,6 +629,7 @@ class CartViewModel @Inject constructor(
                     } catch (e: Exception) { com.minimart.pos.util.ErrorAdvice.explainDevice(e, "Opening the cash drawer", "cash drawer") }
                 }
                 customerDisplay.showThanks(sale.totalAmount, sale.changeGiven)
+                dropDraft() // the sale is saved: a restart must not offer it back as a held sale
                 _uiState.update { CartUiState() } // clear cart after sale
                 // The sale is already saved: a failing audit write must not report "Checkout failed".
                 runCatching { auditLogger.log(com.minimart.pos.util.AuditEvent.SALE_COMPLETED,
@@ -695,6 +699,7 @@ class CartViewModel @Inject constructor(
                     catch (e: Exception) { com.minimart.pos.util.ErrorAdvice.explainDevice(e, "Opening the cash drawer", "cash drawer") }
                 }
                 customerDisplay.showThanks(sale.totalAmount, sale.changeGiven)
+                dropDraft()
                 _uiState.update { CartUiState() }
                 runCatching {
                     auditLogger.log(com.minimart.pos.util.AuditEvent.SALE_COMPLETED,

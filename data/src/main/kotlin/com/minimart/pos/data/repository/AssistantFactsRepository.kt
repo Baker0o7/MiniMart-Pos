@@ -22,10 +22,12 @@ class AssistantFactsRepository @Inject constructor(
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         fun startOf(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
         val lines = mutableListOf<String>()
+        // One read of the last 30 days, sliced per period: the shorter periods are inside it.
+        val month = profit.byDay(startOf(today.minusDays(29)), now, zone)
         for ((label, from) in listOf("today" to today, "yesterday" to today.minusDays(1), "the last 7 days" to today.minusDays(6), "the last 30 days" to today.minusDays(29))) {
             val start = startOf(from)
             val end = if (label == "yesterday") startOf(today) - 1 else now
-            val buckets = profit.byDay(start, end, zone)
+            val buckets = month.filter { it.key >= from.toString() && it.key <= (if (label == "yesterday") today.minusDays(1) else today).toString() }
             val takings = buckets.sumOf { it.takings.cents }
             val gross = buckets.sumOf { it.grossProfit.cents }
             val spent = buckets.sumOf { it.expenses.cents }
