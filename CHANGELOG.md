@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.62.0] - 2026-12-17
 
 - **Expenses: quick fill.** When you add an expense, the costs you pay again and again (transport, airtime, the same supplier) appear as one-tap chips. Tap one and the description, amount and category are filled in; change the amount if it is different today.
 
