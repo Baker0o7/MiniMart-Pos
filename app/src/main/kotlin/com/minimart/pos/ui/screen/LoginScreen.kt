@@ -285,7 +285,7 @@ private fun LoginKeypad(
     enabled: Boolean, onKey: (String) -> Unit
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "✓", "0", "⌫")
+    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
     val brushes = remember(light, glassHi, glassLo) {
         mapOf(
             "✓" to Brush.verticalGradient(if (light) listOf(DT.Teal, DT.HeaderMid) else listOf(Color(0xFF2BE08A), Color(0xFF0E8A4E))),
