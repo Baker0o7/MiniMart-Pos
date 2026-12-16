@@ -9,7 +9,8 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 - **A finished sale can no longer come back as a held sale.** The saved copy of the sale you were ringing up is now cleared the moment the sale is saved, so if the phone restarts right after a sale it will not offer that sale back.
 - **"Ask your shop" answers faster.** It now reads your sales once instead of four times, and the branch report reads its settings once.
- - 2026-12-16
+
+## [1.59.0] - 2026-12-16
 
 - **"Ask your shop" knows more.** You can now ask who owes you money and how much you owe suppliers, what your biggest expenses are, what to expect over the next two weeks (the same forecast as the Cash flow report), and how your other branches are doing. Two new suggested questions cover debts and the forecast.
 
