@@ -26,4 +26,8 @@ dependencies {
     testRuntimeOnly(libs.junit.launcher)
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // The 64 MB backup round-trip test ran out of the default heap once the suite grew past 700 tests in one JVM.
+    maxHeapSize = "1g"
+}
