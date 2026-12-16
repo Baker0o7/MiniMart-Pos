@@ -7,7 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [1.61.0] - 2026-12-17
 
-- **TODO:** describe what changed for the shop, in plain words.
+- **Sign-in keypad feels clearer.** A wrong PIN now gives a firm buzz as well as the message, the keys fade while you are being signed in or locked out (so you can see they will not respond), and a second tap on confirm while signing in can no longer send the PIN twice.
 
 ## [1.60.0] - 2026-12-17
 
