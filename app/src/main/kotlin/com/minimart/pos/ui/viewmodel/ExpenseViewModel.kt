@@ -40,6 +40,13 @@ class ExpenseViewModel @Inject constructor(
     private val settingsRepo: SettingsRepository
 ) : ViewModel() {
 
+    /** One-tap quick-fills for the add dialog, from the last 120 days of expenses. */
+    val suggestions: StateFlow<List<com.minimart.pos.util.ExpenseSuggestion>> =
+        expenseRepo.getExpensesByDateRange(System.currentTimeMillis() - 120L * 86_400_000L, Long.MAX_VALUE)
+            .map { list -> com.minimart.pos.util.ExpenseSuggestions.from(list.map { com.minimart.pos.util.ExpenseLite(it.title, it.category.name, it.supplierName, it.amount, it.createdAt) }) }
+            .catch { emit(emptyList()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     private val _period = MutableStateFlow(ReportPeriod.MONTH)
     val period: StateFlow<ReportPeriod> = _period.asStateFlow()
 

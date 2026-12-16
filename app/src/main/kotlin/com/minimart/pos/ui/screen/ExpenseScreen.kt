@@ -139,6 +139,7 @@ fun ExpenseScreen(onBack: () -> Unit, vm: ExpenseViewModel = hiltViewModel()) {
     if (showAddDialog) {
         AddExpenseDialog(
             currency = state.currency,
+            suggestions = vm.suggestions.collectAsStateWithLifecycle().value,
             onDismiss = { showAddDialog = false },
             onSave = { vm.addExpense(it); showAddDialog = false; selectedTab = 1 }
         )
@@ -447,7 +448,7 @@ private fun ExpenseRow(expense: Expense, currency: String, time: String, onDelet
 // ─── Add expense ─────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun AddExpenseDialog(currency: String, onDismiss: () -> Unit, onSave: (Expense) -> Unit) {
+private fun AddExpenseDialog(currency: String, suggestions: List<com.minimart.pos.util.ExpenseSuggestion>, onDismiss: () -> Unit, onSave: (Expense) -> Unit) {
     var title by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(ExpenseCategory.SUPPLIER) }
@@ -498,6 +499,19 @@ private fun AddExpenseDialog(currency: String, onDismiss: () -> Unit, onSave: (E
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (suggestions.isNotEmpty() && title.isBlank() && amount.isBlank()) {
+                    Text(Lang.t("Quick fill", "تعبئة سريعة"), color = DT.SubText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        suggestions.forEach { s ->
+                            ExpenseChip("${s.title} · ${expenseAmount(currency, s.amount)}", false) {
+                                title = s.title
+                                amount = plainNumber(s.amount)
+                                category = runCatching { ExpenseCategory.valueOf(s.category) }.getOrDefault(ExpenseCategory.OTHER)
+                                supplierName = s.supplier
+                            }
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = title, onValueChange = { title = it },
                     label = { Text(tr(com.minimart.pos.R.string.description_req), color = DT.SubText) },

@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Expenses: quick fill.** When you add an expense, the costs you pay again and again (transport, airtime, the same supplier) appear as one-tap chips. Tap one and the description, amount and category are filled in; change the amount if it is different today.
+
 ## [1.61.0] - 2026-12-17
 
 - **Sign-in keypad feels clearer.** A wrong PIN now gives a firm buzz as well as the message, the keys fade while you are being signed in or locked out (so you can see they will not respond), and a second tap on confirm while signing in can no longer send the PIN twice.
