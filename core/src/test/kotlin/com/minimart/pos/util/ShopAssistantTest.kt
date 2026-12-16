@@ -121,4 +121,34 @@ class ShopAssistantTest {
         val r = FactPicker.relevant("what did I spend this month?", wide)
         assertTrue(r.any { it.startsWith("Biggest expenses") })
     }
+
+    private val days = ShopFacts(listOf(
+        "Gross profit today: KES 200", "Gross profit yesterday: KES 300", "Gross profit in the last 7 days: KES 1,500",
+        "Sales yesterday: 4 sales, takings KES 1,000"))
+
+    @Test fun `a follow-up keeps the topic of the question before it`() {
+        val q = FactPicker.withContext("and yesterday?", "What is my profit this week?")
+        assertEquals(listOf("Gross profit yesterday: KES 300"), FactPicker.relevant(q, days))
+    }
+
+    @Test fun `a question with its own topic is left alone`() {
+        assertEquals("how much did I sell today?", FactPicker.withContext("how much did I sell today?", "profit this week"))
+        assertEquals("hello", FactPicker.withContext("hello", "profit this week"))
+        assertEquals("anything", FactPicker.withContext("anything", null))
+    }
+
+    @Test fun `products are found by name`() {
+        val names = listOf("Milk", "Milk Powder", "Sugar", "Rice", "Ox")
+        assertEquals(listOf("Milk Powder"), ProductMatch.find("how much milk powder is left?", names))
+        assertEquals(listOf("Milk"), ProductMatch.find("how many MILK sold", names))
+        assertEquals(listOf("Sugar"), ProductMatch.find("do I have sugars", names))
+        assertTrue(ProductMatch.find("how are things", names).isEmpty())
+    }
+
+    @Test fun `product lines lead the answer`() {
+        val line = "Product Milk: 12 in stock, 40 sold in the last 30 days (9 in the last 7 days), price KES 60"
+        val f = ShopFacts(picked.lines + line)
+        assertEquals(listOf(line), FactPicker.relevant("how much milk do I have?", f))
+        assertEquals(line, FactPicker.prioritise("milk", f).lines.first())
+    }
 }

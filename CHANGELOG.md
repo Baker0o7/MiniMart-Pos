@@ -7,6 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **"Ask your shop" understands follow-ups and product names.** After "What is my profit this week?" you can just ask "and yesterday?". Ask about a product by name, such as "How much milk is left?", and it looks up that product's stock, recent sales and price.
 - **A finished sale can no longer come back as a held sale.** The saved copy of the sale you were ringing up is now cleared the moment the sale is saved, so if the phone restarts right after a sale it will not offer that sale back.
 - **"Ask your shop" answers faster.** It now reads your sales once instead of four times, and the branch report reads its settings once.
 

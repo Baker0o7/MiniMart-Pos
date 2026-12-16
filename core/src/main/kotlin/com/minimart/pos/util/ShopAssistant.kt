@@ -38,7 +38,7 @@ object AssistantPrompt {
  */
 object FactPicker {
     private val topicWords = mapOf(
-        "sales" to listOf("sale", "sold", "takings", "revenue", "income", "turnover", "مبيعات", "بعت", "إيراد", "دخل"),
+        "sales" to listOf("sale", "sold", "i sell", "we sell", "takings", "revenue", "income", "turnover", "مبيعات", "بعت", "إيراد", "دخل"),
         "profit" to listOf("profit", "margin", "earn", "ربح", "أرباح"),
         "expenses" to listOf("expense", "spent", "spend", "cost", "مصروف", "مصاريف", "أنفقت"),
         "best" to listOf("best", "top", "most", "popular", "selling", "الأكثر", "أفضل"),
@@ -59,9 +59,38 @@ object FactPicker {
         "the last 30 days" to listOf("month", "30 day", "الشهر")
     )
 
+    private val followUpStarts = listOf("and ", "what about", "how about", "و")
+
+    /**
+     * Follow-ups like "and yesterday?" carry no topic of their own. When the new question names a period but no topic,
+     * the previous question's topic is kept and its period dropped, so "profit this week" then "and yesterday?" asks about
+     * yesterday's profit. Anything else is left exactly as typed.
+     */
+    fun withContext(question: String, previous: String?): String {
+        if (previous.isNullOrBlank()) return question
+        val q = question.lowercase().trim()
+        val hasTopic = topicWords.values.any { w -> w.any { q.contains(it) } }
+        val hasPeriod = periodWords.values.any { w -> w.any { q.contains(it) } }
+        val followUp = hasPeriod || q.startsWith("and ") || q.contains("what about") || q.contains("how about") || q.startsWith("و")
+        if (hasTopic || !followUp) return question
+        var kept = previous.lowercase()
+        if (hasPeriod) periodWords.values.flatten().forEach { kept = kept.replace(it, " ") }
+        return "$kept $question"
+    }
+
     /** The lines that answer [question], best match first; the first [limit] lines when the question matches no topic. */
     fun relevant(question: String, facts: ShopFacts, limit: Int = 8): List<String> {
         val q = question.lowercase()
+        val product = facts.lines.filter { it.startsWith("Product ") }
+        if (product.isNotEmpty()) {
+            val topical = topicWords.values.any { w -> w.any { q.contains(it) } }
+            val rest = if (topical) relevantTopics(q, facts, limit).filter { !it.startsWith("Product ") } else emptyList()
+            return (product + rest).take(limit)
+        }
+        return relevantTopics(q, facts, limit)
+    }
+
+    private fun relevantTopics(q: String, facts: ShopFacts, limit: Int): List<String> {
         val topics = topicWords.filter { (_, w) -> w.any { q.contains(it) } }.keys
         val onTopic = facts.lines.filter { l -> topics.any { topicPrefix.getValue(it).any { p -> l.startsWith(p) } } }
         if (onTopic.isEmpty()) return facts.lines.take(limit)
@@ -91,6 +120,21 @@ object AnswerFormat {
     fun nextQuestions(asked: Collection<String>, max: Int = 3): List<Pair<String, String>> {
         val done = asked.map { it.trim().lowercase() }.toSet()
         return AssistantSuggestions.all.filter { it.first.lowercase() !in done && it.second.lowercase() !in done }.take(max)
+    }
+}
+
+/** Finds which products a question is about, by name, so the app can look up exactly those. */
+object ProductMatch {
+    /** Up to [max] names found in [question] (case and a trailing "s" ignored); a name inside a longer matched name is skipped. */
+    fun find(question: String, names: Collection<String>, max: Int = 3): List<String> {
+        val q = question.lowercase()
+        val hits = names.distinct().filter { n ->
+            val l = n.lowercase().trim()
+            l.length >= 3 && (q.contains(l) || (l.length >= 4 && l.endsWith("s") && q.contains(l.dropLast(1))))
+        }.sortedByDescending { it.length }
+        val out = ArrayList<String>()
+        for (n in hits) if (out.none { it.lowercase().contains(n.lowercase()) }) out += n
+        return out.take(max)
     }
 }
 

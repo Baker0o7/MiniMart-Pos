@@ -18,7 +18,7 @@ class AssistantFactsRepository @Inject constructor(
     private val money: MoneyReportsRepository,
     private val branches: BranchRepository
 ) {
-    suspend fun gather(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): ShopFacts {
+    suspend fun gather(now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), question: String = ""): ShopFacts {
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         fun startOf(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
         val lines = mutableListOf<String>()
@@ -58,6 +58,19 @@ class AssistantFactsRepository @Inject constructor(
         runCatching {
             val all = branches.report(7, now, zone)
             if (all.size > 1) all.forEach { b -> lines += "Branch ${b.name} in the last 7 days: takings ${Money.fromCents(b.takingsCents).format()}, profit after expenses ${Money.fromCents(b.netProfitCents).format()}" }
+        }
+        // Product questions ("how much milk is left?"): look up exactly the products the question names.
+        if (question.isNotBlank()) runCatching {
+            val products = db.productDao().getAllProducts().first()
+            val named = com.minimart.pos.util.ProductMatch.find(question, products.map { it.name })
+            if (named.isNotEmpty()) {
+                val sold30 = db.saleDao().getTopSellingProducts(startOf(today.minusDays(29)), now, 1000).first().associate { it.productId to it.totalQty }
+                val sold7 = db.saleDao().getTopSellingProducts(startOf(today.minusDays(6)), now, 1000).first().associate { it.productId to it.totalQty }
+                named.mapNotNull { n -> products.firstOrNull { it.name.equals(n, ignoreCase = true) } }.forEach { p ->
+                    lines += if (p.isWeighed) "Product ${p.name}: ${p.stockLabel} in stock, price ${Money.fromDouble(p.pricePerKg).format()} per kg"
+                    else "Product ${p.name}: ${p.stock} in stock, ${sold30[p.id] ?: 0} sold in the last 30 days (${sold7[p.id] ?: 0} in the last 7 days), price ${Money.fromDouble(p.price).format()}"
+                }
+            }
         }
         return ShopFacts(lines)
     }

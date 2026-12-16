@@ -83,13 +83,15 @@ class AssistantViewModel @Inject constructor(
         if (q.isEmpty() || _ui.value.busy || _ui.value.blocker != null) return
         _ui.update { it.copy(busy = true, pending = q, note = null) }
         viewModelScope.launch {
-            val facts = factsRepo.gather()
-            val prompt = AssistantPrompt.build(q, FactPicker.prioritise(q, facts), LocalDate.now().toString())
+            // A follow-up like "and yesterday?" borrows the topic of the question before it.
+            val asked = FactPicker.withContext(q, _ui.value.turns.firstOrNull()?.question)
+            val facts = factsRepo.gather(question = asked)
+            val prompt = AssistantPrompt.build(q, FactPicker.prioritise(asked, facts), LocalDate.now().toString())
             val turn = when (val reply = answerer.ask(prompt)) {
-                is LiteRtAnswerer.Reply.Failed -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = q), false, reply.why)
+                is LiteRtAnswerer.Reply.Failed -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = asked), false, reply.why)
                 is LiteRtAnswerer.Reply.Text -> when (val v = AnswerGuard.check(reply.text, facts, q)) {
                     is AnswerGuard.Verdict.Ok -> AssistantTurn(q, v.text, true)
-                    is AnswerGuard.Verdict.Rejected -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = q), false,
+                    is AnswerGuard.Verdict.Rejected -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = asked), false,
                         "The assistant's answer used a figure that is not in your records, so it was not shown. Here are the facts instead.")
                 }
             }
