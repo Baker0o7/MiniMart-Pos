@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.60.0] - 2026-12-17
 
 - **PIN pad: delete on the left, confirm on the right.** The sign-in keypad's bottom row is now delete, 0, confirm (it was confirm, 0, delete).
 - **"Ask your shop" understands follow-ups and product names.** After "What is my profit this week?" you can just ask "and yesterday?". Ask about a product by name, such as "How much milk is left?", and it looks up that product's stock, recent sales and price.
