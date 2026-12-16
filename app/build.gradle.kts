@@ -55,8 +55,8 @@ android {
         applicationId = "com.minimart.pos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 198
-        versionName = "1.60.0"
+        versionCode = 199
+        versionName = "1.61.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

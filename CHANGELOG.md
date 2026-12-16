@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [1.61.0] - 2026-12-17
+
+- **TODO:** describe what changed for the shop, in plain words.
+
 ## [1.60.0] - 2026-12-17
 
 - **PIN pad: delete on the left, confirm on the right.** The sign-in keypad's bottom row is now delete, 0, confirm (it was confirm, 0, delete).
