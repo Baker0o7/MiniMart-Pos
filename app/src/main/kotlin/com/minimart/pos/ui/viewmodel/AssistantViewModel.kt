@@ -32,7 +32,9 @@ data class AssistantUi(
     val pending: String? = null,
     /** Newest first; kept only while the screen is open. */
     val turns: List<AssistantTurn> = emptyList(),
-    val note: String? = null
+    val note: String? = null,
+    /** Highest memory the app used while this answer was written, in MB; 0 when no model ran. */
+    val peakMb: Long = 0
 )
 
 data class AssistantTurn(
@@ -86,11 +88,12 @@ class AssistantViewModel @Inject constructor(
             // A follow-up like "and yesterday?" borrows the topic of the question before it.
             val asked = FactPicker.withContext(q, _ui.value.turns.firstOrNull()?.question)
             val facts = factsRepo.gather(question = asked)
-            val prompt = AssistantPrompt.build(q, FactPicker.prioritise(asked, facts), LocalDate.now().toString())
+            val low = com.minimart.pos.util.AssistantMemory.isLowMemory(totalRamMb(), answerer.availableMb())
+            val prompt = AssistantPrompt.build(q, com.minimart.pos.util.AssistantMemory.trim(FactPicker.prioritise(asked, facts), low), LocalDate.now().toString())
             val turn = when (val reply = answerer.ask(prompt)) {
                 is LiteRtAnswerer.Reply.Failed -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = asked), false, reply.why)
                 is LiteRtAnswerer.Reply.Text -> when (val v = AnswerGuard.check(reply.text, facts, q)) {
-                    is AnswerGuard.Verdict.Ok -> AssistantTurn(q, v.text, true)
+                    is AnswerGuard.Verdict.Ok -> AssistantTurn(q, v.text, true, peakMb = reply.peakMb)
                     is AnswerGuard.Verdict.Rejected -> AssistantTurn(q, AnswerGuard.plainAnswer(facts, question = asked), false,
                         "The assistant's answer used a figure that is not in your records, so it was not shown. Here are the facts instead.")
                 }

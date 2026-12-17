@@ -43,6 +43,31 @@ For each, record model and result. A bug here is usually the device, not the app
 | Phone, small and old | Smallest and oldest phone you support, large font setting on | Buttons reachable, text not cut off, no slow screens |
 | Tablet | Landscape and portrait, customer display if used | Layout uses the space; nothing stretched |
 
+## D. Two or three phones on the shop network (real phones)
+
+The main phone is the only source of truth for stock and accounts. Use one main phone and one or two tills. Write each result in the log below.
+
+1. Main phone switched off or Wi-Fi off: a till keeps selling and shows its sales as waiting. Switch the main phone back on: the waiting sales arrive once each, none twice.
+2. A till loses Wi-Fi in the middle of a sale: the sale either completes on that till or is not made; no half sale on either phone.
+3. Two tills sell the last 2 units of one product at the same moment: stock on the main phone never shows below zero, and the second sale is flagged, not lost.
+4. Tap Sync on a till several times quickly: the main phone shows each sale once.
+5. Refund a sale from a till: stock and the ledger on the main phone change once.
+6. Restart the main phone during a sync: after it opens, sync again and compare sale counts and stock on all phones.
+7. Set one phone's clock 10 minutes wrong: sales still arrive and keep their own times; reports on the main phone are in the right day.
+8. After every step, on the main phone: Reports > Accounting should show no check that is out of balance.
+
+## E. Assistant memory on a 6 GB phone (real phone)
+
+1. Install a build, add the model file, close all other apps and note the free memory on the assistant screen.
+2. Ask five different questions. After each answer the card says how much memory the app used while writing it ("used up to N MB"). Write the highest figure down.
+3. Repeat with five other apps open (browser, camera, maps). The assistant should refuse politely with "close other apps" instead of the app being closed by the phone.
+4. After the last answer, leave the screen and check the app's memory in Settings > Developer options > Running services: it should drop back to normal within a few seconds.
+5. Pass: no crash, the highest figure stays well under the phone's free memory, and the till and sales still work while the assistant is thinking.
+
+## F. Keep one encrypted backup outside the phone
+
+A backup that lives only on the phone is lost with the phone. Every week, send the encrypted backup file to somewhere else (a second phone, a computer, or cloud storage you trust) and keep the backup password separate from the file. Once a month, restore the off-phone copy on a different phone to prove that it works.
+
 ## C. After every test
 Write the result at the bottom of this file (date, device, version, pass or fail, notes). A failure that loses or
 mis-states money or stock stops the release.

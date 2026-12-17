@@ -5,6 +5,11 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **The assistant is gentler on memory.** Before it starts, it checks how much memory is really free and, if there is not enough, says so and shows your facts instead of risking the till. On phones with 4 GB or less (or when memory is tight) it uses a shorter question. After each answer it shows the most memory it used. Your figures still come only from your records.
+- **Accounting accuracy test.** A full shop story (stock at two prices, sales, a refund, a void, damaged and expired goods, a supplier payment, M-Pesa charges, VAT and expenses) is now checked in the build against figures worked out by hand, and the profit in the books must equal the profit worked out from the sales, losses and expenses.
+
 ## [1.62.0] - 2026-12-17
 
 - **Expenses: quick fill.** When you add an expense, the costs you pay again and again (transport, airtime, the same supplier) appear as one-tap chips. Tap one and the description, amount and category are filled in; change the amount if it is different today.

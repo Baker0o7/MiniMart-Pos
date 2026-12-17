@@ -151,4 +151,20 @@ class ShopAssistantTest {
         assertEquals(listOf(line), FactPicker.relevant("how much milk do I have?", f))
         assertEquals(line, FactPicker.prioritise("milk", f).lines.first())
     }
+
+    @Test fun `low memory mode and the free-memory check`() {
+        assertTrue(AssistantMemory.isLowMemory(4_000, 3_000))
+        assertTrue(AssistantMemory.isLowMemory(8_000, 1_000))
+        assertTrue(!AssistantMemory.isLowMemory(6_000, 2_500))
+        assertEquals(1_500L, AssistantMemory.neededMb(800))
+        assertNull(AssistantMemory.problem(2_000, 800))
+        assertTrue(AssistantMemory.problem(1_000, 800)!!.contains("Close other apps"))
+        assertNull(AssistantMemory.problem(10, 0))
+        val many = ShopFacts((1..20).map { "Fact $it: $it" })
+        assertEquals(8, AssistantMemory.trim(many, true).lines.size)
+        assertEquals("Fact 1: 1", AssistantMemory.trim(many, true).lines.first())
+        assertEquals(20, AssistantMemory.trim(many, false).lines.size)
+        assertNull(AssistantMemory.peakNote(0))
+        assertEquals("This answer used up to 910 MB of memory.", AssistantMemory.peakNote(910))
+    }
 }

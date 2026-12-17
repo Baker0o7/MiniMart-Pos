@@ -200,6 +200,7 @@ private fun Turn(t: AssistantTurn, context: Context) {
                     }
                 }
                 t.note?.let { Text(it, color = DT.Amber, fontSize = 11.sp) }
+                com.minimart.pos.util.AssistantMemory.peakNote(t.peakMb)?.let { Text(it, color = DT.SubText, fontSize = 11.sp) }
                 Text(
                     if (t.fromModel) Lang.t("Written by the on-device assistant from your records. Check important figures in Reports.", "كتبه المساعد على الهاتف من سجلاتك. راجع الأرقام المهمة في التقارير.")
                     else Lang.t("Facts from your records.", "حقائق من سجلاتك."), color = DT.SubText, fontSize = 11.sp)

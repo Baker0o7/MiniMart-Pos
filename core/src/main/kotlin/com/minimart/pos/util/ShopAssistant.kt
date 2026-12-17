@@ -192,3 +192,30 @@ object AssistantReadiness {
         else -> null
     }
 }
+
+/**
+ * Memory rules for the on-device model. The model file is memory-mapped and then needs working space on top, so before
+ * loading it we check how much RAM is really free (not just how much the phone has) and, on small or busy phones, send
+ * a shorter prompt so the answer needs less memory. The app's own numbers never depend on any of this.
+ */
+object AssistantMemory {
+    const val LOW_TOTAL_RAM_MB = 4_096L
+    const val LOW_AVAILABLE_MB = 1_500L
+    const val LOW_MODE_FACT_LINES = 8
+
+    fun isLowMemory(totalRamMb: Long, availableMb: Long): Boolean = totalRamMb <= LOW_TOTAL_RAM_MB || availableMb < LOW_AVAILABLE_MB
+
+    /** Free memory the model needs before it is loaded: the file itself plus working space. */
+    fun neededMb(modelFileMb: Long): Long = modelFileMb * 3 / 2 + 300
+
+    /** A plain-language reason not to load the model right now, or null when there is room. */
+    fun problem(availableMb: Long, modelFileMb: Long): String? =
+        if (modelFileMb > 0 && availableMb < neededMb(modelFileMb))
+            "There is not enough free memory right now ($availableMb MB free, about ${neededMb(modelFileMb)} MB needed). Close other apps and ask again. Your facts are shown below."
+        else null
+
+    /** In low-memory mode only the most relevant facts go to the model; everything is still checked against all of them. */
+    fun trim(facts: ShopFacts, lowMemory: Boolean): ShopFacts = if (lowMemory && facts.lines.size > LOW_MODE_FACT_LINES) ShopFacts(facts.lines.take(LOW_MODE_FACT_LINES)) else facts
+
+    fun peakNote(peakMb: Long): String? = if (peakMb > 0) "This answer used up to $peakMb MB of memory." else null
+}
