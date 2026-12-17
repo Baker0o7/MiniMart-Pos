@@ -42,7 +42,9 @@ data class AssistantTurn(
     val answer: String,
     /** True when the model's own wording was kept; false when the plain facts were shown instead. */
     val fromModel: Boolean,
-    val note: String? = null
+    val note: String? = null,
+    /** Highest memory the app used while this answer was written, in MB; 0 when no model ran. */
+    val peakMb: Long = 0
 )
 
 @HiltViewModel

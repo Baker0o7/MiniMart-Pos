@@ -16,13 +16,13 @@ import com.minimart.pos.data.repository.IntegrityChecker
 import com.minimart.pos.data.repository.LedgerRepository
 import com.minimart.pos.data.repository.MpesaSettlementRepository
 import com.minimart.pos.data.repository.ProductRepository
+import com.minimart.pos.data.repository.ProfitBreakdownRepository
 import com.minimart.pos.data.repository.PurchasingRepository
 import com.minimart.pos.data.repository.SaleRepository
 import com.minimart.pos.data.repository.StockLossRepository
 import com.minimart.pos.util.LedgerChecks
 import com.minimart.pos.util.LossReason
 import com.minimart.pos.util.TrialBalance
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,7 +35,7 @@ import org.junit.Test
  * losses, expenses and M-Pesa charges, and every money account must land on the number a person would expect.
  *
  * Stock: 10 at 40 (batch A) and 10 at 50 (batch B), so 900 goes into stock and 900 is owed to the supplier.
- * Selling price is 100 a unit before 16% VAT.
+ * Shelf price is 116 a unit, which holds 16 of VAT, so the shop keeps 100 a unit.
  */
 class AccountingScenarioTest : DbTestBase() {
     private val products get() = ProductRepository(db.productDao())
@@ -58,15 +58,13 @@ class AccountingScenarioTest : DbTestBase() {
 
     private var receiptNo = 0
     private fun sale(units: Int, method: PaymentMethod, ref: String? = null): Pair<Sale, List<SaleItem>> {
-        val subtotal = 100.0 * units
-        val vat = subtotal * 0.16
-        val total = subtotal + vat
+        val total = 116.0 * units
         val s = Sale(
-            receiptNumber = "RCP-${++receiptNo}", subtotal = subtotal, taxAmount = vat, totalAmount = total,
+            receiptNumber = "RCP-${++receiptNo}", subtotal = total, taxAmount = 16.0 * units, totalAmount = total,
             amountPaid = if (method == PaymentMethod.CREDIT) 0.0 else total, changeGiven = 0.0,
             cashPortion = if (method == PaymentMethod.CASH) total else 0.0, paymentMethod = method, mpesaRef = ref, cashierId = 1
         )
-        val item = SaleItem(saleId = 0, productId = 0, productBarcode = "x", productName = "Maize flour", unitPrice = 100.0, quantity = units, lineTotal = subtotal)
+        val item = SaleItem(saleId = 0, productId = 0, productBarcode = "x", productName = "Maize flour", unitPrice = 116.0, quantity = units, lineTotal = total)
         return s to listOf(item)
     }
 
@@ -134,12 +132,15 @@ class AccountingScenarioTest : DbTestBase() {
         assertTrue("the books must balance", TrialBalance.isBalanced(tb))
         assertEquals("ledger profit", expected, TrialBalance.profit(tb))
 
-        // The profit shown in the app: gross profit on completed sales, less losses, expenses and charges.
-        val gross = sales.profitBetween(0L, Long.MAX_VALUE)
-        assertEquals("sales profit (800 gross)", 800.0, gross, 0.001)
-        val expensesTotal = db.expenseDao().getExpensesByDateRange(0L, Long.MAX_VALUE).first().sumOf { it.amount }
-        val dashboardNet = gross - 150.0 - expensesTotal - 12.0
-        assertEquals("dashboard and ledger agree", TrialBalance.profit(tb) / 100.0, dashboardNet, 0.001)
+        // The Profit screen: takings less VAT, cost of goods and expenses. It does not know about stock losses or
+        // M-Pesa charges, so those two are taken off here to compare like with like.
+        val day = 86_400_000L
+        val now = System.currentTimeMillis()
+        val buckets = ProfitBreakdownRepository(db).byDay(now - 2 * day, now + day)
+        assertEquals("profit screen gross profit (800)", 80_000L, buckets.sumOf { it.grossProfit.cents })
+        val screenNet = buckets.sumOf { it.netProfit.cents }
+        assertEquals("profit screen net before losses and M-Pesa charges (800 - 500)", 30_000L, screenNet)
+        assertEquals("profit screen less losses and charges equals the ledger", TrialBalance.profit(tb), screenNet - 15_000L - 1_200L)
 
         // Cross-checks the ledger runs on itself, and the database integrity check.
         ledger.checks().forEach { assertTrue("${it.title}: ${it.differenceCents} cents apart", LedgerChecks.withinTolerance(it)) }
