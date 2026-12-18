@@ -34,6 +34,10 @@ class ProfitBreakdownRepository @Inject constructor(private val db: AppDatabase)
             buckets.associate { it.key to it.takings.cents }, buckets.associate { it.key to it.expenses.cents }, first, today)
     }
 
+    /** Cost of stock written off between [start] and [end]. */
+    suspend fun stockLosses(start: Long, end: Long): Money =
+        db.stockControlDao().lossesSince(start).first().filter { it.at <= end }.fold(Money.ZERO) { a, l -> a + Money.fromDouble(l.costValue) }
+
     suspend fun byDay(start: Long, end: Long, zone: ZoneId = ZoneId.systemDefault()): List<ProfitBucket> {
         val sales = db.saleDao().profitRows(start, end).map(::toSale)
         val expenses = db.expenseDao().getExpensesByDateRange(start, end).first().map { it.createdAt to Money.fromDouble(it.amount) }

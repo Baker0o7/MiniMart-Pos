@@ -206,6 +206,7 @@ private fun Statement(p: ProfitAndLoss, currency: String) {
         Line(Lang.t("Gross profit", "إجمالي الربح"), p.grossProfit, currency, bold = true)
         p.expensesByCategory.forEach { (k, v) -> Line(k, -v, currency) }
         Line(Lang.t("Total expenses", "إجمالي المصروفات"), -p.totalExpenses, currency)
+        if (p.stockLosses.isPositive()) Line(Lang.t("Stock lost (expired, damaged)", "مخزون مفقود (منتهي أو تالف)"), -p.stockLosses, currency)
         Line(Lang.t("Net profit", "صافي الربح"), p.netProfit, currency, bold = true)
     }
 }

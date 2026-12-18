@@ -24,7 +24,9 @@ data class ProfitAndLoss(
     val salesCount: Int, val revenueNet: Money, val vatCollected: Money, val takings: Money,
     val costOfGoods: Money, val grossProfit: Money,
     val expensesByCategory: Map<String, Money>, val totalExpenses: Money, val netProfit: Money,
-    val takingsByMethod: Map<String, Money>, val costKnown: Boolean
+    val takingsByMethod: Map<String, Money>, val costKnown: Boolean,
+    /** Cost of stock written off (expired, damaged, stolen) in the period; already taken off [netProfit]. */
+    val stockLosses: Money = Money.ZERO
 )
 
 /**
@@ -96,7 +98,8 @@ object AccountingExport {
         append(",,Totals,${amount(total - tax)},${amount(tax)},${amount(total)},\r\n")
     }
 
-    fun profitAndLoss(sales: List<AcctSale>, expenses: List<AcctExpense>): ProfitAndLoss {
+    fun profitAndLoss(sales: List<AcctSale>, expenses: List<AcctExpense>, stockLosses: Money = Money.ZERO): ProfitAndLoss {
+        val lost = stockLosses.coerceAtLeast(Money.ZERO)
         var takings = Money.ZERO; var vat = Money.ZERO; var cost = Money.ZERO
         val byMethod = linkedMapOf<String, Money>()
         for (s in sales) {
@@ -109,8 +112,8 @@ object AccountingExport {
         val totalExp = byCat.values.fold(Money.ZERO) { a, m -> a + m }
         val revenue = takings - vat; val gross = revenue - cost
         return ProfitAndLoss(sales.size, revenue, vat, takings, cost, gross,
-            byCat.toList().sortedByDescending { it.second.cents }.toMap(LinkedHashMap()), totalExp, gross - totalExp,
-            byMethod, costKnown = sales.any { it.cost.cents > 0 })
+            byCat.toList().sortedByDescending { it.second.cents }.toMap(LinkedHashMap()), totalExp, gross - totalExp - lost,
+            byMethod, costKnown = sales.any { it.cost.cents > 0 }, stockLosses = lost)
     }
 
     fun profitAndLossCsv(p: ProfitAndLoss, storeName: String, period: String, currency: String): String = buildString {
@@ -124,6 +127,7 @@ object AccountingExport {
         row("Result", "Gross profit", amount(p.grossProfit))
         p.expensesByCategory.forEach { (k, v) -> row("Expenses", k, amount(-v)) }
         row("Expenses", "Total expenses", amount(-p.totalExpenses))
+        row("Losses", "Stock written off (expired, damaged)", amount(-p.stockLosses))
         row("Result", "Net profit", amount(p.netProfit))
         row("")
         row("Takings by payment method")

@@ -94,7 +94,7 @@ class ProfitLossViewModel @Inject constructor(
         val sales = saleRepo.getCompletedSalesByDateRange(start, end).first()
         val costs = saleDao.costsBetween(start, end).associate { it.saleId to it.cost }
         val expenses = expenseRepo.getExpensesByDateRange(start, end).first()
-        return AccountingExport.profitAndLoss(AccountingFiles.acctSales(sales, costs), AccountingFiles.acctExpenses(expenses))
+        return AccountingExport.profitAndLoss(AccountingFiles.acctSales(sales, costs), AccountingFiles.acctExpenses(expenses), breakdown.stockLosses(start, end))
     }
 
     private suspend fun load(p: ReportPeriod): ProfitUiState {

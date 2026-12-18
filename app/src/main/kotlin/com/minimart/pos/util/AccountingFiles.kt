@@ -23,12 +23,13 @@ object AccountingFiles {
 
     fun write(
         context: Context, sales: List<Sale>, costs: Map<Long, Double>, expenses: List<Expense>,
-        storeName: String, currency: String, periodLabel: String, now: Long = System.currentTimeMillis()
+        storeName: String, currency: String, periodLabel: String, now: Long = System.currentTimeMillis(),
+        stockLosses: Money = Money.ZERO
     ): List<File> {
         val acctSales = acctSales(sales, costs)
         val acctExpenses = acctExpenses(expenses)
         val journal = AccountingExport.journalCsv(AccountingExport.journal(acctSales, acctExpenses, ZoneId.systemDefault()), currency)
-        val pnl = AccountingExport.profitAndLossCsv(AccountingExport.profitAndLoss(acctSales, acctExpenses), storeName, periodLabel, currency)
+        val pnl = AccountingExport.profitAndLossCsv(AccountingExport.profitAndLoss(acctSales, acctExpenses, stockLosses), storeName, periodLabel, currency)
 
         val salesCsv = AccountingExport.salesCsv(acctSales, ZoneId.systemDefault(), currency)
 

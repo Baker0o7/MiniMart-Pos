@@ -41,7 +41,8 @@ class ReportsViewModel @Inject constructor(
     private val saleRepo: SaleRepository,
     private val expenseRepo: com.minimart.pos.data.repository.ExpenseRepository,
     private val settingsRepo: SettingsRepository,
-    private val saleDao: com.minimart.pos.data.dao.SaleDao
+    private val saleDao: com.minimart.pos.data.dao.SaleDao,
+    private val breakdown: com.minimart.pos.data.repository.ProfitBreakdownRepository
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(ReportPeriod.TODAY)
@@ -116,8 +117,9 @@ class ReportsViewModel @Inject constructor(
         val costs = saleDao.costsBetween(start, end).associate { it.saleId to it.cost }
         val expenses = expenseRepo.getExpensesByDateRange(start, end).first()
         val store = settingsRepo.storeName.first(); val currency = settingsRepo.currency.first()
+        val lost = breakdown.stockLosses(start, end)
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            com.minimart.pos.util.AccountingFiles.write(context, sales, costs, expenses, store, currency, label)
+            com.minimart.pos.util.AccountingFiles.write(context, sales, costs, expenses, store, currency, label, stockLosses = lost)
         }
     }
 

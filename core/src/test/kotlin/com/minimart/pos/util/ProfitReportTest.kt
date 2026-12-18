@@ -87,4 +87,11 @@ class ProfitReportTest {
         assertTrue(csv.contains("Sold below cost"))
         assertTrue(csv.contains("50.0%"))
     }
+
+    @Test fun stockLossesComeOffTheStatementsNetProfit() {
+        val p = AccountingExport.profitAndLoss(emptyList(), emptyList(), Money.fromCents(500))
+        assertEquals(Money.fromCents(500), p.stockLosses)
+        assertEquals(Money.fromCents(-500), p.netProfit)
+        assertEquals(Money.ZERO, AccountingExport.profitAndLoss(emptyList(), emptyList()).netProfit)
+    }
 }
