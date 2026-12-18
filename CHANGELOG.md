@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Profit by day now counts stock you lost.** Expired and damaged goods are taken off the day's net profit and shown as "Stock lost", so this screen agrees with the accounting books. The CSV export has a new "Stock losses" column.
+
 ## [1.63.0] - 2026-12-18
 
 - **The assistant is gentler on memory.** Before it starts, it checks how much memory is really free and, if there is not enough, says so and shows your facts instead of risking the till. On phones with 4 GB or less (or when memory is tight) it uses a shorter question. After each answer it shows the most memory it used. Your figures still come only from your records.

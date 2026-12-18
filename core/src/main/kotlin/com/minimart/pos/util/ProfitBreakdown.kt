@@ -25,9 +25,11 @@ data class ProfitBucket(
     val sales: Int, val listPrice: Money, val discounts: Money,
     val returnsCount: Int, val returns: Money,
     val takings: Money, val vat: Money, val revenue: Money, val cost: Money, val grossProfit: Money,
-    val expenses: Money, val costKnown: Boolean
+    val expenses: Money, val costKnown: Boolean,
+    /** Cost of stock written off (expired, damaged, stolen): money lost even though no cash left the till that day. */
+    val losses: Money = Money.ZERO
 ) {
-    val netProfit: Money get() = grossProfit - expenses
+    val netProfit: Money get() = grossProfit - expenses - losses
     /** Gross profit as a percentage of revenue; null when there was no revenue. */
     val marginPercent: Double? get() = if (revenue.cents <= 0) null else grossProfit.cents * 100.0 / revenue.cents
 }
@@ -41,7 +43,7 @@ object ProfitBreakdown {
         var sales = 0; var list = Money.ZERO; var disc = Money.ZERO
         var retCount = 0; var ret = Money.ZERO; var retTax = Money.ZERO; var retCost = Money.ZERO
         var total = Money.ZERO; var tax = Money.ZERO; var cost = Money.ZERO
-        var expenses = Money.ZERO; var anyCost = false
+        var expenses = Money.ZERO; var losses = Money.ZERO; var anyCost = false
         fun sale(s: ProfitSale) {
             sales++; total += s.total; tax += s.tax; cost += s.cost
             list += s.total + s.discount; disc += s.discount
@@ -50,7 +52,7 @@ object ProfitBreakdown {
         fun reversal(s: ProfitSale) { retCount++; ret += s.total; retTax += s.tax; retCost += s.cost }
         fun build(): ProfitBucket {
             val takings = total - ret; val vat = tax - retTax; val revenue = takings - vat; val c = cost - retCost
-            return ProfitBucket(key, label, sales, list, disc, retCount, ret, takings, vat, revenue, c, revenue - c, expenses, anyCost)
+            return ProfitBucket(key, label, sales, list, disc, retCount, ret, takings, vat, revenue, c, revenue - c, expenses, anyCost, losses)
         }
     }
 
@@ -72,11 +74,14 @@ object ProfitBreakdown {
     }
 
     /** One bucket per calendar day that had a sale, a return or an expense, newest day first. Expenses are (time, amount). */
-    fun byDay(sales: List<ProfitSale>, expenses: List<Pair<Long, Money>>, start: Long, end: Long, zone: ZoneId): List<ProfitBucket> {
+    fun byDay(sales: List<ProfitSale>, expenses: List<Pair<Long, Money>>, start: Long, end: Long, zone: ZoneId, losses: List<Pair<Long, Money>> = emptyList()): List<ProfitBucket> {
         fun day(t: Long) = Instant.ofEpochMilli(t).atZone(zone).toLocalDate().toString()
         val map = group(sales, start, end) { _, t -> day(t).let { it to it } }
         for ((t, m) in expenses) if (t in start..end && m.cents > 0) {
             val d = day(t); map.getOrPut(d) { Acc(d, d) }.expenses += m
+        }
+        for ((t, m) in losses) if (t in start..end && m.cents > 0) {
+            val d = day(t); map.getOrPut(d) { Acc(d, d) }.losses += m
         }
         return map.values.map { it.build() }.sortedByDescending { it.key }
     }
@@ -99,7 +104,7 @@ object ProfitBreakdown {
         "total", "Total", buckets.sumOf { it.sales }, buckets.map { it.listPrice }.sum(), buckets.map { it.discounts }.sum(),
         buckets.sumOf { it.returnsCount }, buckets.map { it.returns }.sum(), buckets.map { it.takings }.sum(),
         buckets.map { it.vat }.sum(), buckets.map { it.revenue }.sum(), buckets.map { it.cost }.sum(),
-        buckets.map { it.grossProfit }.sum(), buckets.map { it.expenses }.sum(), buckets.any { it.costKnown }
+        buckets.map { it.grossProfit }.sum(), buckets.map { it.expenses }.sum(), buckets.any { it.costKnown }, buckets.map { it.losses }.sum()
     )
 
     /** The table as CSV for an accountant, with the same formula-safe cells as the other exports. */
@@ -108,12 +113,12 @@ object ProfitBreakdown {
         fun row(vararg c: String) = append(c.joinToString(",") { AccountingExport.cell(it) }).append("\r\n")
         fun a(m: Money) = AccountingExport.amount(m)
         row(storeName); row(title, period); row("All amounts in $currency"); row("")
-        row("Period", "Sales", "Sales at list price", "Discounts", "Returns", "Takings", "VAT", "Revenue", "Cost of goods", "Gross profit", "Margin %", "Expenses", "Net profit", "Note")
+        row("Period", "Sales", "Sales at list price", "Discounts", "Returns", "Takings", "VAT", "Revenue", "Cost of goods", "Gross profit", "Margin %", "Expenses", "Stock losses", "Net profit", "Note")
         for (b in buckets + totals(buckets)) {
             val note = if (!b.costKnown && b.sales > 0) "No cost recorded" else ""
             val numbers = listOf(
                 b.sales.toString(), a(b.listPrice), a(-b.discounts), a(-b.returns), a(b.takings), a(-b.vat), a(b.revenue),
-                a(-b.cost), a(b.grossProfit), ProfitReport.percentText(b.marginPercent), a(-b.expenses), a(b.netProfit)
+                a(-b.cost), a(b.grossProfit), ProfitReport.percentText(b.marginPercent), a(-b.expenses), a(-b.losses), a(b.netProfit)
             ).joinToString(",")
             append(AccountingExport.cell(b.label)).append(',').append(numbers).append(',').append(AccountingExport.cell(note)).append("\r\n")
         }

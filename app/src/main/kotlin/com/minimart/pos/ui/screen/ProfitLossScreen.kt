@@ -286,8 +286,9 @@ private fun BucketCard(b: ProfitBucket, currency: String, showExpenses: Boolean)
         Line(Lang.t("less VAT", "ناقصًا الضريبة"), -b.vat, currency)
         Line(Lang.t("Cost of goods", "تكلفة البضاعة"), -b.cost, currency)
         Line(Lang.t("Gross profit", "إجمالي الربح"), b.grossProfit, currency, bold = true)
-        if (showExpenses && b.expenses.isPositive()) {
-            Line(Lang.t("Expenses", "المصروفات"), -b.expenses, currency)
+        if (showExpenses && (b.expenses.isPositive() || b.losses.isPositive())) {
+            if (b.expenses.isPositive()) Line(Lang.t("Expenses", "المصروفات"), -b.expenses, currency)
+            if (b.losses.isPositive()) Line(Lang.t("Stock lost (expired, damaged)", "مخزون مفقود (منتهي أو تالف)"), -b.losses, currency)
             Line(Lang.t("Net profit", "صافي الربح"), b.netProfit, currency, bold = true)
         }
         b.marginPercent?.let { Text(Lang.t("Margin ${ProfitReport.percentText(it)}", "الهامش ${ProfitReport.percentText(it)}"), color = DT.SubText, fontSize = 11.sp) }

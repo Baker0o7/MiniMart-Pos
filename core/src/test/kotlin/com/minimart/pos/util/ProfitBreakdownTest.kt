@@ -75,4 +75,15 @@ class ProfitBreakdownTest {
         val lines = ProfitBreakdown.csv(b, "Profit by day", "Shop", "Dec", "KES").trim().split("\r\n")
         assertTrue(lines.last(), lines.last().startsWith("Total,1,100.00,-10.00,0.00,90.00,-10.00,80.00,-50.00,30.00,"))
     }
+
+    @Test fun stockLossesLowerNetProfitOnTheDayTheyHappen() {
+        val days = ProfitBreakdown.byDay(listOf(sale(t(2, 9), 9000, 5000, tax = 1000)), listOf(t(2, 12) to m(1000)), all.first, all.second, z,
+            losses = listOf(t(2, 15) to m(1500), t(4, 8) to m(700)))
+        val d2 = days.first { it.key == "2026-12-02" }
+        assertEquals(m(3000), d2.grossProfit)               // 8000 revenue - 5000 cost
+        assertEquals(m(500), d2.netProfit)                  // 3000 - 1000 expenses - 1500 lost
+        assertEquals(m(-700), days.first { it.key == "2026-12-04" }.netProfit)   // a loss alone still gets its own day
+        assertEquals(m(-200), ProfitBreakdown.totals(days).netProfit)
+        assertTrue(ProfitBreakdown.csv(days, "Profit by day", "Shop", "Dec", "KES").contains("Stock losses"))
+    }
 }
