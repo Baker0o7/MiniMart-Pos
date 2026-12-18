@@ -625,8 +625,8 @@ private fun MovementsTab(vm: StockControlViewModel) {
     val reason by vm.movementReason.collectAsStateWithLifecycle()
     val all by vm.movementRows.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val rows = MovementLedger.filter(all, reason)
-    val (inQty, outQty) = MovementLedger.totals(rows)
+    val rows = remember(all, reason) { MovementLedger.filter(all, reason) }
+    val (inQty, outQty) = remember(rows) { MovementLedger.totals(rows) }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item { Hint(Lang.t("Every change to stock in the shop, newest first: sales, deliveries, losses, counts and corrections.", "كل تغيير في مخزون المحل، الأحدث أولاً: مبيعات، توريدات، خسائر، جرد وتعديلات.")) }
         item {
@@ -653,11 +653,12 @@ private fun MovementsTab(vm: StockControlViewModel) {
             }
         }
         if (rows.isEmpty()) item { Empty(Lang.t("No stock movements in this period", "لا توجد حركات مخزون في هذه الفترة")) }
+        val movementFmt = SimpleDateFormat("d MMM HH:mm", Locale.US)
         items(rows.take(300)) { r ->
             RowCard {
                 Column(Modifier.weight(1f)) {
                     Text(r.productName, color = DT.OnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${reasonLabel(r.reason)} • ${SimpleDateFormat("d MMM HH:mm", Locale.US).format(Date(r.at))}", color = DT.SubText, fontSize = 11.sp)
+                    Text("${reasonLabel(r.reason)} • ${movementFmt.format(Date(r.at))}", color = DT.SubText, fontSize = 11.sp)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(signed(r.delta), color = if (r.delta < 0) DT.Red else DT.Green, fontSize = 14.sp, fontWeight = FontWeight.Bold)
