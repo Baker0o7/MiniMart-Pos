@@ -132,15 +132,15 @@ class AccountingScenarioTest : DbTestBase() {
         assertTrue("the books must balance", TrialBalance.isBalanced(tb))
         assertEquals("ledger profit", expected, TrialBalance.profit(tb))
 
-        // The Profit screen: takings less VAT, cost of goods and expenses. It does not know about stock losses or
-        // M-Pesa charges, so those two are taken off here to compare like with like.
+        // The Profit screen: takings less VAT, cost of goods, expenses and stock losses. Only the M-Pesa charges
+        // (12) are not on it; they come from the payout record, so they are taken off here.
         val day = 86_400_000L
         val now = System.currentTimeMillis()
         val buckets = ProfitBreakdownRepository(db).byDay(now - 2 * day, now + day)
         assertEquals("profit screen gross profit (800)", 80_000L, buckets.sumOf { it.grossProfit.cents })
         val screenNet = buckets.sumOf { it.netProfit.cents }
-        assertEquals("profit screen net before losses and M-Pesa charges (800 - 500)", 30_000L, screenNet)
-        assertEquals("profit screen less losses and charges equals the ledger", TrialBalance.profit(tb), screenNet - 15_000L - 1_200L)
+        assertEquals("profit screen net (800 - 500 expenses - 150 lost)", 15_000L, screenNet)
+        assertEquals("profit screen less M-Pesa charges equals the ledger", TrialBalance.profit(tb), screenNet - 1_200L)
 
         // Cross-checks the ledger runs on itself, and the database integrity check.
         ledger.checks().forEach { assertTrue("${it.title}: ${it.differenceCents} cents apart", LedgerChecks.withinTolerance(it)) }
