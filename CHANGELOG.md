@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Profit margin alerts.** Store Health now warns when a product you sell is priced below what it costs you, or keeps less than 10% of its price as profit. It checks the price without VAT, only for products sold in the last 30 days, and shows the worst ones first.
+
 ## [1.64.0] - 2026-12-19
 
 - **Profit by day now counts stock you lost.** Expired and damaged goods are taken off the day's net profit and shown as "Stock lost", so this screen agrees with the accounting books. The CSV export has a new "Stock losses" column. The Profit and Loss statement and the accountant's files do the same, so every profit figure in the app now agrees with the books.

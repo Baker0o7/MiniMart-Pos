@@ -43,7 +43,9 @@ data class HealthInputs(
     /** Sales whose saved cents had to be corrected at start-up in the last two weeks. Should always be 0. */
     val centRepairs: Int = 0,
     /** Stock write-offs that are out of the ordinary this week (see [LossWatch]). */
-    val lossAlerts: List<LossAlert> = emptyList()
+    val lossAlerts: List<LossAlert> = emptyList(),
+    /** Products sold at a loss or a very thin margin (see [MarginWatch]). */
+    val marginAlerts: List<MarginAlert> = emptyList()
 )
 
 /** Turns raw numbers into plain-language checks, worst problems first. Pure, so it can be tested. */
@@ -103,6 +105,9 @@ object StoreHealth {
 
         if (i.lossAlerts.isNotEmpty()) out += HealthCheck("loss_watch", Lang.t("Unusual stock losses", "خسائر مخزون غير معتادة"), HealthLevel.WARN,
             i.lossAlerts.take(3).joinToString(" ") { "${it.title}. ${it.detail}" })
+
+        if (i.marginAlerts.isNotEmpty()) out += HealthCheck("margin_watch", Lang.t("Profit margin alert", "تنبيه هامش الربح"), HealthLevel.WARN,
+            i.marginAlerts.take(3).joinToString(" ") { "${it.title}. ${it.detail}" })
 
         i.freeStorageMb?.let { mb ->
             out += when {

@@ -143,6 +143,15 @@ class StoreHealthViewModel @Inject constructor(
         val stale = runCatching { shifts.openShifts().count { now - it.clockIn > 16L * 60 * 60 * 1000 } }.getOrDefault(0)
         val freeMb = runCatching { StatFs(context.filesDir.path).availableBytes / (1024 * 1024) }.getOrNull()
 
+        val marginAlerts = runCatching {
+            val sold = db.saleDao().soldQtySince(now - 30 * dayMs).filter { it.qty > 0 }.map { it.productId }.toSet()
+            val facts = products.getAllProducts().first().filter { it.isActive && !it.isWeighed }.map { p ->
+                val net = p.price / (1.0 + p.taxRate / 100.0)
+                com.minimart.pos.util.MarginFact(p.name, com.minimart.pos.util.Money.fromDouble(net).cents, com.minimart.pos.util.Money.fromDouble(p.costPrice).cents, p.id in sold)
+            }
+            com.minimart.pos.util.MarginWatch.detect(facts)
+        }.getOrDefault(emptyList())
+
         val lossAlerts = runCatching {
             val entries = db.stockControlDao().lossesSince(now - 35 * dayMs).first().mapNotNull { l ->
                 com.minimart.pos.util.LossReason.from(l.reason)?.let { com.minimart.pos.util.LossEntry(l.productName, it, l.quantity, com.minimart.pos.util.Money.fromDouble(l.costValue), l.at, l.reviewed) }
@@ -172,7 +181,8 @@ class StoreHealthViewModel @Inject constructor(
             syncConflicts = runCatching { audit.countOf(com.minimart.pos.util.AuditEvent.SYNC_CONFLICT) }.getOrDefault(0),
             crashLoop = com.minimart.pos.util.StartupGuard.isInLoop(context, now),
             centRepairs = com.minimart.pos.util.CentRepairLog.recent(context, now),
-            lossAlerts = lossAlerts
+            lossAlerts = lossAlerts,
+            marginAlerts = marginAlerts
         )
         return inputs to (report?.issues.orEmpty().take(10))
     }
