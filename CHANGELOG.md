@@ -5,7 +5,7 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.64.0] - 2026-12-19
 
 - **Profit by day now counts stock you lost.** Expired and damaged goods are taken off the day's net profit and shown as "Stock lost", so this screen agrees with the accounting books. The CSV export has a new "Stock losses" column. The Profit and Loss statement and the accountant's files do the same, so every profit figure in the app now agrees with the books.
 - **Smoother stock movement list.** The movement ledger no longer rebuilds its totals and date formats on every redraw, so long lists scroll more smoothly.
