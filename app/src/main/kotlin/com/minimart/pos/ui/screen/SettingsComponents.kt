@@ -1,5 +1,7 @@
 package com.minimart.pos.ui.screen
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.draw.rotate
 import com.minimart.pos.ui.components.Text
 import android.bluetooth.BluetoothDevice
 import android.content.Context
@@ -75,9 +77,9 @@ internal fun DSection(
     if (!SettingsSearch.matches(title, summary)) return
     // While searching, a match is shown open; the saved open/closed choice comes back when the search is cleared.
     val expanded = openByHand || searching
-    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DT.Surface)
-        .border(1.dp, DT.Border, RoundedCornerShape(16.dp))) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(DT.Surface)
+        .border(1.dp, DT.Border.copy(alpha = 0.7f), RoundedCornerShape(20.dp)).animateContentSize()) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .clickable(
@@ -87,20 +89,28 @@ internal fun DSection(
                     .semantics(mergeDescendants = true) { stateDescription = if (expanded) com.minimart.pos.util.Lang.t("Expanded", "موسّع") else com.minimart.pos.util.Lang.t("Collapsed", "مطوي") },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, null, tint = DT.Teal, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
+                // A soft tinted tile behind the icon makes each section easy to find while scrolling.
+                Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(DT.Teal.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = DT.Teal, modifier = Modifier.size(21.dp))
+                }
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(title, color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    Text(title, color = DT.OnSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                         modifier = Modifier.semantics { heading() })
                     if (!expanded && summary != null) {
-                        Text(summary, color = DT.SubText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(summary, color = DT.SubText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    if (expanded) com.minimart.pos.util.Lang.t("Collapse", "طيّ") else com.minimart.pos.util.Lang.t("Expand", "توسيع"), tint = DT.SubText, modifier = Modifier.size(22.dp))
+                val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+                Icon(Icons.Default.ExpandMore,
+                    if (expanded) com.minimart.pos.util.Lang.t("Collapse", "طيّ") else com.minimart.pos.util.Lang.t("Expand", "توسيع"),
+                    tint = DT.SubText, modifier = Modifier.size(24.dp).rotate(turn))
             }
             AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)) { content() }
+                Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(1.dp).background(DT.Border.copy(alpha = 0.6f)))
+                    content()
+                }
             }
         }
     }
@@ -123,7 +133,7 @@ internal fun SettingsSearchBar() {
         },
         singleLine = true, modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-        shape = RoundedCornerShape(16.dp), colors = dColors()
+        shape = RoundedCornerShape(28.dp), colors = dColors()
     )
 }
 

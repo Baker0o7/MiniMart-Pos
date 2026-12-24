@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Fresher Settings look.** Each section has a soft icon tile, rounder cards, a chevron that turns as it opens, a divider under the heading, and a pill-shaped search box. Nothing moved and no setting changed.
+
 ## [1.66.0] - 2026-12-24
 
 - **First backup on a new phone no longer says "not enough free space".** The space check looked at a backup folder that did not exist yet and read it as full. It now checks the phone's real free space.
