@@ -5,6 +5,11 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **First backup on a new phone no longer says "not enough free space".** The space check looked at a backup folder that did not exist yet and read it as full. It now checks the phone's real free space.
+- **Arranging Home tiles on a small phone.** On narrow screens, tapping the middle of a tile while arranging could hide it instead of picking it up. The red cross now only responds in the corner.
+
 ## [1.65.0] - 2026-12-20
 
 - **Profit margin alerts.** Store Health now warns when a product you sell is priced below what it costs you, or keeps less than 10% of its price as profit. It checks the price without VAT, only for products sold in the last 30 days, and shows the worst ones first.

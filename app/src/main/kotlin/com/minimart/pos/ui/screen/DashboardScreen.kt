@@ -724,8 +724,9 @@ private fun DashAlert(icon: ImageVector, glow: Color, bg: Color,
 
 @Composable
 private fun BoxScope.DashBadge(onRemove: () -> Unit) {
-    // 48dp touch target around a 20dp visual badge, nudged into the corner so most of the tile stays free to drag.
-    Box(Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-10).dp).size(48.dp)
+    // 48dp touch target around a 20dp visual badge, tucked into the corner so most of the tile stays free to drag.
+    // It must not reach the middle of the tile even on a narrow phone (75dp tiles), or tapping a tile to pick it up hides it.
+    Box(Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-14).dp).size(48.dp)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = tr(com.minimart.pos.R.string.dash_hide_card), onClick = onRemove),
         contentAlignment = Alignment.Center) {
         Box(Modifier.size(20.dp).clip(CircleShape).background(RedGlow), contentAlignment = Alignment.Center) {
