@@ -21,6 +21,16 @@ object BackupManager {
 
     private val df = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US)
 
+    /**
+     * Free bytes where [dir] is or would be. A folder that does not exist yet (the first backup ever) reports 0 free
+     * through File.usableSpace, which would wrongly say "not enough space", so ask the nearest folder that exists.
+     */
+    internal fun freeBytes(dir: File?): Long {
+        var d = dir
+        while (d != null && !d.exists()) d = d.parentFile
+        return if (d == null) 0L else runCatching { android.os.StatFs(d.path).availableBytes }.getOrDefault(d.usableSpace)
+    }
+
     /** Back up the Room DB to the app's external files dir (backups/). */
     suspend fun backup(context: Context, passphrase: String): BackupResult = withContext(Dispatchers.IO) {
         // A backup in the shared folder can be copied or shared off the phone, so it is never written without a passphrase.
@@ -30,7 +40,7 @@ object BackupManager {
         try {
             val dbFile = context.getDatabasePath(AppDatabase.DATABASE_NAME)
             if (!dbFile.exists()) return@withContext BackupResult.Error("Database file not found")
-            StorageGuard.problem(dbFile.length(), minOf(context.cacheDir.usableSpace, backupDir(context).usableSpace), StorageGuard.Job.BACKUP)
+            StorageGuard.problem(dbFile.length(), minOf(freeBytes(context.cacheDir), freeBytes(backupDir(context))), StorageGuard.Job.BACKUP)
                 ?.let { return@withContext BackupResult.Error(it) }
 
             // The shop database is encrypted on the phone, and an encrypted file only opens with this phone's key.
@@ -264,7 +274,7 @@ object BackupManager {
         if (!backupFile.exists()) return@withContext BackupResult.Error("Backup file not found")
         if (!BackupCrypto.isEncrypted(backupFile)) return@withContext restorePlain(context, backupFile)
         if (passphrase.isNullOrEmpty()) return@withContext BackupResult.Error("This backup is encrypted — enter its passphrase")
-        StorageGuard.problem(backupFile.length(), minOf(context.cacheDir.usableSpace, context.getDatabasePath(AppDatabase.DATABASE_NAME).parentFile?.usableSpace ?: 0L), StorageGuard.Job.RESTORE)
+        StorageGuard.problem(backupFile.length(), minOf(freeBytes(context.cacheDir), freeBytes(context.getDatabasePath(AppDatabase.DATABASE_NAME).parentFile)), StorageGuard.Job.RESTORE)
             ?.let { return@withContext BackupResult.Error(it) }
         val tmp = File(context.cacheDir, "restore_tmp.db")
         try {

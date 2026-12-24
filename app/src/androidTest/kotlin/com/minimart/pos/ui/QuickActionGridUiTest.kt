@@ -17,8 +17,6 @@ import com.minimart.pos.ui.theme.MiniMartTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import androidx.compose.ui.test.printToString
-import androidx.compose.ui.test.onRoot
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -52,12 +50,13 @@ class QuickActionGridUiTest {
 
     @Test fun tapOneTileThenAnotherMovesIt() {
         val order = mutableListOf<String>()
-        show(editing = true, order = order)
+        val hid = mutableListOf<String>()
+        show(editing = true, order = order, hidden = hid)
         compose.onNodeWithText("Today").performClick()      // pick up
         compose.waitForIdle()
         compose.onNodeWithText("History").performClick()    // put down in History's place
         compose.waitForIdle()
-        assertEquals(compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 8), listOf("history,today"), order)
+        assertEquals("hidden=$hid opened=$opened today=${compose.onNodeWithText("Today").fetchSemanticsNode().boundsInRoot} history=${compose.onNodeWithText("History").fetchSemanticsNode().boundsInRoot}", listOf("history,today"), order)
         assertTrue(opened.isEmpty())
     }
 
