@@ -17,6 +17,8 @@ import com.minimart.pos.ui.theme.MiniMartTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.onRoot
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -55,7 +57,7 @@ class QuickActionGridUiTest {
         compose.waitForIdle()
         compose.onNodeWithText("History").performClick()    // put down in History's place
         compose.waitForIdle()
-        assertEquals(listOf("history,today"), order)
+        assertEquals(compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 8), listOf("history,today"), order)
         assertTrue(opened.isEmpty())
     }
 

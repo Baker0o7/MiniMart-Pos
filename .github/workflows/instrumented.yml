@@ -36,6 +36,7 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          disk-size: 4096M
           disable-animations: true
           script: bash scripts/emulator-tests.sh
 
