@@ -52,7 +52,9 @@ class QuickActionGridUiTest {
         val order = mutableListOf<String>()
         show(editing = true, order = order)
         compose.onNodeWithText("Today").performClick()      // pick up
+        compose.waitForIdle()
         compose.onNodeWithText("History").performClick()    // put down in History's place
+        compose.waitForIdle()
         assertEquals(listOf("history,today"), order)
         assertTrue(opened.isEmpty())
     }

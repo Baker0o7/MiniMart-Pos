@@ -59,7 +59,9 @@ class BackupRestoreInstrumentedTest {
 
     @Test fun aBackupPutsTheShopBackAsItWas() = runBlocking<Unit> {
         addProducts(5)
-        val saved = (BackupManager.backup(context, "backup-pass-1") as BackupResult.Success).file
+        val made = BackupManager.backup(context, "backup-pass-1")
+        assertTrue("backup failed: $made", made is BackupResult.Success)
+        val saved = (made as BackupResult.Success).file
         addProducts(3, from = 100)
         assertEquals(8, countNow())
 
@@ -71,7 +73,9 @@ class BackupRestoreInstrumentedTest {
 
     @Test fun aPassphraseBackupRestoresWithThePassphraseAndNotWithoutIt() = runBlocking<Unit> {
         addProducts(4)
-        val saved = (BackupManager.backup(context, passphrase = "correct horse") as BackupResult.Success).file
+        val made = BackupManager.backup(context, passphrase = "correct horse")
+        assertTrue("backup failed: $made", made is BackupResult.Success)
+        val saved = (made as BackupResult.Success).file
         addProducts(2, from = 100)
 
         assertTrue(BackupManager.restore(context, saved, null) is BackupResult.Error)
