@@ -5,8 +5,9 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
-## [Unreleased]
+## [1.68.0] - 2026-12-26
 
+- **Google owner account removed from Settings.** The "Owner account (Google)" section is gone. Everything else, including backups and sync between your own phones, works as before.
 - **Settings opens as a tidy list.** Every section now starts closed, each with a one-line summary (for example "Teal" under Appearance), so you can see everything at a glance and open only what you need. Sections you open stay open while you use the screen. Store Information and Account now have summary lines too.
 
 ## [1.67.0] - 2026-12-25
