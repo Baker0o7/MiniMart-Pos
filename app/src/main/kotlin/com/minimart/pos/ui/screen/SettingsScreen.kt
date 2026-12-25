@@ -166,7 +166,7 @@ fun SettingsScreen(
 
                 // ── Store Information ─────────────────────────────────────────
                 if (isAdmin) {
-                    DSection(tr(com.minimart.pos.R.string.set_store_info), Icons.Default.Store) {
+                    DSection(tr(com.minimart.pos.R.string.set_store_info), Icons.Default.Store, summary = "${storeName.ifBlank { "MiniMart POS" }} · $currency") {
                         DField(storeNameInput, { storeNameInput = it }, Lang.t("Store Name", "اسم المتجر"), isText = true)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -876,7 +876,8 @@ fun SettingsScreen(
                 }
 
                 // ── Account ───────────────────────────────────────────────────
-                DSection(tr(com.minimart.pos.R.string.set_account), Icons.Default.ManageAccounts) {
+                DSection(tr(com.minimart.pos.R.string.set_account), Icons.Default.ManageAccounts,
+                    summary = Lang.t("Users · Shifts · Logout", "المستخدمون · الورديات · تسجيل الخروج")) {
                     if (rm.canManageUsers(currentRole)) {
                         DMenuRow(Lang.t("User Management", "إدارة المستخدمين"), Icons.Default.Group, DT.OnSurface) { onUsers() }
                         HDivider()

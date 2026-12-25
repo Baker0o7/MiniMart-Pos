@@ -7,7 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
-- **Settings opens as a tidy list.** Every section now starts closed, each with a one-line summary (for example "Teal" under Appearance), so you can see everything at a glance and open only what you need. Sections you open stay open while you use the screen.
+- **Settings opens as a tidy list.** Every section now starts closed, each with a one-line summary (for example "Teal" under Appearance), so you can see everything at a glance and open only what you need. Sections you open stay open while you use the screen. Store Information and Account now have summary lines too.
 
 ## [1.67.0] - 2026-12-25
 
