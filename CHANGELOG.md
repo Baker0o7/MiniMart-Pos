@@ -5,6 +5,10 @@ All notable changes to MiniMart POS are listed here, newest first. The format fo
 
 Every release is published, with its signed APKs, on the [Releases page](https://github.com/Baker0o7/MiniMart-Pos/releases).
 
+## [Unreleased]
+
+- **Settings opens as a tidy list.** Every section now starts closed, each with a one-line summary (for example "Teal" under Appearance), so you can see everything at a glance and open only what you need. Sections you open stay open while you use the screen.
+
 ## [1.67.0] - 2026-12-25
 
 - **Fresher Settings look.** Each section has a soft icon tile, rounder cards, a chevron that turns as it opens, a divider under the heading, and a pill-shaped search box. Nothing moved and no setting changed.

@@ -68,7 +68,7 @@ internal fun DSection(
     title: String,
     icon: ImageVector,
     summary: String? = null,
-    initiallyExpanded: Boolean = true,
+    initiallyExpanded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     // Remembered per title so a rotation doesn't snap every section back to its default.
