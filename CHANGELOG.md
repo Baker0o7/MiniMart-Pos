@@ -7,6 +7,7 @@ Every release is published, with its signed APKs, on the [Releases page](https:/
 
 ## [Unreleased]
 
+- **Reports menu explains itself.** Each report in the ⋮ menu (Cashier report, Cash flow, Accounts, Ask your shop, Branches, Supplier balances) now has a short line saying what it shows, in English and Arabic.
 - **Ask your shop about losses.** The assistant can now answer "Am I losing money on anything?": it knows the stock you wrote off in the last 30 days and which products sell below cost or on a very thin margin. Figures still come only from your records.
 
 ## [1.68.0] - 2026-12-26

@@ -111,12 +111,12 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
                             Icon(Icons.Default.MoreVert, Lang.t("More reports", "تقارير أخرى"), tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         androidx.compose.material3.DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Cashier report", "تقرير الكاشير")) }, onClick = { moreOpen = false; onCashiers() })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Cash flow", "التدفق النقدي")) }, onClick = { moreOpen = false; onCashFlow() })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Accounts (ledger)", "الحسابات (الدفتر)")) }, onClick = { moreOpen = false; onAccounts() })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Ask your shop", "اسأل متجرك")) }, onClick = { moreOpen = false; onAssistant() })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Branches", "الفروع")) }, onClick = { moreOpen = false; onBranches() })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(Lang.t("Supplier balances", "أرصدة الموردين")) }, onClick = { moreOpen = false; onSupplierBalances() })
+                            ReportMenuItem(Lang.t("Cashier report", "تقرير الكاشير"), Lang.t("Sales and cash counted by each cashier", "مبيعات ونقد كل كاشير")) { moreOpen = false; onCashiers() }
+                            ReportMenuItem(Lang.t("Cash flow", "التدفق النقدي"), Lang.t("Money in and out, and what to expect in 14 days", "النقد الداخل والخارج وتوقع 14 يوماً")) { moreOpen = false; onCashFlow() }
+                            ReportMenuItem(Lang.t("Accounts (ledger)", "الحسابات (الدفتر)"), Lang.t("Where every shilling is: cash, M-Pesa, stock, debts", "أين كل شلن: نقد، M-Pesa، مخزون، ديون")) { moreOpen = false; onAccounts() }
+                            ReportMenuItem(Lang.t("Ask your shop", "اسأل متجرك"), Lang.t("Ask a question about your sales and stock", "اسأل عن مبيعاتك ومخزونك")) { moreOpen = false; onAssistant() }
+                            ReportMenuItem(Lang.t("Branches", "الفروع"), Lang.t("Compare your shops", "قارن بين متاجرك")) { moreOpen = false; onBranches() }
+                            ReportMenuItem(Lang.t("Supplier balances", "أرصدة الموردين"), Lang.t("What you owe each supplier", "ما تدين به لكل مورد")) { moreOpen = false; onSupplierBalances() }
                         }
                     }
                     IconButton(onClick = onProfitLoss) {
@@ -373,4 +373,18 @@ fun ReportsScreen(onBack: () -> Unit, onProfitLoss: () -> Unit = {}, onCashiers:
             } // end else (has sales)
         }
     }
+}
+
+/** A menu entry with a short plain-words line under the name, so shop staff know what the report is before opening it. */
+@Composable
+private fun ReportMenuItem(title: String, hint: String, onClick: () -> Unit) {
+    androidx.compose.material3.DropdownMenuItem(
+        text = {
+            Column {
+                Text(title, fontWeight = FontWeight.Medium)
+                Text(hint, color = DT.SubText, fontSize = 12.sp)
+            }
+        },
+        onClick = onClick
+    )
 }
