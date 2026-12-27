@@ -42,6 +42,13 @@ class AssistantFactsRepository @Inject constructor(
         }
         val low = db.productDao().getLowStockProducts().first().take(10)
         if (low.isNotEmpty()) lines += "Running low on stock: " + low.joinToString("; ") { "${it.name} (${it.stock} left)" }
+        // What is losing money: written-off stock and products priced too close to (or under) their cost.
+        runCatching {
+            val lost = profit.stockLosses(startOf(today.minusDays(29)), now)
+            if (lost.cents > 0) lines += "Stock written off (expired, damaged) in the last 30 days: ${lost.format()}"
+            val thin = profit.marginAlerts(now, 5)
+            if (thin.isNotEmpty()) lines += "Margin warnings: " + thin.joinToString("; ") { it.title.substringAfter(": ") + " (" + (if (it.title.startsWith("Selling")) "sells below cost" else "thin margin") + ")" }
+        }
         // What is owed, where the money went, what is coming and how the other branches are doing.
         runCatching {
             val cf = money.cashFlow(startOf(today.minusDays(29)), now)

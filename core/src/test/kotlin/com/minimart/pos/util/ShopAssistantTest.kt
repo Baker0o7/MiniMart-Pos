@@ -167,4 +167,12 @@ class ShopAssistantTest {
         assertNull(AssistantMemory.peakNote(0))
         assertEquals("This answer used up to 910 MB of memory.", AssistantMemory.peakNote(910))
     }
+
+    @Test fun `questions about losing money find the loss and margin facts`() {
+        val facts = ShopFacts(listOf("Sales today: 3 sales, takings KES 900.00", "Best sellers today: Milk (3 sold)",
+            "Stock written off (expired, damaged) in the last 30 days: KES 150.00", "Margin warnings: Milk (sells below cost); Sugar (thin margin)"))
+        val picked = FactPicker.prioritise("Am I losing money on anything?", facts).lines
+        assertTrue(picked.take(2).all { it.startsWith("Stock written off") || it.startsWith("Margin warnings") })
+        assertTrue(FactPicker.prioritise("how much was damaged or expired?", facts).lines.first().startsWith("Stock written off"))
+    }
 }

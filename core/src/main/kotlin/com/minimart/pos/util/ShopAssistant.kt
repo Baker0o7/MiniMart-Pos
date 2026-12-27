@@ -40,6 +40,7 @@ object FactPicker {
     private val topicWords = mapOf(
         "sales" to listOf("sale", "sold", "i sell", "we sell", "takings", "revenue", "income", "turnover", "مبيعات", "بعت", "إيراد", "دخل"),
         "profit" to listOf("profit", "margin", "earn", "ربح", "أرباح"),
+        "loss" to listOf("loss", "losing", "waste", "wastage", "expired", "damaged", "written off", "below cost", "خسارة", "تالف", "منتهي"),
         "expenses" to listOf("expense", "spent", "spend", "cost", "مصروف", "مصاريف", "أنفقت"),
         "best" to listOf("best", "top", "most", "popular", "selling", "الأكثر", "أفضل"),
         "stock" to listOf("stock", "low", "running out", "reorder", "restock", "left", "مخزون", "ينفد", "النفاد", "منخفض"),
@@ -48,7 +49,7 @@ object FactPicker {
         "branch" to listOf("branch", "branches", "other shop", "فرع", "الفروع")
     )
     private val topicPrefix = mapOf(
-        "sales" to listOf("Sales "), "profit" to listOf("Gross profit "), "expenses" to listOf("Expenses ", "Biggest expenses"),
+        "sales" to listOf("Sales "), "profit" to listOf("Gross profit ", "Margin warnings"), "loss" to listOf("Stock written off", "Margin warnings"), "expenses" to listOf("Expenses ", "Biggest expenses"),
         "best" to listOf("Best sellers "), "stock" to listOf("Running low"), "owed" to listOf("Customers owe", "You owe suppliers"),
         "forecast" to listOf("Expected "), "branch" to listOf("Branch ")
     )
@@ -147,7 +148,8 @@ object AssistantSuggestions {
         "What is my profit this week?" to "كم ربحي هذا الأسبوع؟",
         "What are my best sellers this month?" to "ما الأكثر مبيعاً هذا الشهر؟",
         "What is running low on stock?" to "ما الذي على وشك النفاد؟",
-        "What did I spend this month?" to "كم أنفقت هذا الشهر؟"
+        "What did I spend this month?" to "كم أنفقت هذا الشهر؟",
+        "Am I losing money on anything?" to "هل أخسر المال في شيء ما؟"
     )
 }
 

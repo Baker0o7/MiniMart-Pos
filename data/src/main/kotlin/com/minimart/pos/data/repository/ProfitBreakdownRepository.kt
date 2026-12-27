@@ -34,6 +34,16 @@ class ProfitBreakdownRepository @Inject constructor(private val db: AppDatabase)
             buckets.associate { it.key to it.takings.cents }, buckets.associate { it.key to it.expenses.cents }, first, today)
     }
 
+    /** Products sold at a loss or a very thin margin, from the same rules Store Health uses. */
+    suspend fun marginAlerts(now: Long = System.currentTimeMillis(), maxAlerts: Int = 6): List<com.minimart.pos.util.MarginAlert> {
+        val sold = db.saleDao().soldQtySince(now - 30 * 86_400_000L).filter { it.qty > 0 }.map { it.productId }.toSet()
+        val facts = db.productDao().getAllProducts().first().filter { it.isActive && !it.isWeighed }.map { p ->
+            val net = p.price / (1.0 + p.taxRate / 100.0)
+            com.minimart.pos.util.MarginFact(p.name, Money.fromDouble(net).cents, Money.fromDouble(p.costPrice).cents, p.id in sold)
+        }
+        return com.minimart.pos.util.MarginWatch.detect(facts, maxAlerts)
+    }
+
     /** Cost of stock written off between [start] and [end]. */
     suspend fun stockLosses(start: Long, end: Long): Money =
         db.stockControlDao().lossesSince(start).first().filter { it.at <= end }.fold(Money.ZERO) { a, l -> a + Money.fromDouble(l.costValue) }

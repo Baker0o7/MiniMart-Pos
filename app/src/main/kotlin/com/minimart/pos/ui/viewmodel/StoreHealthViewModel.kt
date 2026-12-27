@@ -60,6 +60,7 @@ class StoreHealthViewModel @Inject constructor(
     private val sales: SaleRepository,
     private val mpesa: MpesaPaymentRepository,
     private val products: ProductRepository,
+    private val profitBreakdown: com.minimart.pos.data.repository.ProfitBreakdownRepository,
     private val shifts: ShiftRepository,
     private val pinHasher: PinHasher,
     private val prefs: SharedPreferences,
@@ -143,14 +144,7 @@ class StoreHealthViewModel @Inject constructor(
         val stale = runCatching { shifts.openShifts().count { now - it.clockIn > 16L * 60 * 60 * 1000 } }.getOrDefault(0)
         val freeMb = runCatching { StatFs(context.filesDir.path).availableBytes / (1024 * 1024) }.getOrNull()
 
-        val marginAlerts = runCatching {
-            val sold = db.saleDao().soldQtySince(now - 30 * dayMs).filter { it.qty > 0 }.map { it.productId }.toSet()
-            val facts = products.getAllProducts().first().filter { it.isActive && !it.isWeighed }.map { p ->
-                val net = p.price / (1.0 + p.taxRate / 100.0)
-                com.minimart.pos.util.MarginFact(p.name, com.minimart.pos.util.Money.fromDouble(net).cents, com.minimart.pos.util.Money.fromDouble(p.costPrice).cents, p.id in sold)
-            }
-            com.minimart.pos.util.MarginWatch.detect(facts)
-        }.getOrDefault(emptyList())
+        val marginAlerts = runCatching { profitBreakdown.marginAlerts(now) }.getOrDefault(emptyList())
 
         val lossAlerts = runCatching {
             val entries = db.stockControlDao().lossesSince(now - 35 * dayMs).first().mapNotNull { l ->
